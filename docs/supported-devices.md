@@ -105,12 +105,25 @@ BLU+ZB devices support both Bluetooth and Zigbee. The plugin uses their Bluetoot
 | [Shelly BLU H&T ZB](https://kb.shelly.cloud/knowledge-base/shelly-blu-h-t-zb) | 1.5.0 | :heavy_minus_sign: | Temperature | Temperature, humidity | 1 | Temperature unit (°F/°C), temperature offset |
 | [Shelly BLU Motion ZB](https://kb.shelly.cloud/knowledge-base/shelly-blu-motion-zb) | 1.5.0 | Motion detected | :heavy_minus_sign: | Light level (dark, twilight, bright) | 1 | :heavy_minus_sign: |
 | [Shelly BLU RC Button 4 ZB](https://kb.shelly.cloud/knowledge-base/shelly-blu-rc-button-4-zb) | 1.5.0 | :heavy_minus_sign: | :heavy_minus_sign: | :heavy_minus_sign: | 4 | :heavy_minus_sign: |
+| [Shelly BLU Remote Control ZB](https://kb.shelly.cloud/knowledge-base/shelly-blu-remote-control-zb) | 1.5.0 | :heavy_minus_sign: | :heavy_minus_sign: | Channel, wheel steps, magic wand rotation | 2 | :heavy_minus_sign: |
 | [Shelly BLU Wall Switch 4 ZB](https://kb.shelly.cloud/knowledge-base/shelly-blu-wall-switch-4-zb) | 1.5.0 | :heavy_minus_sign: | :heavy_minus_sign: | :heavy_minus_sign: | 4 | :heavy_minus_sign: |
 
 - **Shelly BLU Distance:** turn on **Measure Level** and enter the container height and the sensor's height above the bottom of the container. The sensor value then shows how full the container is as a percentage, instead of the distance to the contents.
 - **Shelly BLU Door/Window ZB:** the light level is dark, twilight, or bright, using the dark and bright thresholds set on the device. It needs firmware 1.2.19 or newer.
 - **Shelly BLU H&T Display ZB:** the temperature offset is applied in the selected temperature unit. The light level is dark, twilight, or bright, using the dark and bright thresholds set on the device. Light detected and light level need firmware 1.2.20 or newer.
 - **Shelly BLU H&T ZB:** the temperature offset is applied in the selected temperature unit.
+- **Shelly BLU Remote Control ZB:** the left ring button is button 1 and the right ring button is button 2. They only fire Single Push events, since the remote doesn't send holds. The **Channel** state (0-3) shows the channel selected with the arrow buttons. The arrow buttons don't send anything on their own, so the channel updates with the next button press, wheel scroll, or magic wand movement. Scrolling the wheel updates **Wheel Steps** (positive when scrolled up, negative when scrolled down) instead of firing a button event.
+
+  To dim a light with the wheel, create a trigger for when **Wheel Steps** becomes not equal to 0. The remote sends 0 before each scroll, so the trigger fires on every scroll, even when two scrolls have the same number of steps. Have the trigger run this script, replacing the IDs with your remote's and light's device IDs:
+
+  ```python
+  remote = indigo.devices[123456789]  # Shelly BLU Remote Control ZB
+  light = indigo.devices[987654321]  # Dimmer to control
+  steps = remote.states["wheel"]
+  indigo.dimmer.setBrightness(light, value=max(0, min(100, light.brightness + steps)))
+  ```
+
+  To control a different light on each channel, create a trigger for each channel and add a condition that the remote's **Channel** state equals that channel (0-3). Button triggers can use the same condition.
 
 ### Common BLU States
 
@@ -145,6 +158,7 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly BLU Motion ZB | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) ([CUHouse](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=CUHouse)) |
 | Shelly BLU RC Button 4 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
 | Shelly BLU RC Button 4 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+RC+Button+4+ZB) |
+| Shelly BLU Remote Control ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Remote+Control+ZB) |
 | Shelly BLU Wall Switch 4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Wall+Switch+4) |
 | Shelly BLU Wall Switch 4 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Wall+Switch+4+ZB) |
 | Shelly Plus 1 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |

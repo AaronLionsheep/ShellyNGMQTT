@@ -178,6 +178,7 @@ Model-specific states:
 | Shelly BLU Motion ZB | Motion detected (`onOffState`), light level: `dark`, `twilight`, or `bright` (`lightLevel`) |
 | Shelly BLU Door/Window ZB | Open/closed (`onOffState`), light level: `dark`, `twilight`, or `bright` (`lightLevel`), rotation (`rotation`) |
 | Shelly BLU H&T ZB | Temperature (`temperature`, also `sensorValue`), humidity (`humidity`) |
+| Shelly BLU Remote Control ZB | Active channel, 0-3 (`channel`), steps of the latest wheel scroll, negative when scrolled down (`wheel`), magic wand rotation angles (`rotationX`, `rotationY`, `rotationZ`) |
 
 ## Troubleshooting
 

@@ -6,7 +6,7 @@ To use one, create a new trigger in Indigo, set **Type** to **ShellyNGMQTT Event
 
 ## Button Events
 
-Button events fire when a button or input is pressed. Each one asks for a **Device** and a **Button**. Most devices have a single button; the Shelly BLU RC Button 4, RC Button 4 ZB, Wall Switch 4, and Wall Switch 4 ZB have buttons 1-4.
+Button events fire when a button or input is pressed. Each one asks for a **Device** and a **Button**. Most devices have a single button; the Shelly BLU RC Button 4, RC Button 4 ZB, Wall Switch 4, and Wall Switch 4 ZB have buttons 1-4, and the Shelly BLU Remote Control ZB has buttons 1-2.
 
 | Event | Fires when | Input components | BLU devices |
 | --- | --- | :---: | --- |
