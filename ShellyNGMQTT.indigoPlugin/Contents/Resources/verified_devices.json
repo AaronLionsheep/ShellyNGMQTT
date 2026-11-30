@@ -85,7 +85,16 @@
   },
   "shelly-blu-remote-control-zb": {
     "name": "Shelly BLU Remote Control ZB",
-    "verified_by": []
+    "verified_by": [
+      {
+        "github_username": "AaronLionsheep",
+        "indigo_username": "aaronlionsheep",
+        "anonymous": false,
+        "firmware": "1.2.12.0",
+        "plugin_version": "1.5.0",
+        "issue": 203
+      }
+    ]
   },
   "shelly-blu-wall-switch-4": {
     "name": "Shelly BLU Wall Switch 4",
