@@ -43,6 +43,7 @@ In the tables below:
 | [Shelly Pro Dimmer 1 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-1pm) | 1.5.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 2 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-2pm) | 1.5.0 | 2 Lights, 4 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 0/1-10V PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-0-1-10v-pm) | 1.5.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
+| [Shelly Pro Dual Cover PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dual-cover-pm) | 1.5.0 | 2 Covers, 4 Inputs | :white_check_mark: | :white_check_mark: |
 
 - **Shelly Plus 2 PM / Shelly Pro 2 PM:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly. Use Cover for roller shutters, blinds, and garage doors. The Cover profile requires plugin version 1.4.0 or later.
 - **Shelly Plus H&T:** battery powered. It sleeps between readings, so it only reports when it wakes up, and it can't act as a BLU gateway.
@@ -186,5 +187,6 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly Pro Dimmer 0/1-10V PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+0%2F1-10V+PM) |
 | Shelly Pro Dimmer 1 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+1+PM) |
 | Shelly Pro Dimmer 2 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+2+PM) |
+| Shelly Pro Dual Cover PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dual+Cover+PM) |
 
 <!-- End of generated table -->
