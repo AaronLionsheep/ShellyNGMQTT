@@ -238,5 +238,9 @@
   "shelly-pro-dimmer-1-pm": {
     "name": "Shelly Pro Dimmer 1 PM",
     "verified_by": []
+  },
+  "shelly-pro-dimmer-2-pm": {
+    "name": "Shelly Pro Dimmer 2 PM",
+    "verified_by": []
   }
 }
