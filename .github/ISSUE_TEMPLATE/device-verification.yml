@@ -18,6 +18,7 @@ body:
       label: Device model
       description: The model as it's named in the plugin's **Shelly Model** menu.
       options:
+        - Shelly Plus 0-10V Dimmer
         - Shelly Plus 1
         - Shelly Plus 1 PM
         - Shelly Plus 2 PM

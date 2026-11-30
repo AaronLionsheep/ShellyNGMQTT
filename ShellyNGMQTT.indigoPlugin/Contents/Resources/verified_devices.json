@@ -104,6 +104,10 @@
     "name": "Shelly BLU Wall Switch 4 ZB",
     "verified_by": []
   },
+  "shelly-plus-0-10v-dimmer": {
+    "name": "Shelly Plus 0-10V Dimmer",
+    "verified_by": []
+  },
   "shelly-plus-1": {
     "name": "Shelly Plus 1",
     "verified_by": [

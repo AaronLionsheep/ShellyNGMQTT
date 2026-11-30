@@ -23,6 +23,7 @@ from shelly.devices.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
 from shelly.devices.shelly_blu_wall_switch_4 import ShellyBLUWallSwitch4
 from shelly.devices.shelly_blu_wall_switch_4_zb import ShellyBLUWallSwitch4ZB
 from shelly.devices.shelly_mqtt import ShellyMQTT
+from shelly.devices.shelly_plus_0_10v_dimmer import ShellyPlus010VDimmer
 from shelly.devices.shelly_plus_1 import ShellyPlus1
 from shelly.devices.shelly_plus_1_pm import ShellyPlus1PM
 from shelly.devices.shelly_plus_2_pm import ShellyPlus2PM
@@ -57,6 +58,7 @@ shelly_model_classes = {
     "shelly-blu-wall-switch-4": ShellyBLUWallSwitch4,
     "shelly-blu-wall-switch-4-zb": ShellyBLUWallSwitch4ZB,
     "shelly-blu-remote-control-zb": ShellyBLURemoteControlZB,
+    "shelly-plus-0-10v-dimmer": ShellyPlus010VDimmer,
     "shelly-plus-1": ShellyPlus1,
     "shelly-plus-1-pm": ShellyPlus1PM,
     "shelly-plus-2-pm": ShellyPlus2PM,
