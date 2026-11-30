@@ -1,5 +1,59 @@
 # Changelog
 
+## [1.5.0](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.4.3...v1.5.0) (2026-11-30)
+
+
+### Features
+
+* **device:** add Shelly BLU Button Tough 1 ZB ([#144](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/144)) ([a002b16](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a002b16ea85d3110ae78c0f3339cc9c63b2c8e43))
+* **device:** add Shelly BLU Door/Window ZB ([#145](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/145)) ([f09150c](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/f09150cb3ad8b3283cfeae1f70681d6bc3685f6f))
+* **device:** add Shelly BLU H&T Display ZB ([#146](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/146)) ([bfe8f95](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/bfe8f95c89a14aae76cac675dcc9dbd3a2144c0c))
+* **device:** add Shelly BLU H&T ZB ([#147](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/147)) ([4ff28c2](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/4ff28c2ea0bcc6c6d5fe88b094a0c4d7e229445a))
+* **device:** add Shelly BLU Motion ZB ([#148](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/148)) ([cbb64f8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/cbb64f8dbd7f67bae5295093a18cfd93748b9bbe))
+* **device:** add Shelly BLU RC Button 4 ZB ([#149](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/149)) ([759fd89](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/759fd890d591180e63dc8024f7738a09ecbdcbd2))
+* **device:** add Shelly BLU Remote Control ZB ([#150](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/150)) ([6863ff5](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6863ff5034f85569b236f421bdce6b2f790c0f5a))
+* **device:** add Shelly BLU Wall Switch 4 ([#169](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/169)) ([47f69d3](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/47f69d3cb0df2a9cd230bc7e9f918b8138d356f9))
+* **device:** add Shelly BLU Wall Switch 4 ZB ([#151](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/151)) ([0ec85ea](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/0ec85eaf0c8115453fb77e31725cba2f0f9adadd))
+* **device:** add Shelly Plus 0-10V Dimmer ([#206](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/206)) ([166689a](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/166689a744db99228910935684258a29f0777eef))
+* **device:** add Shelly Plus PM Mini ([#61](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/61)) ([4d32c70](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/4d32c703a1e4f283800d2b6af291e9381fe4d3f9))
+* **device:** add Shelly Pro 3 ([#205](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/205)) ([94dce70](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/94dce70ed497344faf0213ba9a51a1cb8ed45dad))
+* **device:** add Shelly Pro Dimmer 0/1-10V PM ([#209](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/209)) ([65aed1c](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/65aed1c6b752598e75451201db6fc17adad5d2ba))
+* **device:** add Shelly Pro Dimmer 1 PM ([#207](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/207)) ([4941d30](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/4941d30645136680f53f8f8da4f7f4caac1e8c8e))
+* **device:** add Shelly Pro Dimmer 2 PM ([#208](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/208)) ([2c0b322](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2c0b322de9875441000dd8c142cf396929d9841d))
+* **device:** add Shelly Pro Dual Cover PM ([#210](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/210)) ([a695dff](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a695dff5775f44099f31da1225688e4fb0209a10))
+* flag unverified devices and automate verification reports ([#152](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/152)) ([722f422](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/722f4222c60b96e688281d2710374094e36adbca))
+
+
+### Bug Fixes
+
+* apply Supports props to every model on start ([#195](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/195)) ([59885a8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/59885a8470f524df37aa531ed5bd33b6879f636f))
+* hide cover profile for Shelly Pro 2 ([#174](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/174)) ([235c514](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/235c5142ce05331c6e2bd4fb4f567b5a8ed9b32a))
+* include model verification warning in device dialog height ([#176](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/176)) ([0e39c59](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/0e39c59f70c4517db7e61f1dac39579509a494d5))
+* log readable RPC errors with the device name ([#171](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/171)) ([849b104](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/849b1047265bfb78cfb721683d6897e9a95fd14f))
+* make verification firmware optional and stop prefilling the model dropdown ([#170](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/170)) ([808abdd](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/808abdd3a197210c983ef9d66e379c4cbf82e8dd))
+
+
+### Miscellaneous Chores
+
+* Add gh to development environment ([#179](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/179)) ([b421546](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/b421546d523e85e09c31d8247d55cb1c94076d2e))
+* combine test coverage and report diff coverage on PRs ([#197](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/197)) ([e4e07db](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/e4e07db01505899e8a52011dfd00897315c4f3e1))
+* **deps:** refresh pip-compile outputs ([#200](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/200)) ([000ea34](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/000ea3482cbfd7728e08d1a3912dfc08ff5cc532))
+* **deps:** refresh pip-compile outputs ([#202](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/202)) ([2c86e72](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2c86e727737e28bc96100a3c5fb227b917c2d427))
+* **deps:** update dependency habluetooth to v7.2.1 ([#201](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/201)) ([eda3047](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/eda3047a50b49ef654d1d7517f73366984d51d95))
+* **deps:** update dependency python to 3.15 ([#198](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/198)) ([9c0c3f3](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/9c0c3f33b629cbfd07da68929ff44bad7f6f726f))
+* **device:** Update device list ([#172](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/172)) ([32bfc11](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/32bfc111bd544ca2a5b32614eade91d72b53bfef))
+* **device:** verify Shelly BLU H&T ([#163](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/163)) ([45e15fe](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/45e15fe7e057cf1cc12f51c1c5cdf9eea2db3576))
+* **device:** verify Shelly BLU Motion ([#167](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/167)) ([264dbae](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/264dbae5b8d66160c73a85326fab93680ba82168))
+* **device:** verify Shelly BLU Motion ZB ([#165](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/165)) ([bca9620](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/bca9620491b7fea8767629ebc0c24a8dfc37ae9e))
+* **device:** verify Shelly BLU Remote Control ZB ([#204](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/204)) ([e3add7d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/e3add7de41b2c16bf7c8715907f7f3c860f2c55a))
+* **ui:** style device profile like other config fields ([#178](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/178)) ([ef8d87d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/ef8d87d0c89bf4f6d9496703b20dc6fc2f174367))
+
+
+### Docs
+
+* link the Shelly Plus 1 PM Mini in supported devices ([#194](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/194)) ([2e1ee75](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2e1ee751ab11cf65cac2854245b44cc9dec5ffed))
+* Update Shelly Pro 3 link in supported-devices.md ([#212](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/212)) ([012825e](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/012825ec89203a9319f9bc61e727d39fd1ccdb05))
+
 ## [1.4.3](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.4.2...v1.4.3) (2026-11-24)
 
 
