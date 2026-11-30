@@ -460,7 +460,14 @@ class TestDeviceFactoryModelChanged:
         assert values_dict["supports-cover-profile"] is True
 
     @pytest.mark.parametrize(
-        "model", ["shelly-pro-2", "shelly-plus-1", "shelly-blu-ht", ""]
+        "model",
+        [
+            "shelly-pro-2",
+            "shelly-plus-1",
+            "shelly-pro-dual-cover-pm",
+            "shelly-blu-ht",
+            "",
+        ],
     )
     def test_non_cover_model_hides_profile(self, plugin, model):
         """The Pro 2 has no cover mode, so it can't be set up with the cover profile (issue #173)"""
