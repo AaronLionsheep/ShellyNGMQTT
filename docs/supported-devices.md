@@ -38,7 +38,7 @@ In the tables below:
 | [Shelly Pro 1 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-1pm) | 0.3.0 | 1 Switch, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro 2](https://kb.shelly.cloud/knowledge-base/shelly-pro-2) | 0.3.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly Pro 2 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-2pm) | 0.3.0 | 2 Switches and 2 Inputs, or 1 Cover and 2 Inputs | :white_check_mark: | :white_check_mark: |
-| [Shelly Pro 3](https://kb.shelly.cloud/knowledge-base/shelly-pro-3) | 1.5.0 | 3 Switches, 3 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly Pro 3](https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1) | 1.5.0 | 3 Switches, 3 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly Pro 4 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm) | 1.1.0 | 4 Switches, 4 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 1 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-1pm) | 1.5.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 2 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-2pm) | 1.5.0 | 2 Lights, 4 Inputs | :white_check_mark: | :white_check_mark: |
