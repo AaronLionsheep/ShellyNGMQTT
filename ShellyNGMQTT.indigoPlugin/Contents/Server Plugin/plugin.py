@@ -40,6 +40,7 @@ from shelly.devices.shelly_pro_2 import ShellyPro2
 from shelly.devices.shelly_pro_2_pm import ShellyPro2PM
 from shelly.devices.shelly_pro_3 import ShellyPro3
 from shelly.devices.shelly_pro_4_pm import ShellyPro4PM
+from shelly.devices.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
 from shelly.devices.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
 from shelly.devices.shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
@@ -79,6 +80,7 @@ shelly_model_classes = {
     "shelly-pro-4-pm": ShellyPro4PM,
     "shelly-pro-dimmer-1-pm": ShellyProDimmer1PM,
     "shelly-pro-dimmer-2-pm": ShellyProDimmer2PM,
+    "shelly-pro-dimmer-0110v-pm": ShellyProDimmer0110VPM,
 }
 
 

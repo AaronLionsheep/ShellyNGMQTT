@@ -242,5 +242,9 @@
   "shelly-pro-dimmer-2-pm": {
     "name": "Shelly Pro Dimmer 2 PM",
     "verified_by": []
+  },
+  "shelly-pro-dimmer-0110v-pm": {
+    "name": "Shelly Pro Dimmer 0/1-10V PM",
+    "verified_by": []
   }
 }
