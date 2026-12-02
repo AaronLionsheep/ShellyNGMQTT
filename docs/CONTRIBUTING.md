@@ -163,6 +163,19 @@ An optional scope in parentheses after the type narrows down what changed, for e
 
 Add `!` after the type (for example `feat!: drop support for Indigo 2023.1`) for a breaking change, which bumps the major version.
 
+Pull requests are squash merged, so each one becomes a single changelog entry from its title. When a pull request makes several changes that should each get their own entry, such as adding several device models from one issue, add a commit override to the end of the pull request description. Wrap it in an HTML comment so it doesn't show on the rendered page:
+
+```markdown
+<!--
+BEGIN_COMMIT_OVERRIDE
+feat(device): add Shelly 1 Mini Gen3
+feat(device): add Shelly 1 PM Gen3
+END_COMMIT_OVERRIDE
+-->
+```
+
+Release-please reads the override from the merged pull request's description and uses each line as a changelog entry instead of the title. The title still has to follow Conventional Commits for the Lint PR check. The override can be edited after merging, until the release pull request is merged.
+
 Every pull request runs:
 
 - **Lint PR:** checks that the title follows Conventional Commits
