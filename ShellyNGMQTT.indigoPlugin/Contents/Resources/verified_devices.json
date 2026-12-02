@@ -9,7 +9,16 @@
   },
   "shelly-blu-distance": {
     "name": "Shelly BLU Distance",
-    "verified_by": []
+    "verified_by": [
+      {
+        "github_username": "cuhouse",
+        "indigo_username": null,
+        "anonymous": false,
+        "firmware": "1.2.12",
+        "plugin_version": "1.5.0",
+        "issue": 259
+      }
+    ]
   },
   "shelly-blu-doorwindow": {
     "name": "Shelly BLU Door/Window",

@@ -154,7 +154,7 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | --- | --- | --- |
 | Shelly BLU Button Tough 1 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Button+Tough+1+ZB) |
 | Shelly BLU Button1 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Button1) |
-| Shelly BLU Distance | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Distance) |
+| Shelly BLU Distance | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) |
 | Shelly BLU Door/Window | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Door%2FWindow) |
 | Shelly BLU Door/Window ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Door%2FWindow+ZB) |
 | Shelly BLU H&T | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
