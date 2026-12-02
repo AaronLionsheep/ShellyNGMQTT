@@ -286,5 +286,9 @@
   "shelly-pro-dual-cover-pm": {
     "name": "Shelly Pro Dual Cover PM",
     "verified_by": []
+  },
+  "shelly-1-gen3": {
+    "name": "Shelly 1 Gen3",
+    "verified_by": []
   }
 }
