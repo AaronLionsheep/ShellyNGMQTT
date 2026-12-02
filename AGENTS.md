@@ -70,7 +70,7 @@ CI runs `ruff check`, `ruff format --check`, and the test suite on Linux with Py
 
 Follow [Adding a New Device](docs/CONTRIBUTING.md#adding-a-new-device): add a generation class to the model's family file (subclassing its `_<Family>Base`) or create `shelly/devices/shelly_<model>.py` from the closest existing model, set `display_name`, `indigo_type_id`, and for Wi-Fi/Ethernet models `generation` and `models`, add it to `Devices.xml` (its `<Name>` must match `display_name`), add it to `DEVICE_CLASSES` in `catalog.py`, add tests, and update the README and [docs/supported-devices.md](docs/supported-devices.md). Title the PR with the `device` scope, for example `feat(device): add Shelly 1 PM Gen 3`.
 
-Each Shelly product gets its own class and Indigo device type, named as Shelly names it (`Shelly Plug US Gen4`, `shelly-plug-us-gen4`). Regional, Mini, and ANZ variants are separate products; `models` only lists hardware revisions of one product. See [Model Variants](docs/CONTRIBUTING.md#model-variants).
+Each Shelly product gets its own class and Indigo device type, named as Shelly names it (`Shelly Plug US Gen4`, `shelly-plug-us-gen4`). Different physical products (regional sockets, Mini, Outdoor) get separate classes; `models` lists one product's hardware revisions and its certification or market versions (UL, ANZ), which keep the base display name. See [Model Variants](docs/CONTRIBUTING.md#model-variants).
 
 ## Docs and Git
 

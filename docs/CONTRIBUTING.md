@@ -116,8 +116,9 @@ Each Shelly product gets its own Indigo device type, named the way Shelly names 
 
 - **`display_name`** is Shelly's product name, including any region or form factor it contains (for example `Shelly Plug US Gen4`, `Shelly 1 Mini Gen3`, `Shelly Outdoor Plug S Gen3`).
 - **`indigo_type_id`** is the display name as a lowercase, hyphenated slug (for example `shelly-plug-us-gen4`). It can't change once released, because existing Indigo devices are stored under it.
-- **`models`** lists the hardware revisions of that one product (for example the Plus Plug S's `SNPL-00112EU` and `SNPL-10112EU`), not other products.
-- **Regional and form factor variants are separate products,** even when their components match: a Plug US Gen4 and a Plug IT Gen4 are two classes, as are a Shelly 1 Gen3 and a Shelly 1 Mini Gen3, and an ANZ version gets its own class too. Each is a short class on the shared `_<Family>Base` that only sets its metadata.
+- **`models`** lists the model IDs of that one product: its hardware revisions (for example the Plus Plug S's `SNPL-00112EU` and `SNPL-10112EU`) and its certification or market versions (see below), not other products.
+- **Different physical products are separate,** even when their components match: a Plug US Gen4 and a Plug IT Gen4 (different sockets) are two classes, as are a Shelly 1 Gen3 and a Shelly 1 Mini Gen3, and a Plug S Gen3 and an Outdoor Plug S Gen3. Each is a short class on the shared `_<Family>Base` that only sets its metadata.
+- **Certification or market suffixes are the same product.** A UL or ANZ version is the same hardware certified for another market, named with a suffix (for example `Shelly Plus 1 UL`, `Shelly 1 Gen4 ANZ`). Add its model ID to the base product's `models` and keep the base display name, which still matches what users search for. In [Supported Devices](supported-devices.md), link the version's KB page next to the base model.
 
 A few Gen2 types already cover more than one product: the Plus Plug (US and IT), the Plus 1 and Plus 1 PM (with their Minis), and the Plus I4 (with the I4DC). Splitting them would mean migrating existing Indigo devices, so they stay as they are. Don't add new products to them.
 
