@@ -1,7 +1,16 @@
 {
   "shelly-blu-button1": {
     "name": "Shelly BLU Button1",
-    "verified_by": []
+    "verified_by": [
+      {
+        "github_username": "cuhouse",
+        "indigo_username": null,
+        "anonymous": false,
+        "firmware": "1.0.23.0",
+        "plugin_version": "1.5.0",
+        "issue": 261
+      }
+    ]
   },
   "shelly-blu-button-tough-1-zb": {
     "name": "Shelly BLU Button Tough 1 ZB",
