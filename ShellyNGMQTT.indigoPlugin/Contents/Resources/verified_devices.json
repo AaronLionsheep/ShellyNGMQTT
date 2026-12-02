@@ -290,5 +290,9 @@
   "shelly-1-gen3": {
     "name": "Shelly 1 Gen3",
     "verified_by": []
+  },
+  "shelly-1-gen4": {
+    "name": "Shelly 1 Gen4",
+    "verified_by": []
   }
 }
