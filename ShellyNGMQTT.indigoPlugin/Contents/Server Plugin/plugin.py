@@ -493,52 +493,28 @@ class Plugin(indigo.PluginBase):
             return
 
         shelly_model = values_dict["shelly-model"]
-        group_models = [indigo.devices[dev_id].model for dev_id in dev_id_list]
         model_class = self.device_registry.for_type_id(shelly_model)
         if model_class is None:
             self.logger.error(
                 f"Unable to find class for device with type: '{shelly_model}'"
             )
+            return
+
+        # Match the main device by type, not by its model name, so display names can change
+        main_device = None
+        for dev_id in dev_id_list:
+            if indigo.devices[dev_id].deviceTypeId == shelly_model:
+                main_device = indigo.devices[dev_id]
+                break
 
         if issubclass(model_class, ShellyBLU):
-            main_device = None
             device_props = {
                 "address": ShellyBLU.normalize_address(
                     values_dict.get("mac-address") or ""
                 ),
                 "is-initial-setup": False,
             }
-            if model_class.display_name not in group_models:
-                # The main device is not in the group, so create one
-                main_device = indigo.device.create(
-                    indigo.kProtocol.Plugin,
-                    name=values_dict["initial-name"] or None,
-                    deviceTypeId=shelly_model,
-                    props=device_props,
-                )
-                main_device.model = model_class.display_name
-                main_device.replaceOnServer()
-            else:
-                # Find the main device in the group
-                for dev_id in dev_id_list:
-                    main_device = indigo.devices[dev_id]
-                    if main_device.deviceTypeId == shelly_model:
-                        break
-
-            # Make sure we actually have a main device
-            if main_device is None:
-                self.logger.error("Unable to create or find the main device!")
-                return
-
-            # Update the device properties from the factory UI
-            props = main_device.pluginProps
-            props.update(device_props)
-            main_device.replacePluginPropsOnServer(props)
-
-            # Initialize the device and its components to populate the already opened UI
-            model_class(main_device.id)
         else:
-            main_device = None
             device_props = {
                 "broker-id": values_dict["broker-id"],
                 "address": values_dict["address"],
@@ -546,35 +522,25 @@ class Plugin(indigo.PluginBase):
                 "is-initial-setup": False,
                 "profile": values_dict.get("profile"),
             }
-            if model_class.display_name not in group_models:
-                # The main device is not in the group, so create one
-                main_device = indigo.device.create(
-                    indigo.kProtocol.Plugin,
-                    name=values_dict["initial-name"] or None,
-                    deviceTypeId=shelly_model,
-                    props=device_props,
-                )
-                main_device.model = model_class.display_name
-                main_device.replaceOnServer()
-            else:
-                # Find the main device in the group
-                for dev_id in dev_id_list:
-                    main_device = indigo.devices[dev_id]
-                    if main_device.deviceTypeId == shelly_model:
-                        break
 
-            # Make sure we actually have a main device
-            if main_device is None:
-                self.logger.error("Unable to create or find the main device!")
-                return
+        if main_device is None:
+            # The main device is not in the group, so create one
+            main_device = indigo.device.create(
+                indigo.kProtocol.Plugin,
+                name=values_dict["initial-name"] or None,
+                deviceTypeId=shelly_model,
+                props=device_props,
+            )
+            main_device.model = model_class.display_name
+            main_device.replaceOnServer()
 
-            # Update the device properties from the factory UI
-            props = main_device.pluginProps
-            props.update(device_props)
-            main_device.replacePluginPropsOnServer(props)
+        # Update the device properties from the factory UI
+        props = main_device.pluginProps
+        props.update(device_props)
+        main_device.replacePluginPropsOnServer(props)
 
-            # Initialize the device and its components to populate the already opened UI
-            model_class(main_device.id)
+        # Initialize the device and its components to populate the already opened UI
+        model_class(main_device.id)
 
     def deviceFactoryModelChanged(self, valuesDict, typeId, devId):
         model: str = valuesDict.get("shelly-model", "")
