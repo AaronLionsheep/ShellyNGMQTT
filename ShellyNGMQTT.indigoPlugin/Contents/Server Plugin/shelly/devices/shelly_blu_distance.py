@@ -11,6 +11,7 @@ class ShellyBLUDistance(ShellyBLU):
     """
 
     display_name = "Shelly BLU Distance"
+    indigo_type_id = "shelly-blu-distance"
     button_count = 1
 
     @classmethod

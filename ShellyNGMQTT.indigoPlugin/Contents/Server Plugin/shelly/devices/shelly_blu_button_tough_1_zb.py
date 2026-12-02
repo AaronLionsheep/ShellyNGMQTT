@@ -7,3 +7,4 @@ class ShellyBLUButtonTough1ZB(ShellyBLUButton1):
     """
 
     display_name = "Shelly BLU Button Tough 1 ZB"
+    indigo_type_id = "shelly-blu-button-tough-1-zb"

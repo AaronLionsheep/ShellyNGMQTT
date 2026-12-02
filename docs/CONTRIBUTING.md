@@ -58,11 +58,13 @@ All plugin code lives in `ShellyNGMQTT.indigoPlugin/Contents/Server Plugin/`:
 
 | Path | Purpose |
 | --- | --- |
-| `plugin.py` | Plugin entry point: MQTT Connector integration, message routing, device lifecycle, UI callbacks, and the `shelly_model_classes` mapping of Indigo device type IDs to model classes |
+| `plugin.py` | Plugin entry point: MQTT Connector integration, message routing, device lifecycle, and UI callbacks. Looks up model classes through a `DeviceRegistry` built from `DEVICE_CLASSES` |
 | `shelly/devices/shelly.py` | `Shelly` base class with logic shared by all models |
-| `shelly/devices/shelly_mqtt.py` | Base class for Wi-Fi/Ethernet devices that talk to the broker directly |
+| `shelly/devices/base.py` | `ShellyMQTT` base class for Wi-Fi/Ethernet devices that talk to the broker directly |
 | `shelly/devices/shelly_blu.py` | Base class for BLU devices, including BTHome parsing and features backported from newer `bthome-ble` versions |
-| `shelly/devices/shelly_*.py` | One class per Shelly model |
+| `shelly/devices/shelly_*.py` | Model classes. Wi-Fi/Ethernet models whose components match share a file (for example `shelly_1.py`): a `_<Family>Base` class registers the components, and each model's class (for example `ShellyPlus1` or `ShellyPlus1PM`) only sets its metadata. A PM variant that only adds power metering sets `power_metering = True` rather than getting its own base. Models with no matching sibling, and BLU models, have one class per file. |
+| `shelly/devices/catalog.py` | `DEVICE_CLASSES`, the explicit list of every model class the plugin offers |
+| `shelly/devices/registry.py` | `DeviceRegistry`, which looks up a model class by Indigo device type ID or Shelly model ID and rejects duplicates |
 | `shelly/components/functional/` | Components that become Indigo devices: switch, input, light, cover, temperature, humidity |
 | `shelly/components/system/` | Device-level components: system, Wi-Fi, Ethernet, BLE, MQTT, script, device power, H&T UI |
 | `shelly/scripts/` | Scripts the plugin installs and manages on the Shelly device (the BLU relay) |
@@ -100,9 +102,9 @@ CI runs the suite on Linux with Python 3.11 and 3.13, so keep tests platform-ind
 ## Adding a New Device
 
 1. **Collect the device's data.** Save the output of `Shelly.GetDeviceInfo`, `Shelly.GetConfig`, and `Shelly.GetStatus` (or sample BTHome advertisements for BLU devices). You'll need them to choose components and write tests.
-2. **Create the model class** in `shelly/devices/shelly_<model>.py`. Start from the closest existing model: `ShellyMQTT` subclasses for Wi-Fi/Ethernet devices, `ShellyBLU` subclasses for BLU devices. Set `display_name`, register the system and functional components the device has, and add any model-specific classmethods.
+2. **Create the model class.** For a new generation of an existing family (for example a Shelly 1 Gen4), add a class to the family's file that subclasses its `_<Family>Base`, and override only what differs. Otherwise create `shelly/devices/shelly_<model>.py`, starting from the closest existing model: `ShellyMQTT` subclasses for Wi-Fi/Ethernet devices, `ShellyBLU` subclasses for BLU devices. Every class sets `display_name` and `indigo_type_id`. Wi-Fi/Ethernet classes also set `generation` and `models`, the `model` values from `Shelly.GetDeviceInfo` for every regional and hardware variant. Register the system and functional components the device has, and add any model-specific classmethods.
 3. **Add the device to `Devices.xml`.** The `id` is the Indigo device type ID (for example `shelly-plus-1`), and its `<Name>` must match `display_name`. Don't add hidden `Supports*` fields: Indigo only applies their defaults when the settings dialog is saved, so set them in the model's `plugin_props()` (or a component's, or the `props` passed to `register_component`) instead.
-4. **Register the class** in the `shelly_model_classes` mapping in `plugin.py`.
+4. **Register the class** by adding it to `DEVICE_CLASSES` in `shelly/devices/catalog.py`. Tests check that `DEVICE_CLASSES` and the device types in `Devices.xml` match.
 5. **Add the model to the verification registry.** Add an entry to `Contents/Resources/verified_devices.json` with the model's `display_name` as `name`, and add the name to the model menu in [.github/ISSUE_TEMPLATE/device-verification.yml](../.github/ISSUE_TEMPLATE/device-verification.yml). Leave `verified_by` empty unless you've tested the model on a real device (see [Device Verification](#device-verification)). Then run `python3 scripts/device_verification.py --docs` to add the model to the Community Verifications table in [Supported Devices](supported-devices.md#community-verifications).
 6. **Add tests** in the matching `tests/` folder. At minimum, cover `display_name`, the plugin props, and any parsing or state logic. See `shelly/devices/tests/test_shelly_blu_motion.py` for an example.
 7. **Update the docs.** Add the device to the list in the [README](../README.md) and to the right table in [Supported Devices](supported-devices.md), linking the model name to its [Shelly Knowledge Base](https://kb.shelly.cloud) page.
@@ -110,7 +112,7 @@ CI runs the suite on Linux with Python 3.11 and 3.13, so keep tests platform-ind
 
 ### Device Verification
 
-`Contents/Resources/verified_devices.json` lists every model with the people who confirmed it works on a real device. Models with an empty `verified_by` list show a warning in the device creation dialog and log a warning when the device starts. Tests check that the registry and the issue form's model menu match `shelly_model_classes`.
+`Contents/Resources/verified_devices.json` lists every model with the people who confirmed it works on a real device. Models with an empty `verified_by` list show a warning in the device creation dialog and log a warning when the device starts. Tests check that the registry and the issue form's model menu match `DEVICE_CLASSES`.
 
 The [Community Verifications](supported-devices.md#community-verifications) table in Supported Devices is generated from the registry. Each model links its verifiers' GitHub profiles, with their Indigo forum profile in parentheses, and anonymous verifications are only counted. Don't edit the table by hand: after changing `verified_devices.json`, run `python3 scripts/device_verification.py --docs`. A test fails if the table is out of date.
 

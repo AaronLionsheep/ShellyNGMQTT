@@ -12,6 +12,7 @@ class ShellyBLUHT(ShellyBLU):
     """
 
     display_name = "Shelly BLU H&T"
+    indigo_type_id = "shelly-blu-ht"
     button_count = 1
 
     @classmethod

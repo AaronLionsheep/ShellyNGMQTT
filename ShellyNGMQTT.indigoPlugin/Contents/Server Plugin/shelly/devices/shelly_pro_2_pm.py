@@ -8,7 +8,7 @@ from ..components.system.script import Script
 from ..components.system.system import System
 from ..components.system.wifi import WiFi
 from ..scripts.blu_relay import BluRelayScript
-from .shelly_mqtt import ShellyMQTT
+from .base import ShellyMQTT
 
 
 class ShellyPro2PM(ShellyMQTT):
@@ -17,6 +17,9 @@ class ShellyPro2PM(ShellyMQTT):
     """
 
     display_name = "Shelly Pro 2 PM"
+    indigo_type_id = "shelly-pro-2-pm"
+    generation = 2
+    models = ("SPSW-002PE16EU", "SPSW-202PE16EU")
     supports_cover_profile = True
 
     def __init__(self, device_id):

@@ -9,3 +9,4 @@ class ShellyBLUWallSwitch4(ShellyBLURCButton4):
     """
 
     display_name = "Shelly BLU Wall Switch 4"
+    indigo_type_id = "shelly-blu-wall-switch-4"
