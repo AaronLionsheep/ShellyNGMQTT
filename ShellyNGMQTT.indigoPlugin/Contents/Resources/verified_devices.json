@@ -191,7 +191,16 @@
   },
   "shelly-plus-walldimmer": {
     "name": "Shelly Plus WallDimmer",
-    "verified_by": []
+    "verified_by": [
+      {
+        "github_username": "cuhouse",
+        "indigo_username": null,
+        "anonymous": false,
+        "firmware": "1.5.1-g01dd7ff",
+        "plugin_version": "1.5.0",
+        "issue": 257
+      }
+    ]
   },
   "shelly-pro-1": {
     "name": "Shelly Pro 1",
