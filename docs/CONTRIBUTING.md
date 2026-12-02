@@ -110,6 +110,17 @@ CI runs the suite on Linux with Python 3.11 and 3.13, so keep tests platform-ind
 7. **Update the docs.** Add the device to the list in the [README](../README.md) and to the right table in [Supported Devices](supported-devices.md), linking the model name to its [Shelly Knowledge Base](https://kb.shelly.cloud) page.
 8. **Test on real hardware** if you can, and say in the pull request which models and firmware versions you tested.
 
+### Components Only Some Models Have
+
+When a new model adds a system component that the rest of its family doesn't have (for example, a Gen5 model with a new component), the registry and catalog don't change. Choose where to add the component based on which models have it:
+
+- **One model:** override `__init__` in that model's class, call `super().__init__(device_id)`, then add the component to `self.system_components`. The plugin calls `get_config()` and `get_status()` on every component after the device object is created, so a component added after `super().__init__()` is queried at startup like the others.
+- **A whole generation, across families:** add a mixin, such as `_Gen5`, whose `__init__` calls `super().__init__(device_id)` and then adds the component. List it before the family base (`class Shelly1Gen5(_Gen5, _Shelly1Base)`) so the family's components are registered first. Add a catalog test that every class of that generation subclasses the mixin.
+- **Some models in several families:** add a class attribute on the family base, like `power_metering`, that defaults to `None` or `False` and adds the component when a model class sets it.
+- **Depends on the device's mode, firmware, or settings:** the class can't decide this, so the component must handle being absent. Treat the device's "method not found" error as "not present" instead of logging an RPC error, or check which components the device reports before adding it.
+
+In every case, put the component's settings in a `ConfigTemplates/` file, include it only in the `Devices.xml` device types that have the component, and write it with a single handler in `plugin.py`. If the component adds Indigo states, override `get_device_state_list()` in the classes (or mixin) that have it.
+
 ### Device Verification
 
 `Contents/Resources/verified_devices.json` lists every model with the people who confirmed it works on a real device. Models with an empty `verified_by` list show a warning in the device creation dialog and log a warning when the device starts. Tests check that the registry and the issue form's model menu match `DEVICE_CLASSES`.
