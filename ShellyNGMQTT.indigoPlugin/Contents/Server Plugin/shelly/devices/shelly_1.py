@@ -49,7 +49,7 @@ class ShellyPlus1(_Shelly1Base):
     display_name = "Shelly Plus 1"
     indigo_type_id = "shelly-plus-1"
     generation = 2
-    models = ("SNSW-001X16EU", "SNSW-001X15UL")
+    models = ("SNSW-001X16EU", "SNSW-001X15UL", "SNSW-001X8EU")
 
 
 class ShellyPlus1PM(_Shelly1Base):
@@ -60,5 +60,5 @@ class ShellyPlus1PM(_Shelly1Base):
     display_name = "Shelly Plus 1 PM"
     indigo_type_id = "shelly-plus-1-pm"
     generation = 2
-    models = ("SNSW-001P16EU", "SNSW-001P15UL")
+    models = ("SNSW-001P16EU", "SNSW-001P15UL", "SNSW-001P8EU")
     power_metering = True
