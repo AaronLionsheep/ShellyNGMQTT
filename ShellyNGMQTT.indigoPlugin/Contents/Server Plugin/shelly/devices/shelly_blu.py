@@ -1,5 +1,6 @@
 import time
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import Any
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
@@ -173,6 +174,14 @@ class BLEData:
     @property
     def rssi(self) -> int:
         return self.packet.rssi
+
+
+class LightLevel(IntEnum):
+    """Light level values sent in BTHome object 0x64"""
+
+    DARK = 0
+    TWILIGHT = 1
+    BRIGHT = 2
 
 
 class ShellyBLU(Shelly):
