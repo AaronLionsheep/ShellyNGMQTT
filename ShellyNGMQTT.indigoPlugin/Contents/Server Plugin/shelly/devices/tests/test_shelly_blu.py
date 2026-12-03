@@ -4,6 +4,7 @@ from shelly.devices.shelly_blu import (
     BLEData,
     BLERelayPacket,
     BTHomeDeviceInfo,
+    LightLevel,
     ShellyBLU,
 )
 
@@ -348,6 +349,15 @@ class TestBleData:
         assert data.device_info == BTHomeDeviceInfo(
             device_type_id=1, firmware_version="1.3.2.1"
         )
+
+
+def test_light_levels():
+    """The enumeration matches the three levels Shelly documents for object 0x64"""
+    assert {level.value: level.name for level in LightLevel} == {
+        0: "DARK",
+        1: "TWILIGHT",
+        2: "BRIGHT",
+    }
 
 
 class TestShellyBLU:

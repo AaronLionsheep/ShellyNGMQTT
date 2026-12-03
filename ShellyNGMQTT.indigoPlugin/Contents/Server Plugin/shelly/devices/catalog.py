@@ -7,21 +7,18 @@ Only classes listed in DEVICE_CLASSES are available to the plugin, so family bas
 
 from .shelly_1 import ShellyPlus1, ShellyPlus1PM
 from .shelly_2_pm import ShellyPlus2PM
-from .shelly_blu_button1 import ShellyBLUButton1
-from .shelly_blu_button_tough_1_zb import ShellyBLUButtonTough1ZB
+from .shelly_blu_button1 import ShellyBLUButton1, ShellyBLUButtonTough1ZB
 from .shelly_blu_distance import ShellyBLUDistance
-from .shelly_blu_door_window import ShellyBLUDoorWindow
-from .shelly_blu_door_window_zb import ShellyBLUDoorWindowZB
-from .shelly_blu_ht import ShellyBLUHT
-from .shelly_blu_ht_display_zb import ShellyBLUHTDisplayZB
-from .shelly_blu_ht_zb import ShellyBLUHTZB
-from .shelly_blu_motion import ShellyBLUMotion
-from .shelly_blu_motion_zb import ShellyBLUMotionZB
-from .shelly_blu_rc_button_4 import ShellyBLURCButton4
-from .shelly_blu_rc_button_4_zb import ShellyBLURCButton4ZB
+from .shelly_blu_door_window import ShellyBLUDoorWindow, ShellyBLUDoorWindowZB
+from .shelly_blu_ht import ShellyBLUHT, ShellyBLUHTDisplayZB, ShellyBLUHTZB
+from .shelly_blu_motion import ShellyBLUMotion, ShellyBLUMotionZB
+from .shelly_blu_rc_button_4 import (
+    ShellyBLURCButton4,
+    ShellyBLURCButton4ZB,
+    ShellyBLUWallSwitch4,
+    ShellyBLUWallSwitch4ZB,
+)
 from .shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from .shelly_blu_wall_switch_4 import ShellyBLUWallSwitch4
-from .shelly_blu_wall_switch_4_zb import ShellyBLUWallSwitch4ZB
 from .shelly_dimmer import ShellyPlus010VDimmer
 from .shelly_ht import ShellyPlusHT
 from .shelly_i4 import ShellyPlusI4
