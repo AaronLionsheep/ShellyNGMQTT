@@ -7,6 +7,7 @@
     { "type": "chore", "hidden": false, "section": "Miscellaneous Chores" },
     { "type": "ci", "hidden": false, "section": "Miscellaneous Chores" },
     { "type": "build", "hidden": false, "section": "Miscellaneous Chores" },
+    { "type": "refactor", "hidden": false, "section": "Miscellaneous Chores" },
     { "type": "docs", "hidden": false, "section": "Docs" }
   ],
   "include-component-in-tag": false,
