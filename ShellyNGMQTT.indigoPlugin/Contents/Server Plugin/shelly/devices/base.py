@@ -1,81 +1,191 @@
 import json
-import uuid
+import logging
+from pathlib import Path
+from urllib.parse import urlencode
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..components.system.system import System
-from .shelly import Shelly
+# Every model keyed by device type id, with the people who confirmed it works on a real device.
+# Models with an empty "verified_by" list were built from Shelly's API docs alone.
+# Loaded here rather than in plugin.py, which Indigo runs without defining __file__.
+with open(Path(__file__).parents[3] / "Resources" / "verified_devices.json") as f:
+    verified_devices: dict[str, dict] = json.load(f)
 
 
-class ShellyMQTT(Shelly):
+class Shelly:
     """
-    Base class used by all Shelly MQTT model classes.
+    Base class used by all Shelly model classes.
     """
 
-    display_name = "ShellyMQTTBase"
+    display_name = "ShellyBase"
+    indigo_type_id: str | None = None
+    """The Indigo device type ID from Devices.xml. Every class in DEVICE_CLASSES sets it."""
+    generation: int | None = None
+    """The Shelly generation (2, 3, 4...) of a Wi-Fi/Ethernet model. BLU models leave it unset."""
+    models: tuple[str, ...] = ()
+    """The model IDs this class handles, as reported by Shelly.GetDeviceInfo (ex: SNSW-001X16EU)"""
+    supports_cover_profile = False
+    """Whether the device factory offers the cover (roller/shutter) profile"""
 
     def __init__(self, device_id):
         """Create a new Shelly device.
 
         :param device_id: The indigo device id.
         """
-        super().__init__(device_id)
+        self.device_id = device_id
+        self._device = None
+        self.component_devices = {}
+        self.logger = logging.getLogger("Plugin.ShellyNGMQTT")
 
-        self.functional_components = []
-        self.system_components = {}
-        self.rpc_callbacks = {}
+        # Inspect devices in the group to find all components
+        group_ids = indigo.device.getGroupList(self.device)
+        for dev_id in group_ids:
+            if dev_id != self.device.id:
+                device = indigo.devices[dev_id]
+                self.component_devices[device.model] = device
+
+        self.update_state_image()
+
+    @classmethod
+    def plugin_props(cls) -> dict:
+        """
+        Default pluginProps that all devices of this class will have.
+
+        Applied every time the device starts, because Indigo only fills in the
+        hidden Supports* fields from Devices.xml when the settings dialog is saved.
+        """
+        return {
+            "SupportsStatusRequest": True,
+            "SupportsOnState": False,
+            "SupportsSensorValue": False,
+        }
+
+    @classmethod
+    def validate_config_ui(cls, values_dict) -> dict[str, str]:
+        """
+        Validate the values from the device settings dialog.
+
+        :param values_dict: The values from the dialog.
+        :return: Error messages keyed by field id, empty when the values are valid.
+        """
+        return {}
+
+    @classmethod
+    def verification_url(cls, firmware: str = "", plugin_version: str = "") -> str:
+        """
+        Link to a new device verification issue with this model's details filled in.
+
+        :param firmware: The device's firmware version, left blank when empty.
+        :param plugin_version: The plugin version, left blank when empty.
+        :return: The URL of the issue form.
+        """
+        # GitHub can't fill in the model dropdown from a link, so the title names the model
+        fields = {
+            "template": "device-verification.yml",
+            "title": f"Verify {cls.display_name}",
+            "firmware": firmware,
+            "plugin-version": plugin_version,
+        }
+        return "https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?" + urlencode(
+            {key: value for key, value in fields.items() if value}
+        )
+
+    @property
+    def device(self):
+        """
+        Getter for the Indigo device.
+
+        :return: Indigo device
+        """
+        device = indigo.devices.get(self.device_id, None)
+        # Keep track of the last known device object
+        if device is not None:
+            self._device = device
+        return self._device
+
+    def log_rpc_error(self, device_name, action, error):
+        """
+        Log an RPC error response with the name of the device that produced it.
+
+        :param device_name: The name of the Indigo device the RPC was for.
+        :param action: What the failed RPC was doing, such as "read configuration".
+        :param error: The error from the RPC response, with "code" and "message" keys.
+        :return: None
+        """
+        message = error.get("message", "Unknown error")
+        self.logger.error(
+            f'"{device_name}" failed to {action}: {message} (code {error.get("code")})'
+        )
 
     @property
     def components(self):
         """
-        Getter for all functional and system components.
-
-        :return: A list of all functional and system components.
+        Getter for all device components.
         """
-        return self.functional_components + list(self.system_components.values())
+        return []
+
+    def get_config(self):
+        """
+        Gets the config for all components
+
+        :return: None
+        """
+        for component in self.components:
+            component.get_config()
 
     #
     # Property getters
     #
 
-    def get_broker_id(self):
+    def get_address(self):
         """
-        Gets the Indigo deviceId of the broker that this device connects to.
+        Helper function to get the base address of this device.
 
-        :return: The Indigo deviceId of the broker for this device.
+        Leading and trailing whitespace is removed, and trailing '/' characters will be
+        removed.
+
+        :return: The cleaned base address.
+        """
+        address = self.device.pluginProps.get("address") or ""
+        return address.strip().rstrip("/") or None
+
+    def get_number_prop(self, key: str, number_type: type = float, minimum=None):
+        """
+        Read a numeric pluginProp, where a blank value is 0.
+
+        An invalid value (ex: saved before the settings were validated) is warned about
+        each time it's used so the configuration error isn't missed.
+
+        :param key: The pluginProp to read.
+        :param number_type: The type to convert the value to (ex: int).
+        :param minimum: The smallest valid value, if any.
+        :return: The number, or None when the value is invalid.
+        """
+        value = self.device.pluginProps.get(key, "").strip()
+        try:
+            number = number_type(value or 0)
+            if minimum is None or number >= minimum:
+                return number
+        except ValueError:
+            pass
+
+        self.logger.warning(
+            f"'{self.device.name}' is ignoring an invalid {key} setting: '{value}'"
+        )
+        return None
+
+    def get_component_for_device(self, device):
+        """
+        Utility to find a component that is associated with a specific indigo device.
+
+        :param device:
+        :return: Component
         """
 
-        broker_id = self.device.pluginProps.get("broker-id", None)
-        if broker_id is None or broker_id == "":
-            return None
-        else:
-            return int(broker_id)
-
-    def get_message_type(self):
-        """
-        Helper method to get the message type that this device will process.
-
-        :return: The message type for this device.
-        """
-
-        return self.device.pluginProps.get("message-type", "")
-
-    def get_topics(self):
-        """
-        A list of topics that the device subscribes to.
-
-        :return: A list.
-        """
-
-        address = self.get_address()
-        if address is None:
-            return []
-        else:
-            return [
-                f"{address}/online",
-                f"{address}/rpc",
-                f"{address}/events/rpc",
-            ]
+        for component in self.components:
+            if component.device_id and component.device_id == device.id:
+                return component
+        return None
 
     def get_device_state_list(self):
         """
@@ -92,249 +202,26 @@ class ShellyMQTT(Shelly):
 
         :return: The device state list.
         """
-        states = super().get_device_state_list()
-        states.extend(
-            [
-                indigo.activePlugin.getDeviceStateDictForBoolYesNoType(
-                    "online", "Online", "Online"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "ip-address", "IP Address", "IP Address"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "ssid", "Connected SSID", "Connected SSID"
-                ),
-                indigo.activePlugin.getDeviceStateDictForNumberType(
-                    "rssi", "WiFi Signal Strength (dBms)", "WiFi Signal Strength (dBms)"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "mac-address", "Mac Address", "Mac Address"
-                ),
-                indigo.activePlugin.getDeviceStateDictForNumberType(
-                    "uptime", "Uptime (seconds)", "Uptime (seconds)"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "available-firmware",
-                    "Available Firmware Version",
-                    "Available Firmware Version",
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "available-beta-firmware",
-                    "Available Beta Firmware Version",
-                    "Available Beta Firmware Version",
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "current-firmware",
-                    "Current Firmware Version",
-                    "Current Firmware Version",
-                ),
-            ]
+        return []
+
+    def get_device_display_state_id(self):
+        """
+        Determine which device state should be shown in the device list.
+
+        :return: The state name.
+        """
+        return indigo.PluginBase.getDeviceDisplayStateId(
+            indigo.activePlugin, self.device
         )
-        return states
 
-    #
-    # MQTT Utilities
-    #
-
-    def get_mqtt(self):
+    def update_state_image(self):
         """
-        Helper function to get the MQTT plugin instance.
-
-        :return: The MQTT Connector plugin if it is running, otherwise None.
-        """
-
-        mqtt = indigo.server.getPlugin("com.flyingdiver.indigoplugin.mqtt")
-        if not mqtt.isEnabled():
-            self.logger.error("MQTT plugin must be enabled!")
-            return None
-        else:
-            return mqtt
-
-    def subscribe(self):
-        """
-        Subscribes the device to all required topics on the specified broker.
-
-        :return: None
-        """
-
-        mqtt = self.get_mqtt()
-        if mqtt is not None:
-            for topic in self.get_topics():
-                props = {"topic": topic, "qos": 0}
-                mqtt.executeAction(
-                    "add_subscription", deviceId=self.get_broker_id(), props=props
-                )
-
-    def publish(self, topic, payload):
-        """
-        Publishes a message on a given topic to the device's broker.
-
-        :param topic: The topic to send data to.
-        :param payload: The data to send over the topic.
-        :return: None
-        """
-
-        mqtt = self.get_mqtt()
-        if mqtt is not None:
-            props = {
-                "topic": topic,
-                "payload": payload,
-                "qos": 0,
-                "retain": 0,
-            }
-            mqtt.executeAction(
-                "publish",
-                deviceId=self.get_broker_id(),
-                props=props,
-                waitUntilDone=False,
-            )
-            self.logger.debug(
-                '"%s" published "%s" to "%s"', self.device.name, payload, topic
-            )
-
-    def publish_rpc(
-        self, method: str, params: dict | None = None, callback=None
-    ) -> None:
-        """
+        A function that can be called to inspect the current device state and
+        update the state image accordingly.
 
         :return:
         """
-
-        rpc_id = uuid.uuid4().hex
-        if not params:
-            params = {}
-        if not callback:
-            # Commands like Switch.Set have no callback, so log their errors here
-            def callback(result, error=None):
-                if error:
-                    self.log_rpc_error(self.device.name, f"run {method}", error)
-
-        self.rpc_callbacks[rpc_id] = callback
-        rpc = {
-            "id": rpc_id,
-            "src": self.get_address(),
-            "method": method,
-            "params": params,
-        }
-        self.publish(f"{self.get_address()}/rpc", json.dumps(rpc))
-
-    #
-    # Handlers
-    #
-
-    def handle_message(self, topic, payload):
-        """
-        The default handler for incoming messages.
-        These are messages that are handled by ANY Shelly device.
-
-        :param topic: The topic of the incoming message.
-        :param payload: The content of the massage.
-        :return:  None
-        """
-
-        if topic == f"{self.get_address()}/online":
-            is_online = payload == "true"
-            was_online = self.device.states.get("online", False)
-            self.device.updateStateOnServer(key="online", value=is_online)
-
-            # Script RPCs are lost while the device is offline, so re-sync on reconnect
-            script = self.system_components.get("script")
-            if script and is_online and not was_online:
-                for managed_script in script.managed_scripts:
-                    managed_script.sync()
-        elif topic == f"{self.get_address()}/rpc":
-            rpc = json.loads(payload)
-            # Only process a response, which does not have a method
-            if "method" not in rpc:
-                rpc_id = rpc.get("id", None)
-                result = rpc.get("result", None)
-                error = rpc.get("error", None)
-                callback = self.rpc_callbacks.get(rpc_id, None)
-                if callback:
-                    callback(result, error)
-                    del self.rpc_callbacks[rpc_id]
-        elif topic == f"{self.get_address()}/events/rpc":
-            rpc = json.loads(payload)
-            method = rpc.get("method", None)
-            params = rpc.get("params", {})
-
-            if method in ("NotifyStatus", "NotifyFullStatus"):
-                for component in params:
-                    # Ignore the timestamp since it is not a component
-                    if component == "ts":
-                        continue
-
-                    # Parse the component type and instance ID
-                    component_type = None
-                    instance_id = None
-                    if ":" in component:
-                        component_parts = component.split(":")
-                        if len(component_parts) == 2:
-                            component_type = component_parts[0]
-                            instance_id = int(component_parts[1])
-                        else:
-                            component_type = component
-                    else:
-                        component_type = component
-
-                    status = params[component]
-                    self.handle_notify_status(component_type, instance_id, status)
-            elif method == "NotifyEvent":
-                for e in params.get("events", []):
-                    component = e.get("component", "")
-                    component_type = None
-                    instance_id = 0
-                    if ":" in component:
-                        component_parts = component.split(":")
-                        if len(component_parts) == 2:
-                            component_type = component_parts[0]
-                            instance_id = int(component_parts[1])
-                        else:
-                            component_type = component
-                    else:
-                        component_type = component
-
-                    e["name"] = e["event"]
-                    del e["event"]
-                    self.handle_notify_event(component_type, instance_id, e)
-
-    def handle_notify_status(self, component_type, instance_id, status):
-        """
-        Default handler for NotifyStatus RPC messages.
-
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param status: Data for the notification.
-        :return: None
-        """
-
-        component = self.get_component(
-            component_type=component_type, comp_id=instance_id
-        )
-        if component:
-            component.process_status(status)
-
-    def handle_notify_event(self, component_type, instance_id, event):
-        """
-        Default handler for NotifyEvent RPC messages.
-
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param event: The event to handle.
-        :return: None
-        """
-
-        component = self.get_component(
-            component_type=component_type, comp_id=instance_id
-        )
-        if component:
-            component.handle_notify_event(event)
-        else:
-            self.logger.debug(
-                f"'{self.device.name}': Unable to find component "
-                f"(component_type={component_type}, comp_id={instance_id}) "
-                f"to pass event '{event['name']}' to!"
-            )
+        self.device.updateStateImageOnServer(indigo.kStateImageSel.NoImage)
 
     def handle_action(self, action):
         """
@@ -343,64 +230,110 @@ class ShellyMQTT(Shelly):
         :param action: The Indigo action to handle.
         :return: None
         """
-
         if action.deviceAction == indigo.kDeviceAction.RequestStatus:
             self.get_config()
             for component in self.system_components.values():
                 component.get_status()
 
-    def check_for_update(self):
+    #
+    # Utilities
+    #
+
+    def log_command_sent(self, message):
         """
-        Execute the Shelly.CheckForUpdate RPC command.
+        Helper method that logs when a device command is sent.
 
-        :return:
-        """
-
-        def _response(response, error=None):
-            if error:
-                self.log_rpc_error(self.device.name, "check for updates", error)
-                return
-
-            if "stable" in response:
-                stable_version = response["stable"].get("version", "Unknown")
-                self.logger.info(
-                    f"Newer stable version ({stable_version}) found for {self.device.name}"
-                )
-
-            if "beta" in response:
-                beta_version = response["beta"].get("version", "Unknown")
-                self.logger.info(
-                    f"Newer beta version ({beta_version}) found for {self.device.name}"
-                )
-
-            if "stable" not in response and "beta" not in response:
-                self.logger.info(f"{self.device.name} is on the latest firmware")
-
-        self.publish_rpc("Shelly.CheckForUpdate", callback=_response)
-
-    def update(self, stage="stable"):
+        :param message: The message describing the command.
+        :return: None
         """
 
-        :return:
+        if indigo.activePlugin.pluginPrefs.get("log-device-activity", True):
+            self.logger.info(f'sent "{self.device.name}" {message}')
+
+    def log_command_received(self, message):
+        """
+        Helper method that logs when a command is received.
+
+        :param message: The message describing the command.
+        :return: None
         """
 
-        def _response(response, error=None):
-            if error:
-                self.log_rpc_error(self.device.name, "update", error)
-                return
+        if indigo.activePlugin.pluginPrefs.get("log-device-activity", True):
+            self.logger.info(f'received "{self.device.name}" {message}')
 
-        self.publish_rpc("Shelly.Update", {"stage": stage}, callback=_response)
-        self.logger.info(f"Updating {self.device.name}...")
-
-    def clock_trusted(self) -> bool:
+    def register_component(self, component_class, name, comp_id=0, props=None):
         """
-        Determine if the system clock has been synchronized recently.
+        Find or create the Indigo device for the functional component.
+
+        This is used for functional components that have their own Indigo
+        devices. This just performs the association of an indigo device with a
+        component object and the main shelly object.
+
+        :param component_class: The class of the component to create.
+        :param name: The name of the component (device model).
+        :param comp_id: The identifier for the component.
+        :param props: Properties to set for the device, on top of the component's plugin_props().
+        :return: The created component object.
         """
-        system = self.system_components.get("system")
-        if system is None:
-            return False
 
-        if not isinstance(system, System):
-            return False
+        props = {**component_class.plugin_props(), **(props or {})}
+        if name not in self.component_devices:
+            # The component name we are trying to register is new, so we did
+            # not find a device with that name already in the group. Create it
+            # and add it to the group.
+            ui_name = f"{self.device.name} {name}"
+            device = indigo.device.create(
+                indigo.kProtocol.Plugin,
+                name=ui_name,
+                deviceTypeId=component_class.device_type_id,
+                groupWithDevice=self.device.id,
+            )
+            device.model = name
+            device.replaceOnServer()
+            self.component_devices[name] = device
 
-        return system.clock_trusted()
+        device = self.component_devices.get(name, None)
+        if device is None:
+            raise KeyError(
+                f"component '{name}' not found in '{self.device.name}' when it should..."
+            )
+
+        # Force any device properties
+        if len(props) > 0:
+            device_props = device.pluginProps
+            device_props.update(props)
+            device.replacePluginPropsOnServer(device_props)
+            device.stateListOrDisplayStateIdChanged()
+
+        # Create the component
+        component = component_class(self, device.id, comp_id)
+        self.functional_components.append(component)
+        return component
+
+    def get_component(self, component_class=None, component_type=None, comp_id=0):
+        """
+        Utility to find the component object matching the criteria.
+
+        :param component_class: Only return components that are an instance of this class.
+        :param component_type: Only return components that have this type.
+        :param comp_id: Only return components with this id.
+        :return: The matching component.
+        """
+        if comp_id is None:
+            comp_id = 0
+
+        for component in self.components:
+            if component_class is not None and not isinstance(
+                component, component_class
+            ):
+                continue
+            if (
+                component_type is not None
+                and component.component_type != component_type
+            ):
+                continue
+            # Special case: let a component with id -1 handle any comp_id message
+            if component.comp_id != -1 and component.comp_id != comp_id:
+                continue
+            # Made it this far, so all criteria matched
+            return component

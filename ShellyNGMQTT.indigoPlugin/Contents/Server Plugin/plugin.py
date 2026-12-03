@@ -5,11 +5,11 @@ from collections import defaultdict
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
-from shelly.devices.base import ShellyMQTT
+from shelly.devices.base import Shelly, verified_devices
+from shelly.devices.blu.base import MAX_BLE_EVENT_AGE, ShellyBLU
 from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.mqtt.base import ShellyMQTT
 from shelly.devices.registry import DeviceRegistry
-from shelly.devices.shelly import Shelly, verified_devices
-from shelly.devices.shelly_blu import MAX_BLE_EVENT_AGE, ShellyBLU
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
 
 

@@ -5,35 +5,35 @@ Only classes listed in DEVICE_CLASSES are available to the plugin, so family bas
 (ex: _Shelly1Base) and test fakes are simply left out.
 """
 
-from .shelly_1 import ShellyPlus1, ShellyPlus1PM
-from .shelly_2_pm import ShellyPlus2PM
-from .shelly_blu_button1 import ShellyBLUButton1, ShellyBLUButtonTough1ZB
-from .shelly_blu_distance import ShellyBLUDistance
-from .shelly_blu_door_window import ShellyBLUDoorWindow, ShellyBLUDoorWindowZB
-from .shelly_blu_ht import ShellyBLUHT, ShellyBLUHTDisplayZB, ShellyBLUHTZB
-from .shelly_blu_motion import ShellyBLUMotion, ShellyBLUMotionZB
-from .shelly_blu_rc_button_4 import (
+from .blu.shelly_blu_button1 import ShellyBLUButton1, ShellyBLUButtonTough1ZB
+from .blu.shelly_blu_distance import ShellyBLUDistance
+from .blu.shelly_blu_door_window import ShellyBLUDoorWindow, ShellyBLUDoorWindowZB
+from .blu.shelly_blu_ht import ShellyBLUHT, ShellyBLUHTDisplayZB, ShellyBLUHTZB
+from .blu.shelly_blu_motion import ShellyBLUMotion, ShellyBLUMotionZB
+from .blu.shelly_blu_rc_button_4 import (
     ShellyBLURCButton4,
     ShellyBLURCButton4ZB,
     ShellyBLUWallSwitch4,
     ShellyBLUWallSwitch4ZB,
 )
-from .shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from .shelly_dimmer import ShellyPlus010VDimmer
-from .shelly_ht import ShellyPlusHT
-from .shelly_i4 import ShellyPlusI4
-from .shelly_plug import ShellyPlusPlug, ShellyPlusPlugS, ShellyPlusPlugUK
-from .shelly_pm_mini import ShellyPlusPMMini
-from .shelly_pro_1 import ShellyPro1, ShellyPro1PM
-from .shelly_pro_2 import ShellyPro2
-from .shelly_pro_2_pm import ShellyPro2PM
-from .shelly_pro_3 import ShellyPro3
-from .shelly_pro_4_pm import ShellyPro4PM
-from .shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
-from .shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
-from .shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
-from .shelly_pro_dual_cover_pm import ShellyProDualCoverPM
-from .shelly_walldimmer import ShellyPlusWallDimmer
+from .blu.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
+from .mqtt.shelly_1 import ShellyPlus1, ShellyPlus1PM
+from .mqtt.shelly_2_pm import ShellyPlus2PM
+from .mqtt.shelly_dimmer import ShellyPlus010VDimmer
+from .mqtt.shelly_ht import ShellyPlusHT
+from .mqtt.shelly_i4 import ShellyPlusI4
+from .mqtt.shelly_plug import ShellyPlusPlug, ShellyPlusPlugS, ShellyPlusPlugUK
+from .mqtt.shelly_pm_mini import ShellyPlusPMMini
+from .mqtt.shelly_pro_1 import ShellyPro1, ShellyPro1PM
+from .mqtt.shelly_pro_2 import ShellyPro2
+from .mqtt.shelly_pro_2_pm import ShellyPro2PM
+from .mqtt.shelly_pro_3 import ShellyPro3
+from .mqtt.shelly_pro_4_pm import ShellyPro4PM
+from .mqtt.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
+from .mqtt.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
+from .mqtt.shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
+from .mqtt.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
+from .mqtt.shelly_walldimmer import ShellyPlusWallDimmer
 
 DEVICE_CLASSES = (
     ShellyBLUDoorWindow,

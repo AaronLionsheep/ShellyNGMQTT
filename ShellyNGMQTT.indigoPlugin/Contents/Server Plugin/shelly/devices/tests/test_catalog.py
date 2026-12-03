@@ -3,11 +3,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from shelly.devices.base import ShellyMQTT
 from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.mqtt.base import ShellyMQTT
+from shelly.devices.mqtt.shelly_2_pm import _Shelly2PMBase
+from shelly.devices.mqtt.shelly_ht import _ShellyHTBase
 from shelly.devices.registry import DeviceRegistry
-from shelly.devices.shelly_2_pm import _Shelly2PMBase
-from shelly.devices.shelly_ht import _ShellyHTBase
 
 DEVICES_DIR = Path(__file__).resolve().parents[1]
 DEVICES_XML = DEVICES_DIR.parents[1] / "Devices.xml"
@@ -15,13 +15,13 @@ DEVICES_XML = DEVICES_DIR.parents[1] / "Devices.xml"
 MQTT_CLASSES = [cls for cls in DEVICE_CLASSES if issubclass(cls, ShellyMQTT)]
 
 
-def relative_imports(path):
-    """The sibling modules a devices/ module imports with `from .x import ...`."""
+def relative_imports(path, level=1):
+    """The modules a devices/ module imports with `from .x import ...` (one dot per level)."""
     tree = ast.parse(path.read_text())
     return {
         node.module
         for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.level == 1
+        if isinstance(node, ast.ImportFrom) and node.level == level
     }
 
 
@@ -58,18 +58,36 @@ class TestImportDirection:
         """The registry is tested with fake classes, so it must not load any device module"""
         assert relative_imports(DEVICES_DIR / "registry.py") == set()
 
-    def test_base_imports_only_shelly(self):
+    def test_base_imports_no_device_module(self):
         """Every device module imports base, so base importing a device module would be circular"""
-        assert relative_imports(DEVICES_DIR / "base.py") == {"shelly"}
+        assert relative_imports(DEVICES_DIR / "base.py") == set()
+
+    def test_mqtt_base_imports_no_model(self):
+        """Every MQTT model imports mqtt/base, so it importing a model would be circular"""
+        assert relative_imports(DEVICES_DIR / "mqtt" / "base.py") == set()
+
+    def test_blu_base_imports_only_bthome(self):
+        """Every BLU model imports blu/base, so it importing a model would be circular"""
+        assert relative_imports(DEVICES_DIR / "blu" / "base.py") == {"bthome"}
+
+    def test_bthome_imports_nothing(self):
+        """blu/base imports bthome, so bthome importing a device module would be circular"""
+        path = DEVICES_DIR / "blu" / "bthome.py"
+        assert relative_imports(path) | relative_imports(path, level=2) == set()
 
     @pytest.mark.parametrize(
         "path",
-        [p for p in DEVICES_DIR.glob("*.py") if p.name != "catalog.py"],
-        ids=lambda p: p.name,
+        [
+            p
+            for p in DEVICES_DIR.rglob("*.py")
+            if p.name != "catalog.py"
+            and "tests" not in p.relative_to(DEVICES_DIR).parts
+        ],
+        ids=lambda p: str(p.relative_to(DEVICES_DIR)),
     )
     def test_only_catalog_imports_device_list(self, path):
         """Device modules never import the catalog, so importing one family doesn't load them all"""
-        assert "catalog" not in relative_imports(path)
+        assert "catalog" not in relative_imports(path) | relative_imports(path, level=2)
 
 
 class TestFamilies:

@@ -1,8 +1,8 @@
 import re
 from pathlib import Path
 
+from shelly.devices.base import verified_devices
 from shelly.devices.catalog import DEVICE_CLASSES
-from shelly.devices.shelly import verified_devices
 
 ISSUE_FORM = (
     Path(__file__).resolve().parents[4]
