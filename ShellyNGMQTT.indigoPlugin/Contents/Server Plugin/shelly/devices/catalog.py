@@ -53,6 +53,7 @@ from .mqtt.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
 from .mqtt.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
 from .mqtt.shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
 from .mqtt.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
+from .mqtt.shelly_shutter import ShellyShutterGen3
 from .mqtt.shelly_walldimmer import ShellyPlusWallDimmer
 
 DEVICE_CLASSES = (
@@ -115,4 +116,5 @@ DEVICE_CLASSES = (
     Shelly1LGen4,
     Shelly2LGen3,
     Shelly2LGen4,
+    ShellyShutterGen3,
 )
