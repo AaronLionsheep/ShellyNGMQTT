@@ -46,6 +46,7 @@ body:
         - Shelly 2PM Gen3
         - Shelly Dimmer Gen3
         - Shelly Dimmer 0/1-10V PM Gen3
+        - Shelly I4 Gen3
         - Shelly 1 Gen4
         - Shelly 1 Mini Gen4
         - Shelly 1PM Gen4
@@ -54,6 +55,7 @@ body:
         - Shelly Dimmer Gen4
         - Shelly Dimmer Gen4 US
         - Shelly Dimmer 0/1-10V PM Gen4
+        - Shelly I4 Gen4
         - Shelly BLU Button1
         - Shelly BLU Button Tough 1 ZB
         - Shelly BLU Distance
