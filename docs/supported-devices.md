@@ -59,6 +59,7 @@ In the tables below:
 | [Shelly 2PM Gen3](https://kb.shelly.cloud/knowledge-base/shelly-2pm-gen3) | 1.6.0 | 2 Switches and 2 Inputs, or 1 Cover and 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Dimmer Gen3](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-gen3) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Dimmer 0/1-10V PM Gen3](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-0-1-10v-pm-gen3) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
+| [Shelly I4 Gen3](https://kb.shelly.cloud/knowledge-base/shelly-i4-gen3) | 1.6.0 | 4 Inputs | :heavy_minus_sign: | :white_check_mark: |
 
 - **Shelly 2PM Gen3:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -75,6 +76,7 @@ In the tables below:
 | [Shelly Dimmer Gen4](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-gen4) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Dimmer Gen4 US](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-gen4-us) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Dimmer 0/1-10V PM Gen4](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-0-1-10v-pm-gen4) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
+| [Shelly I4 Gen4](https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4) | 1.6.0 | 4 Inputs | :heavy_minus_sign: | :white_check_mark: |
 
 - **Shelly 2PM Gen4:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -205,6 +207,8 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly Dimmer Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Dimmer+Gen3) |
 | Shelly Dimmer Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Dimmer+Gen4) |
 | Shelly Dimmer Gen4 US | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Dimmer+Gen4+US) |
+| Shelly I4 Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+I4+Gen3) |
+| Shelly I4 Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+I4+Gen4) |
 | Shelly Plus 0-10V Dimmer | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plus+0-10V+Dimmer) |
 | Shelly Plus 1 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
 | Shelly Plus 1 PM | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
