@@ -174,6 +174,10 @@
       }
     ]
   },
+  "shelly-ht-gen3": {
+    "name": "Shelly H&T Gen3",
+    "verified_by": []
+  },
   "shelly-plus-ht": {
     "name": "Shelly Plus H&T",
     "verified_by": [

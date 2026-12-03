@@ -123,3 +123,14 @@ class ShellyPlusHT(_ShellyHTBase):
     indigo_type_id = "shelly-plus-ht"
     generation = 2
     models = ("SNSN-0013A",)
+
+
+class ShellyHTGen3(_ShellyHTBase):
+    """
+    Creates a Shelly H&T Gen3 device class.
+    """
+
+    display_name = "Shelly H&T Gen3"
+    indigo_type_id = "shelly-ht-gen3"
+    generation = 3
+    models = ("S3SN-0U12A",)
