@@ -378,5 +378,9 @@
   "shelly-2l-gen4": {
     "name": "Shelly 2L Gen4",
     "verified_by": []
+  },
+  "shelly-shutter-gen3": {
+    "name": "Shelly Shutter Gen3",
+    "verified_by": []
   }
 }
