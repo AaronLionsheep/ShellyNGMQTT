@@ -8,15 +8,13 @@ from ..components.system.ht_ui import HT_UI
 from ..components.system.mqtt import MQTT
 from ..components.system.system import System
 from ..components.system.wifi import WiFi
-from .shelly_mqtt import ShellyMQTT
+from .base import ShellyMQTT
 
 
-class ShellyPlusHT(ShellyMQTT):
+class _ShellyHTBase(ShellyMQTT):
     """
-    Creates a Shelly Plus HT device class.
+    Components shared by every generation of the Shelly H&T.
     """
-
-    display_name = "Shelly Plus H&T"
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -44,37 +42,6 @@ class ShellyPlusHT(ShellyMQTT):
         self.humidity = self.register_component(
             Humidity, "Humidity", comp_id=0, props=sleeping_props
         )
-
-    def handle_notify_status(self, component_type, instance_id, status):
-        """
-        Handler for NotifyStatus RPC messages.
-
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param status: Data for the notification.
-        :return: None
-        """
-        super().handle_notify_status(component_type, instance_id, status)
-
-    def handle_notify_event(self, component_type, instance_id, event):
-        """
-        Handler for NotifyEvent RPC messages.
-
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param event: The event to handle.
-        :return: None
-        """
-        super().handle_notify_event(component_type, instance_id, event)
-
-    def handle_action(self, action):
-        """
-        The method that gets called when an Indigo action takes place.
-
-        :param action: The Indigo action.
-        :return: None
-        """
-        super().handle_action(action)
 
     def get_device_state_list(self):
         """
@@ -145,3 +112,14 @@ class ShellyPlusHT(ShellyMQTT):
                 self.device.updateStateImageOnServer(
                     indigo.kStateImageSel.BatteryLevelLow
                 )
+
+
+class ShellyPlusHT(_ShellyHTBase):
+    """
+    Creates a Shelly Plus H&T device class.
+    """
+
+    display_name = "Shelly Plus H&T"
+    indigo_type_id = "shelly-plus-ht"
+    generation = 2
+    models = ("SNSN-0013A",)

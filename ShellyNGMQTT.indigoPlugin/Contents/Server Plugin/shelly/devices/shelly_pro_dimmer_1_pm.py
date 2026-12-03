@@ -7,7 +7,7 @@ from ..components.system.script import Script
 from ..components.system.system import System
 from ..components.system.wifi import WiFi
 from ..scripts.blu_relay import BluRelayScript
-from .shelly_mqtt import ShellyMQTT
+from .base import ShellyMQTT
 
 
 class ShellyProDimmer1PM(ShellyMQTT):
@@ -16,6 +16,9 @@ class ShellyProDimmer1PM(ShellyMQTT):
     """
 
     display_name = "Shelly Pro Dimmer 1 PM"
+    indigo_type_id = "shelly-pro-dimmer-1-pm"
+    generation = 2
+    models = ("SPDM-001PE01EU",)
 
     def __init__(self, device_id):
         super().__init__(device_id)

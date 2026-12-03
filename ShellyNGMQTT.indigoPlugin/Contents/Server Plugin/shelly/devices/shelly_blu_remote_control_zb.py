@@ -11,6 +11,7 @@ class ShellyBLURemoteControlZB(ShellyBLU):
     """
 
     display_name = "Shelly BLU Remote Control ZB"
+    indigo_type_id = "shelly-blu-remote-control-zb"
     button_count = 2
 
     @classmethod

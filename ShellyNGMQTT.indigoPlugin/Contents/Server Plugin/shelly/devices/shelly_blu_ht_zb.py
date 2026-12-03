@@ -9,3 +9,4 @@ class ShellyBLUHTZB(ShellyBLUHT):
     """
 
     display_name = "Shelly BLU H&T ZB"
+    indigo_type_id = "shelly-blu-ht-zb"

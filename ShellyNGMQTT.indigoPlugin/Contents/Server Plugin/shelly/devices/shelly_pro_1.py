@@ -7,15 +7,16 @@ from ..components.system.script import Script
 from ..components.system.system import System
 from ..components.system.wifi import WiFi
 from ..scripts.blu_relay import BluRelayScript
-from .shelly_mqtt import ShellyMQTT
+from .base import ShellyMQTT
 
 
-class ShellyPro1(ShellyMQTT):
+class _ShellyPro1Base(ShellyMQTT):
     """
-    Creates a Shelly Pro 1 device class.
+    Components shared by the Shelly Pro 1 and Pro 1 PM: one switch and two inputs.
     """
 
-    display_name = "Shelly Pro 1"
+    power_metering = False
+    """Whether the switch measures power and energy (the PM models)"""
 
     def __init__(self, device_id):
         super().__init__(device_id)
@@ -31,40 +32,36 @@ class ShellyPro1(ShellyMQTT):
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
 
-        self.switch = self.register_component(Switch, "Switch")
+        metering_props = {
+            "SupportsPowerMeter": "true",
+            "SupportsEnergyMeter": "true",
+            "SupportsEnergyMeterCurPower": "true",
+        }
+        self.switch = self.register_component(
+            Switch, "Switch", props=metering_props if self.power_metering else None
+        )
         self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
         self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
 
-    def handle_notify_status(self, component_type, instance_id, status):
-        """
-        Handler for NotifyStatus RPC messages.
 
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param status: Data for the notification.
-        :return: None
-        """
+class ShellyPro1(_ShellyPro1Base):
+    """
+    Creates a Shelly Pro 1 device class.
+    """
 
-        super().handle_notify_status(component_type, instance_id, status)
+    display_name = "Shelly Pro 1"
+    indigo_type_id = "shelly-pro-1"
+    generation = 2
+    models = ("SPSW-001XE16EU", "SPSW-201XE16EU")
 
-    def handle_notify_event(self, component_type, instance_id, event):
-        """
-        Handler for NotifyEvent RPC messages.
 
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param event: The event to handle.
-        :return: None
-        """
+class ShellyPro1PM(_ShellyPro1Base):
+    """
+    Creates a Shelly Pro 1 PM device class.
+    """
 
-        super().handle_notify_event(component_type, instance_id, event)
-
-    def handle_action(self, action):
-        """
-        The method that gets called when an Indigo action takes place.
-
-        :param action: The Indigo action.
-        :return: None
-        """
-
-        super().handle_action(action)
+    display_name = "Shelly Pro 1 PM"
+    indigo_type_id = "shelly-pro-1-pm"
+    generation = 2
+    models = ("SPSW-001PE16EU", "SPSW-201PE16EU")
+    power_metering = True

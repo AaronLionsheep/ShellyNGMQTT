@@ -7,16 +7,15 @@ from ..components.system.script import Script
 from ..components.system.system import System
 from ..components.system.wifi import WiFi
 from ..scripts.blu_relay import BluRelayScript
-from .shelly_mqtt import ShellyMQTT
+from .base import ShellyMQTT
 
 
-class ShellyPlus2PM(ShellyMQTT):
+class _Shelly2PMBase(ShellyMQTT):
     """
-    Creates a Shelly Plus 2 PM device class.
+    Components shared by every generation of the Shelly 2 PM.
     Supports profile=switch (default: two relay channels) and profile=cover (roller/shutter).
     """
 
-    display_name = "Shelly Plus 2 PM"
     supports_cover_profile = True
 
     def __init__(self, device_id):
@@ -73,36 +72,13 @@ class ShellyPlus2PM(ShellyMQTT):
         else:
             raise ValueError(f"Unknown profile: {profile}")
 
-    def handle_notify_status(self, component_type, instance_id, status):
-        """
-        Handler for NotifyStatus RPC messages.
 
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param status: Data for the notification.
-        :return: None
-        """
+class ShellyPlus2PM(_Shelly2PMBase):
+    """
+    Creates a Shelly Plus 2 PM device class.
+    """
 
-        super().handle_notify_status(component_type, instance_id, status)
-
-    def handle_notify_event(self, component_type, instance_id, event):
-        """
-        Handler for NotifyEvent RPC messages.
-
-        :param component_type: The component type.
-        :param instance_id: The identifier of the component.
-        :param event: The event to handle.
-        :return: None
-        """
-
-        super().handle_notify_event(component_type, instance_id, event)
-
-    def handle_action(self, action):
-        """
-        The method that gets called when an Indigo action takes place.
-
-        :param action: The Indigo action.
-        :return: None
-        """
-
-        super().handle_action(action)
+    display_name = "Shelly Plus 2 PM"
+    indigo_type_id = "shelly-plus-2-pm"
+    generation = 2
+    models = ("SNSW-002P16EU", "SNSW-002P15UL")

@@ -11,6 +11,7 @@ class ShellyBLUDoorWindow(ShellyBLU):
     """
 
     display_name = "Shelly BLU Door/Window"
+    indigo_type_id = "shelly-blu-doorwindow"
     button_count = 1
 
     @classmethod

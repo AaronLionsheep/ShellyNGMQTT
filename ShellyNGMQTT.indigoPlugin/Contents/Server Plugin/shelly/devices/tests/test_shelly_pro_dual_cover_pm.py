@@ -1,4 +1,4 @@
-from shelly.devices.shelly_mqtt import ShellyMQTT
+from shelly.devices.base import ShellyMQTT
 from shelly.devices.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
 
 

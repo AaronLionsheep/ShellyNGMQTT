@@ -1,11 +1,11 @@
 import logging
 from urllib.parse import parse_qs, urlsplit
 
-import plugin as plugin_module
 import pytest
+from shelly.devices.catalog import DEVICE_CLASSES
 from shelly.devices.shelly import Shelly
 from shelly.devices.shelly_blu_ht import ShellyBLUHT
-from shelly.devices.shelly_plus_ht import ShellyPlusHT
+from shelly.devices.shelly_ht import ShellyPlusHT
 from shelly.devices.shelly_pro_2 import ShellyPro2
 
 
@@ -36,7 +36,7 @@ class TestPluginProps:
         """Each call returns a separate dict so devices never share props"""
         assert Shelly.plugin_props() is not Shelly.plugin_props()
 
-    @pytest.mark.parametrize("model_class", plugin_module.shelly_model_classes.values())
+    @pytest.mark.parametrize("model_class", DEVICE_CLASSES)
     def test_every_model_sets_on_state_and_sensor_value(self, model_class):
         """Indigo falls back to showing an on/off state when these props are missing (#193)"""
         props = model_class.plugin_props()

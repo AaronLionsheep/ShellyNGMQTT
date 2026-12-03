@@ -23,6 +23,7 @@ class ShellyBLUDoorWindowZB(ShellyBLUDoorWindow):
     """
 
     display_name = "Shelly BLU Door/Window ZB"
+    indigo_type_id = "shelly-blu-doorwindow-zb"
 
     def get_device_state_list(self):
         """

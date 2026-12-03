@@ -7,3 +7,4 @@ class ShellyBLURCButton4ZB(ShellyBLURCButton4):
     """
 
     display_name = "Shelly BLU RC Button 4 ZB"
+    indigo_type_id = "shelly-blu-rc-button-4-zb"

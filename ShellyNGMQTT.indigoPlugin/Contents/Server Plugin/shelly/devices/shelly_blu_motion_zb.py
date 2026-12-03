@@ -24,6 +24,7 @@ class ShellyBLUMotionZB(ShellyBLUMotion):
     """
 
     display_name = "Shelly BLU Motion ZB"
+    indigo_type_id = "shelly-blu-motion-zb"
 
     def get_device_state_list(self):
         """

@@ -18,6 +18,12 @@ class Shelly:
     """
 
     display_name = "ShellyBase"
+    indigo_type_id: str | None = None
+    """The Indigo device type ID from Devices.xml. Every class in DEVICE_CLASSES sets it."""
+    generation: int | None = None
+    """The Shelly generation (2, 3, 4...) of a Wi-Fi/Ethernet model. BLU models leave it unset."""
+    models: tuple[str, ...] = ()
+    """The model IDs this class handles, as reported by Shelly.GetDeviceInfo (ex: SNSW-001X16EU)"""
     supports_cover_profile = False
     """Whether the device factory offers the cover (roller/shutter) profile"""
 

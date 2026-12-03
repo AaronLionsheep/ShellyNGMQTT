@@ -1,7 +1,8 @@
 import re
 from pathlib import Path
 
-from plugin import shelly_model_classes, verified_devices
+from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.shelly import verified_devices
 
 ISSUE_FORM = (
     Path(__file__).resolve().parents[4]
@@ -13,13 +14,13 @@ ISSUE_FORM = (
 
 def test_every_model_in_registry():
     """New models must be added to verified_devices.json, even if nobody has verified them yet"""
-    assert set(verified_devices) == set(shelly_model_classes)
+    assert set(verified_devices) == {cls.indigo_type_id for cls in DEVICE_CLASSES}
 
 
 def test_registry_names_match_display_names():
     """The verification workflow finds models by display name, so the names must match"""
-    for type_id, model_class in shelly_model_classes.items():
-        assert verified_devices[type_id]["name"] == model_class.display_name, type_id
+    for cls in DEVICE_CLASSES:
+        assert verified_devices[cls.indigo_type_id]["name"] == cls.display_name, cls
 
 
 def test_registry_entries_have_all_fields():

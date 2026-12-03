@@ -5,85 +5,12 @@ from collections import defaultdict
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+from shelly.devices.base import ShellyMQTT
+from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.registry import DeviceRegistry
 from shelly.devices.shelly import Shelly, verified_devices
 from shelly.devices.shelly_blu import MAX_BLE_EVENT_AGE, ShellyBLU
-from shelly.devices.shelly_blu_button1 import ShellyBLUButton1
-from shelly.devices.shelly_blu_button_tough_1_zb import ShellyBLUButtonTough1ZB
-from shelly.devices.shelly_blu_distance import ShellyBLUDistance
-from shelly.devices.shelly_blu_door_window import ShellyBLUDoorWindow
-from shelly.devices.shelly_blu_door_window_zb import ShellyBLUDoorWindowZB
-from shelly.devices.shelly_blu_ht import ShellyBLUHT
-from shelly.devices.shelly_blu_ht_display_zb import ShellyBLUHTDisplayZB
-from shelly.devices.shelly_blu_ht_zb import ShellyBLUHTZB
-from shelly.devices.shelly_blu_motion import ShellyBLUMotion
-from shelly.devices.shelly_blu_motion_zb import ShellyBLUMotionZB
-from shelly.devices.shelly_blu_rc_button_4 import ShellyBLURCButton4
-from shelly.devices.shelly_blu_rc_button_4_zb import ShellyBLURCButton4ZB
-from shelly.devices.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from shelly.devices.shelly_blu_wall_switch_4 import ShellyBLUWallSwitch4
-from shelly.devices.shelly_blu_wall_switch_4_zb import ShellyBLUWallSwitch4ZB
-from shelly.devices.shelly_mqtt import ShellyMQTT
-from shelly.devices.shelly_plus_0_10v_dimmer import ShellyPlus010VDimmer
-from shelly.devices.shelly_plus_1 import ShellyPlus1
-from shelly.devices.shelly_plus_1_pm import ShellyPlus1PM
-from shelly.devices.shelly_plus_2_pm import ShellyPlus2PM
-from shelly.devices.shelly_plus_ht import ShellyPlusHT
-from shelly.devices.shelly_plus_i4 import ShellyPlusI4
-from shelly.devices.shelly_plus_plug import ShellyPlusPlug
-from shelly.devices.shelly_plus_plug_s import ShellyPlusPlugS
-from shelly.devices.shelly_plus_plug_uk import ShellyPlusPlugUK
-from shelly.devices.shelly_plus_pm_mini import ShellyPlusPMMini
-from shelly.devices.shelly_plus_walldimmer import ShellyPlusWallDimmer
-from shelly.devices.shelly_pro_1 import ShellyPro1
-from shelly.devices.shelly_pro_1_pm import ShellyPro1PM
-from shelly.devices.shelly_pro_2 import ShellyPro2
-from shelly.devices.shelly_pro_2_pm import ShellyPro2PM
-from shelly.devices.shelly_pro_3 import ShellyPro3
-from shelly.devices.shelly_pro_4_pm import ShellyPro4PM
-from shelly.devices.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
-from shelly.devices.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
-from shelly.devices.shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
-from shelly.devices.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
-
-shelly_model_classes = {
-    "shelly-blu-doorwindow": ShellyBLUDoorWindow,
-    "shelly-blu-doorwindow-zb": ShellyBLUDoorWindowZB,
-    "shelly-blu-button1": ShellyBLUButton1,
-    "shelly-blu-rc-button-4": ShellyBLURCButton4,
-    "shelly-blu-rc-button-4-zb": ShellyBLURCButton4ZB,
-    "shelly-blu-button-tough-1-zb": ShellyBLUButtonTough1ZB,
-    "shelly-blu-distance": ShellyBLUDistance,
-    "shelly-blu-ht": ShellyBLUHT,
-    "shelly-blu-ht-display-zb": ShellyBLUHTDisplayZB,
-    "shelly-blu-ht-zb": ShellyBLUHTZB,
-    "shelly-blu-motion": ShellyBLUMotion,
-    "shelly-blu-motion-zb": ShellyBLUMotionZB,
-    "shelly-blu-wall-switch-4": ShellyBLUWallSwitch4,
-    "shelly-blu-wall-switch-4-zb": ShellyBLUWallSwitch4ZB,
-    "shelly-blu-remote-control-zb": ShellyBLURemoteControlZB,
-    "shelly-plus-0-10v-dimmer": ShellyPlus010VDimmer,
-    "shelly-plus-1": ShellyPlus1,
-    "shelly-plus-1-pm": ShellyPlus1PM,
-    "shelly-plus-2-pm": ShellyPlus2PM,
-    "shelly-plus-walldimmer": ShellyPlusWallDimmer,
-    "shelly-plus-i-4": ShellyPlusI4,
-    "shelly-plus-ht": ShellyPlusHT,
-    "shelly-plus-pm-mini": ShellyPlusPMMini,
-    "shelly-plus-plug": ShellyPlusPlug,
-    "shelly-plus-plug-s": ShellyPlusPlugS,
-    "shelly-plus-plug-uk": ShellyPlusPlugUK,
-    "shelly-pro-1": ShellyPro1,
-    "shelly-pro-1-pm": ShellyPro1PM,
-    "shelly-pro-2": ShellyPro2,
-    "shelly-pro-2-pm": ShellyPro2PM,
-    "shelly-pro-3": ShellyPro3,
-    "shelly-pro-4-pm": ShellyPro4PM,
-    "shelly-pro-dimmer-1-pm": ShellyProDimmer1PM,
-    "shelly-pro-dimmer-2-pm": ShellyProDimmer2PM,
-    "shelly-pro-dimmer-0110v-pm": ShellyProDimmer0110VPM,
-    "shelly-pro-dual-cover-pm": ShellyProDualCoverPM,
-}
 
 
 class Plugin(indigo.PluginBase):
@@ -91,6 +18,7 @@ class Plugin(indigo.PluginBase):
         super().__init__(pluginId, pluginDisplayName, pluginVersion, pluginPrefs)
         self.setLogLevel(pluginPrefs.get("log-level", "info"))
 
+        self.device_registry = DeviceRegistry(DEVICE_CLASSES)
         self.shellies: dict[int, Shelly] = {}
         self.triggers = {}
         self.message_types = []
@@ -231,8 +159,8 @@ class Plugin(indigo.PluginBase):
             self.logger.debug(f"{device.name} not starting again...")
             return
 
-        if device.deviceTypeId in shelly_model_classes:
-            model_class = shelly_model_classes[device.deviceTypeId]
+        model_class = self.device_registry.for_type_id(device.deviceTypeId)
+        if model_class is not None:
             shelly = model_class(device.id)
             self.shellies[device.id] = shelly
 
@@ -301,7 +229,9 @@ class Plugin(indigo.PluginBase):
             if not main_device_has_started:
                 for grouped_with_device_id in grouped_with:
                     grouped_with_device = indigo.devices[grouped_with_device_id]
-                    if grouped_with_device.deviceTypeId in shelly_model_classes:
+                    if self.device_registry.for_type_id(
+                        grouped_with_device.deviceTypeId
+                    ):
                         self.logger.debug(
                             f"{device.name} needs it's main device started, starting '{grouped_with_device.name}' manually..."
                         )
@@ -381,7 +311,7 @@ class Plugin(indigo.PluginBase):
         restart_fields = ["broker-id", "address", "message-type", "blu-relay"]
 
         # Only primary device models will have communication properties
-        model_class = shelly_model_classes.get(new_dev.deviceTypeId)
+        model_class = self.device_registry.for_type_id(new_dev.deviceTypeId)
         if model_class is None:
             return False
 
@@ -433,7 +363,7 @@ class Plugin(indigo.PluginBase):
         # Find the main device in the group
         for dev_id in dev_id_list:
             device = indigo.devices[dev_id]
-            if device.deviceTypeId in shelly_model_classes:
+            if self.device_registry.for_type_id(device.deviceTypeId):
                 main_device = device
                 break
 
@@ -484,7 +414,7 @@ class Plugin(indigo.PluginBase):
         else:
             # Ensure the main model is not changing
             main_models = set(group_device_types).intersection(
-                set(shelly_model_classes.keys())
+                self.device_registry.type_ids()
             )
             if len(main_models) == 1:
                 # The selected model must be the same
@@ -563,52 +493,28 @@ class Plugin(indigo.PluginBase):
             return
 
         shelly_model = values_dict["shelly-model"]
-        group_models = [indigo.devices[dev_id].model for dev_id in dev_id_list]
-        model_class = shelly_model_classes.get(shelly_model, None)
+        model_class = self.device_registry.for_type_id(shelly_model)
         if model_class is None:
             self.logger.error(
                 f"Unable to find class for device with type: '{shelly_model}'"
             )
+            return
+
+        # Match the main device by type, not by its model name, so display names can change
+        main_device = None
+        for dev_id in dev_id_list:
+            if indigo.devices[dev_id].deviceTypeId == shelly_model:
+                main_device = indigo.devices[dev_id]
+                break
 
         if issubclass(model_class, ShellyBLU):
-            main_device = None
             device_props = {
                 "address": ShellyBLU.normalize_address(
                     values_dict.get("mac-address") or ""
                 ),
                 "is-initial-setup": False,
             }
-            if model_class.display_name not in group_models:
-                # The main device is not in the group, so create one
-                main_device = indigo.device.create(
-                    indigo.kProtocol.Plugin,
-                    name=values_dict["initial-name"] or None,
-                    deviceTypeId=shelly_model,
-                    props=device_props,
-                )
-                main_device.model = model_class.display_name
-                main_device.replaceOnServer()
-            else:
-                # Find the main device in the group
-                for dev_id in dev_id_list:
-                    main_device = indigo.devices[dev_id]
-                    if main_device.deviceTypeId == shelly_model:
-                        break
-
-            # Make sure we actually have a main device
-            if main_device is None:
-                self.logger.error("Unable to create or find the main device!")
-                return
-
-            # Update the device properties from the factory UI
-            props = main_device.pluginProps
-            props.update(device_props)
-            main_device.replacePluginPropsOnServer(props)
-
-            # Initialize the device and its components to populate the already opened UI
-            model_class(main_device.id)
         else:
-            main_device = None
             device_props = {
                 "broker-id": values_dict["broker-id"],
                 "address": values_dict["address"],
@@ -616,35 +522,25 @@ class Plugin(indigo.PluginBase):
                 "is-initial-setup": False,
                 "profile": values_dict.get("profile"),
             }
-            if model_class.display_name not in group_models:
-                # The main device is not in the group, so create one
-                main_device = indigo.device.create(
-                    indigo.kProtocol.Plugin,
-                    name=values_dict["initial-name"] or None,
-                    deviceTypeId=shelly_model,
-                    props=device_props,
-                )
-                main_device.model = model_class.display_name
-                main_device.replaceOnServer()
-            else:
-                # Find the main device in the group
-                for dev_id in dev_id_list:
-                    main_device = indigo.devices[dev_id]
-                    if main_device.deviceTypeId == shelly_model:
-                        break
 
-            # Make sure we actually have a main device
-            if main_device is None:
-                self.logger.error("Unable to create or find the main device!")
-                return
+        if main_device is None:
+            # The main device is not in the group, so create one
+            main_device = indigo.device.create(
+                indigo.kProtocol.Plugin,
+                name=values_dict["initial-name"] or None,
+                deviceTypeId=shelly_model,
+                props=device_props,
+            )
+            main_device.model = model_class.display_name
+            main_device.replaceOnServer()
 
-            # Update the device properties from the factory UI
-            props = main_device.pluginProps
-            props.update(device_props)
-            main_device.replacePluginPropsOnServer(props)
+        # Update the device properties from the factory UI
+        props = main_device.pluginProps
+        props.update(device_props)
+        main_device.replacePluginPropsOnServer(props)
 
-            # Initialize the device and its components to populate the already opened UI
-            model_class(main_device.id)
+        # Initialize the device and its components to populate the already opened UI
+        model_class(main_device.id)
 
     def deviceFactoryModelChanged(self, valuesDict, typeId, devId):
         model: str = valuesDict.get("shelly-model", "")
@@ -661,7 +557,7 @@ class Plugin(indigo.PluginBase):
         )
 
         # Indigo matches visibleBindingValue lists by substring, so "shelly-pro-2" would match "shelly-pro-2-pm"
-        model_class = shelly_model_classes.get(model)
+        model_class = self.device_registry.for_type_id(model)
         valuesDict["supports-cover-profile"] = bool(
             model_class and model_class.supports_cover_profile
         )
@@ -678,7 +574,7 @@ class Plugin(indigo.PluginBase):
         :return:
         """
         # Component devices don't have a model class and are saved as entered
-        model_class = shelly_model_classes.get(type_id)
+        model_class = self.device_registry.for_type_id(type_id)
         errors = model_class.validate_config_ui(values_dict) if model_class else {}
 
         return len(errors) == 0, values_dict, indigo.Dict(errors)

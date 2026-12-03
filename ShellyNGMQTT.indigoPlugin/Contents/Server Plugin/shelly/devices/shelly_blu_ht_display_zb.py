@@ -23,6 +23,7 @@ class ShellyBLUHTDisplayZB(ShellyBLUHT):
     """
 
     display_name = "Shelly BLU H&T Display ZB"
+    indigo_type_id = "shelly-blu-ht-display-zb"
 
     def get_device_state_list(self):
         """
