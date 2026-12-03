@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.1](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.0...v1.5.1) (2026-12-03)
+
+
+### Miscellaneous Chores
+
+* add device registry and family classes for Gen3/Gen4 support ([#218](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/218)) ([bb5007b](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/bb5007b6e10225b9a2f6463e895cef9a25c3b733))
+* **deps:** update astral-sh/setup-uv action to v10.4.1 ([#250](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/250)) ([dcc3830](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/dcc3830bef0f7d7960050d6d351dd69067f485e1))
+* **deps:** update dependency habluetooth to v7.2.2 ([#215](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/215)) ([24fa947](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/24fa9470632fa87aceea016249eb8e92c660d18e))
+* **device:** verify Shelly BLU Button1 ([#262](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/262)) ([c6d2fda](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c6d2fda0be8be7effecd511f8364cb6ea2ea639b))
+* **device:** verify Shelly BLU Distance ([#260](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/260)) ([29221b2](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/29221b268ccea3ebdefb4217d439b9bba6f67319))
+* **device:** verify Shelly BLU Door/Window ([#264](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/264)) ([0991e8d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/0991e8df04caf84796cda32f3bfa8ec956188b87))
+* **device:** verify Shelly Plus WallDimmer ([#258](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/258)) ([967fbe5](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/967fbe5dfc81922577eb1aa3b1881797c9d100be))
+* group BLU and BLU ZB model classes into family files ([#266](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/266)) ([21ce2ae](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/21ce2ae3b4cc4a77e4b76feaeac42d4453b52412))
+* include refactors in the changelog ([#267](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/267)) ([a242e35](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a242e352e3ea95c2c79cb245610f72eb894c0a68))
+* split devices into mqtt and blu packages ([#268](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/268)) ([9045ce8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/9045ce87454e8b88d6ed45a788b5ec5ae97b2a70))
+
+
+### Docs
+
+* give each Shelly product its own device type ([#255](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/255)) ([b08c06f](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/b08c06f11cf0021a061a820594c12dc535dc25bc))
+
 ## [1.5.0](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.4.3...v1.5.0) (2026-11-30)
 
 
