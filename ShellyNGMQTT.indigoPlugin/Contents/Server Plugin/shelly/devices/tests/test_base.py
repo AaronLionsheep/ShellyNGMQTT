@@ -2,11 +2,11 @@ import logging
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from shelly.devices.base import Shelly
+from shelly.devices.blu.shelly_blu_ht import ShellyBLUHT
 from shelly.devices.catalog import DEVICE_CLASSES
-from shelly.devices.shelly import Shelly
-from shelly.devices.shelly_blu_ht import ShellyBLUHT
-from shelly.devices.shelly_ht import ShellyPlusHT
-from shelly.devices.shelly_pro_2 import ShellyPro2
+from shelly.devices.mqtt.shelly_ht import ShellyPlusHT
+from shelly.devices.mqtt.shelly_pro_2 import ShellyPro2
 
 
 def query(url):

@@ -1,5 +1,5 @@
-from shelly.devices.base import ShellyMQTT
-from shelly.devices.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
+from shelly.devices.mqtt.base import ShellyMQTT
+from shelly.devices.mqtt.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
 
 
 class TestShellyProDimmer0110VPM:

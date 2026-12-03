@@ -2,7 +2,7 @@ import time
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..devices.shelly_blu import BLERelayPacket, ShellyBLU
+from ..devices.blu.base import BLERelayPacket, ShellyBLU
 from .managed_script import ManagedScript
 
 # Relayed BLE packets older than this (in seconds) are discarded, since their sensor

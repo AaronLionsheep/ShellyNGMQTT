@@ -3,7 +3,8 @@ from typing import Any
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from .shelly_blu import BLEData, LightLevel, ShellyBLU
+from .base import BLEData, ShellyBLU
+from .bthome import LightLevel
 
 
 class ShellyBLUHT(ShellyBLU):

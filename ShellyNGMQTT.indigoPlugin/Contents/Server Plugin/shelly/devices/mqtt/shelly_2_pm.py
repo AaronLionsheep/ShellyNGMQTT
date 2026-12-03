@@ -1,12 +1,12 @@
-from ..components.functional.cover import Cover
-from ..components.functional.input import Input
-from ..components.functional.switch import Switch
-from ..components.system.ble import BLE
-from ..components.system.mqtt import MQTT
-from ..components.system.script import Script
-from ..components.system.system import System
-from ..components.system.wifi import WiFi
-from ..scripts.blu_relay import BluRelayScript
+from ...components.functional.cover import Cover
+from ...components.functional.input import Input
+from ...components.functional.switch import Switch
+from ...components.system.ble import BLE
+from ...components.system.mqtt import MQTT
+from ...components.system.script import Script
+from ...components.system.system import System
+from ...components.system.wifi import WiFi
+from ...scripts.blu_relay import BluRelayScript
 from .base import ShellyMQTT
 
 

@@ -1,4 +1,4 @@
-from shelly.devices.shelly_pro_3 import ShellyPro3
+from shelly.devices.mqtt.shelly_pro_3 import ShellyPro3
 
 
 class TestShellyPro3:

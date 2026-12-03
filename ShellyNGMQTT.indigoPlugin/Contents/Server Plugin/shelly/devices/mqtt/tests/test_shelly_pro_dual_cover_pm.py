@@ -1,5 +1,5 @@
-from shelly.devices.base import ShellyMQTT
-from shelly.devices.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
+from shelly.devices.mqtt.base import ShellyMQTT
+from shelly.devices.mqtt.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
 
 
 class TestShellyProDualCoverPM:

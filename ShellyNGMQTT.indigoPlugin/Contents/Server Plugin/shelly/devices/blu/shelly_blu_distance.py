@@ -2,7 +2,7 @@ from typing import Any
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from .shelly_blu import BLEData, ShellyBLU
+from .base import BLEData, ShellyBLU
 
 
 class ShellyBLUDistance(ShellyBLU):

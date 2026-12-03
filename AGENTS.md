@@ -9,11 +9,12 @@ An [Indigo](https://www.indigodomo.com) home automation plugin that integrates S
 All plugin code lives in `ShellyNGMQTT.indigoPlugin/Contents/Server Plugin/` (note the space in the path; quote it in shell commands).
 
 - `plugin.py`: entry point, MQTT message routing, device lifecycle, and UI callbacks; looks up model classes with `self.device_registry`
-- `shelly/devices/shelly.py`: `Shelly` base class with logic shared by all models
-- `shelly/devices/base.py` / `shelly_blu.py`: `ShellyMQTT` and `ShellyBLU` base classes for Wi-Fi/Ethernet devices and BLU devices (BTHome parsing lives in `shelly_blu.py`)
+- `shelly/devices/base.py`: `Shelly` base class with logic shared by all models
 - `shelly/devices/catalog.py`: `DEVICE_CLASSES`, the explicit list of model classes the plugin offers
 - `shelly/devices/registry.py`: `DeviceRegistry`, which looks up model classes by Indigo device type ID or Shelly model ID
-- `shelly/devices/shelly_*.py`: model classes. Wi-Fi/Ethernet models whose components match share a file and a `_<Family>Base` that registers them, and each model's class only sets metadata (`shelly_1.py` holds `_Shelly1Base` with `ShellyPlus1` and `ShellyPlus1PM`). A PM variant that only adds metering sets `power_metering = True` instead of getting its own base. BLU models are grouped the same way, but a variant subclasses the BLU class it builds on instead of a `_<Family>Base` (`shelly_blu_motion.py` holds `ShellyBLUMotion` and `ShellyBLUMotionZB`). Models with no matching sibling have one class per file
+- `shelly/devices/mqtt/`: Wi-Fi/Ethernet devices. `base.py` holds the `ShellyMQTT` base class
+- `shelly/devices/blu/`: BLU devices. `base.py` holds the `ShellyBLU` base class and the relayed packet and BLE data classes; `bthome.py` holds BTHome payload parsing and definitions backported from newer `bthome-ble` versions
+- `shelly/devices/{mqtt,blu}/shelly_*.py`: model classes. Wi-Fi/Ethernet models whose components match share a file and a `_<Family>Base` that registers them, and each model's class only sets metadata (`shelly_1.py` holds `_Shelly1Base` with `ShellyPlus1` and `ShellyPlus1PM`). A PM variant that only adds metering sets `power_metering = True` instead of getting its own base. BLU models are grouped the same way, but a variant subclasses the BLU class it builds on instead of a `_<Family>Base` (`shelly_blu_motion.py` holds `ShellyBLUMotion` and `ShellyBLUMotionZB`). Models with no matching sibling have one class per file
 - `shelly/components/functional/`: components that become Indigo devices (switch, input, light, cover, temperature, humidity)
 - `shelly/components/system/`: device-level components (system, Wi-Fi, Ethernet, BLE, MQTT, script, device power, H&T UI)
 - `shelly/scripts/` and `Contents/Resources/indigo-blu-relay.js`: the BLU relay script the plugin installs and manages on Shelly devices
@@ -54,10 +55,10 @@ CI runs `ruff check`, `ruff format --check`, and the test suite on Linux with Py
 ## Rules
 
 - **Python 3.11 compatible.** Don't use syntax or library features newer than 3.11.
-- **Model-specific logic goes on the model class.** Add a default classmethod on `Shelly` in `shelly.py` and override it per model; call it from `plugin.py` through `self.device_registry`. Never add `if type_id == ...` branches in `plugin.py`. Shared helpers go on `Shelly`, not on a subclass like `ShellyBLU`.
+- **Model-specific logic goes on the model class.** Add a default classmethod on `Shelly` in `shelly/devices/base.py` and override it per model; call it from `plugin.py` through `self.device_registry`. Never add `if type_id == ...` branches in `plugin.py`. Shared helpers go on `Shelly`, not on a subclass like `ShellyBLU`.
 - **Keep code minimal.** Read preferences and write simple checks inline. Don't add helper functions, dataclasses, or abstraction layers for simple logic. Propose the lean version first when scope is unclear.
 - **Parsing code is the exception.** New parsing logic (BTHome bytes, RPC payloads) gets a dedicated dataclass and thorough tests (normal values, edge cases, malformed input) in the same change. Reuse `bthome_ble` definitions such as `MeasTypes` where they fit.
-- **Intel Macs must keep working.** `bthome-ble` stays on 3.23.4 (3.23.5+ needs `cryptography>=49`, which has no Intel wheels). Backport newer `bthome-ble` features into `shelly_blu.py` instead of upgrading. New dependencies must install from pre-built wheels on both architectures.
+- **Intel Macs must keep working.** `bthome-ble` stays on 3.23.4 (3.23.5+ needs `cryptography>=49`, which has no Intel wheels). Backport newer `bthome-ble` features into `shelly/devices/blu/bthome.py` instead of upgrading. New dependencies must install from pre-built wheels on both architectures.
 
 ## Testing
 
@@ -68,7 +69,7 @@ CI runs `ruff check`, `ruff format --check`, and the test suite on Linux with Py
 
 ## Adding a Device
 
-Follow [Adding a New Device](docs/CONTRIBUTING.md#adding-a-new-device): add a generation class to the model's family file (subclassing its `_<Family>Base`, or for a BLU variant the BLU class it builds on) or create `shelly/devices/shelly_<model>.py` from the closest existing model, set `display_name`, `indigo_type_id`, and for Wi-Fi/Ethernet models `generation` and `models`, add it to `Devices.xml` (its `<Name>` must match `display_name`), add it to `DEVICE_CLASSES` in `catalog.py`, add tests, and update the README and [docs/supported-devices.md](docs/supported-devices.md). Title the PR with the `device` scope, for example `feat(device): add Shelly 1 PM Gen 3`.
+Follow [Adding a New Device](docs/CONTRIBUTING.md#adding-a-new-device): add a generation class to the model's family file (subclassing its `_<Family>Base`, or for a BLU variant the BLU class it builds on) or create `shelly/devices/mqtt/shelly_<model>.py` or `shelly/devices/blu/shelly_blu_<model>.py` from the closest existing model, set `display_name`, `indigo_type_id`, and for Wi-Fi/Ethernet models `generation` and `models`, add it to `Devices.xml` (its `<Name>` must match `display_name`), add it to `DEVICE_CLASSES` in `catalog.py`, add tests, and update the README and [docs/supported-devices.md](docs/supported-devices.md). Title the PR with the `device` scope, for example `feat(device): add Shelly 1 PM Gen 3`.
 
 Each Shelly product gets its own class and Indigo device type, named as Shelly names it (`Shelly Plug US Gen4`, `shelly-plug-us-gen4`). Different physical products (regional sockets, Mini, Outdoor) get separate classes; `models` lists one product's hardware revisions and its certification or market versions (UL, ANZ), which keep the base display name. See [Model Variants](docs/CONTRIBUTING.md#model-variants).
 

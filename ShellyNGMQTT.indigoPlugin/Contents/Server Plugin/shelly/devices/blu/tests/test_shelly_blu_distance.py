@@ -1,6 +1,6 @@
 import pytest
-from shelly.devices.shelly_blu import ShellyBLU
-from shelly.devices.shelly_blu_distance import ShellyBLUDistance
+from shelly.devices.blu.base import ShellyBLU
+from shelly.devices.blu.shelly_blu_distance import ShellyBLUDistance
 
 OFFSET_ERROR = "Must be a whole number of mm."
 CONTAINER_ERROR = "Must be a whole number of mm greater than 0."

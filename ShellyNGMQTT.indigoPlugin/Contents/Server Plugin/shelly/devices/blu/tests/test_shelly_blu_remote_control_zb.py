@@ -1,8 +1,8 @@
 from dataclasses import replace
 
-from shelly.devices.shelly_blu import ShellyBLU
-from shelly.devices.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from shelly.devices.tests.test_shelly_blu import make_data
+from shelly.devices.blu.base import ShellyBLU
+from shelly.devices.blu.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
+from shelly.devices.blu.tests.test_base import make_data
 
 
 def get_state_updates(sensors: dict, events: dict | None = None) -> list[dict]:

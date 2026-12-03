@@ -1,5 +1,5 @@
-from shelly.devices.shelly_blu import ShellyBLU
-from shelly.devices.shelly_blu_rc_button_4 import (
+from shelly.devices.blu.base import ShellyBLU
+from shelly.devices.blu.shelly_blu_rc_button_4 import (
     ShellyBLURCButton4,
     ShellyBLURCButton4ZB,
     ShellyBLUWallSwitch4,

@@ -1,13 +1,13 @@
 import logging
 
 import pytest
-from shelly.devices.shelly_blu import ShellyBLU
-from shelly.devices.shelly_blu_ht import (
+from shelly.devices.blu.base import ShellyBLU
+from shelly.devices.blu.shelly_blu_ht import (
     ShellyBLUHT,
     ShellyBLUHTDisplayZB,
     ShellyBLUHTZB,
 )
-from shelly.devices.tests.test_shelly_blu import make_data
+from shelly.devices.blu.tests.test_base import make_data
 
 
 class TestShellyBLUHT:

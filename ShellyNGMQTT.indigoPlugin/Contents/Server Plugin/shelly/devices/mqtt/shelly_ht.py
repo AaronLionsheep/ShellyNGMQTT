@@ -1,13 +1,13 @@
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..components.functional.humidity import Humidity
-from ..components.functional.temperature import Temperature
-from ..components.system.ble import BLE
-from ..components.system.device_power import DevicePower
-from ..components.system.ht_ui import HT_UI
-from ..components.system.mqtt import MQTT
-from ..components.system.system import System
-from ..components.system.wifi import WiFi
+from ...components.functional.humidity import Humidity
+from ...components.functional.temperature import Temperature
+from ...components.system.ble import BLE
+from ...components.system.device_power import DevicePower
+from ...components.system.ht_ui import HT_UI
+from ...components.system.mqtt import MQTT
+from ...components.system.system import System
+from ...components.system.wifi import WiFi
 from .base import ShellyMQTT
 
 

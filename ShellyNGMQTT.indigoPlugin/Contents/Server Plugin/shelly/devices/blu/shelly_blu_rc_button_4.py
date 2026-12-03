@@ -1,6 +1,6 @@
 from typing import Any
 
-from .shelly_blu import ShellyBLU
+from .base import ShellyBLU
 
 
 class ShellyBLURCButton4(ShellyBLU):

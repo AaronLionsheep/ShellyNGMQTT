@@ -1,5 +1,8 @@
-from shelly.devices.shelly_blu import ShellyBLU
-from shelly.devices.shelly_blu_button1 import ShellyBLUButton1, ShellyBLUButtonTough1ZB
+from shelly.devices.blu.base import ShellyBLU
+from shelly.devices.blu.shelly_blu_button1 import (
+    ShellyBLUButton1,
+    ShellyBLUButtonTough1ZB,
+)
 
 
 class TestShellyBLUButton1:
