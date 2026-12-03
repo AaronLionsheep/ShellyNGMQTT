@@ -99,10 +99,17 @@ class TestFamilies:
         assert model_class.supports_cover_profile is True
 
     @pytest.mark.parametrize(
-        "model_class", [c for c in DEVICE_CLASSES if hasattr(c, "power_metering")]
+        "model_class",
+        [
+            c
+            for c in DEVICE_CLASSES
+            if hasattr(c, "power_metering")
+            and c.display_name
+            not in ("Shelly Dimmer Gen3", "Shelly Dimmer Gen4", "Shelly Dimmer Gen4 US")
+        ],
     )
     def test_power_metering_matches_name(self, model_class):
-        """Families shared by PM and non-PM models meter power exactly on the PM models"""
+        """Families shared by PM and non-PM models meter power exactly on the PM models (the neutral-wired Gen3/Gen4 dimmers are exempt because they meter without PM in the name)"""
         assert model_class.power_metering == ("PM" in model_class.display_name)
 
     @pytest.mark.parametrize(
