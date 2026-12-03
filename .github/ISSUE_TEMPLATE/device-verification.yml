@@ -43,10 +43,12 @@ body:
         - Shelly 1 Mini Gen3
         - Shelly 1PM Gen3
         - Shelly 1PM Mini Gen3
+        - Shelly 2PM Gen3
         - Shelly 1 Gen4
         - Shelly 1 Mini Gen4
         - Shelly 1PM Gen4
         - Shelly 1PM Mini Gen4
+        - Shelly 2PM Gen4
         - Shelly BLU Button1
         - Shelly BLU Button Tough 1 ZB
         - Shelly BLU Distance
