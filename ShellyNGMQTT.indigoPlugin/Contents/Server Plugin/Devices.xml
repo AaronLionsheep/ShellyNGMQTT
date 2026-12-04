@@ -1423,6 +1423,9 @@
 					<Option value="detached">Detached (inputs don't control cover)</Option>
 				</List>
 			</Field>
+			<Field id="in-mode-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Only applies when an input is linked to the cover</Label>
+			</Field>
 
 			<Field id="initial-state" type="menu" defaultValue="stopped">
 				<Label>Initial State:</Label>
