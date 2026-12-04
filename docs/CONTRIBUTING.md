@@ -111,6 +111,31 @@ CI runs the suite on Linux with Python 3.11 and 3.13, so keep tests platform-ind
 7. **Update the docs.** Add the device to the list in the [README](../README.md) and to the right table in [Supported Devices](supported-devices.md), linking the model name to its [Shelly Knowledge Base](https://kb.shelly.cloud) page.
 8. **Test on real hardware** if you can, and say in the pull request which models and firmware versions you tested.
 
+Close the device's issue from the pull request (`Closes #123`) so the [Device Roadmap](#device-roadmap) lists it as supported. If the device has no issue, add the pull request number to its line in the roadmap instead.
+
+### Device Roadmap
+
+The Device Roadmap is a pinned issue, labeled `device roadmap`, that lists every device page in [Shelly's API docs](https://shelly-api-docs.shelly.cloud/) (Gen2, Gen3, Gen4, BLU, and BLU ZB) and what's being done about each one. The issue body holds all of its state, so it's maintained by editing the issue, not with pull requests. Keep it open: the workflow fails if there isn't exactly one open issue with the label.
+
+Each device is a line with a link to its docs page and the numbers of the issues or pull requests for it. One issue can go on several lines when it covers several devices, like a family issue for the Gen3 and Gen4 versions of a model. The [Device roadmap](../.github/workflows/device-roadmap.yml) workflow sorts the lines into sections:
+
+| Section | When |
+| --- | --- |
+| Supported | An issue on the line was closed as completed, or a pull request on it was merged |
+| Ignored | The box is checked, or every issue on the line was closed as not planned |
+| In progress | An issue on the line is open |
+| Untracked | Nothing is on the line yet |
+
+The workflow, using [scripts/device_roadmap.py](../scripts/device_roadmap.py), runs weekly, after the roadmap is edited, and after any issue is closed or reopened. Each run:
+
+1. Adds a line for each device page new to Shelly's docs, named from the page's heading. Pages that leave the docs keep their line, marked as no longer in the docs.
+2. For each untracked device, links any `new device` issue whose body links the device's docs page. If there's none, it opens a `new device` issue for the device, at most five per run.
+3. Rewrites the roadmap with each device in its section. If the roadmap was edited while it ran, it doesn't save, and the run that edit started updates it instead.
+
+To decide the plugin won't support a device, check its box and add a note after ` — ` saying why, or close its issue as not planned. Either way, no new issue is opened for it again. To track it again, uncheck the box or reopen the issue. When closing an issue as a duplicate, put the issue it duplicates on the device's line.
+
+Run the workflow manually with **Dry run** checked to see what it would change without opening issues or editing the roadmap.
+
 ### Model Variants
 
 Each Shelly product gets its own Indigo device type, named the way Shelly names it on the packaging and in its store. Users look for that name in Indigo's device type menu, and a type that covers exactly one product never needs renaming or detecting which variant is installed.
