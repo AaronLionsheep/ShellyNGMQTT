@@ -56,7 +56,9 @@ In the tables below:
 
 ### Gen4
 
-No Gen4 devices are supported yet.
+| Model | Added in | Indigo devices created | Power metering | BLU gateway |
+| --- | :---: | --- | :---: | :---: |
+| [Shelly 1 Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1-gen4) | 1.6.0 | 1 Switch, 1 Input | :heavy_minus_sign: | :white_check_mark: |
 
 ### Components
 
@@ -155,6 +157,7 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Model | Status | Verified by |
 | --- | --- | --- |
 | Shelly 1 Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Gen3) |
+| Shelly 1 Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Gen4) |
 | Shelly BLU Button Tough 1 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Button+Tough+1+ZB) |
 | Shelly BLU Button1 | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) |
 | Shelly BLU Distance | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) |

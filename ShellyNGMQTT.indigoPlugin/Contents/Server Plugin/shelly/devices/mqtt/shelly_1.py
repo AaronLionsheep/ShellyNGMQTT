@@ -73,3 +73,14 @@ class Shelly1Gen3(_Shelly1Base):
     indigo_type_id = "shelly-1-gen3"
     generation = 3
     models = ("S3SW-001X16EU",)
+
+
+class Shelly1Gen4(_Shelly1Base):
+    """
+    Creates a Shelly 1 Gen4 device class.
+    """
+
+    display_name = "Shelly 1 Gen4"
+    indigo_type_id = "shelly-1-gen4"
+    generation = 4
+    models = ("S4SW-001X16EU",)
