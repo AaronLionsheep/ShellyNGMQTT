@@ -1,0 +1,57 @@
+name: Device roadmap
+
+# Keeps the Device Roadmap issue (the open issue labeled "device roadmap") in step with
+# the devices in Shelly's API docs, and opens a "new device" issue for each device that
+# nothing tracks yet. The roadmap issue body holds all the state, so ignoring a device or
+# linking an issue to it is an edit to the issue, not a pull request. See
+# scripts/device_roadmap.py.
+#
+# It runs weekly, when the roadmap is edited, and when any issue is closed or reopened,
+# since that can move a device between sections. Edits and issues made with the
+# workflow's own token don't trigger it again.
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Report what would change without opening issues or editing the roadmap
+        type: boolean
+        default: false
+  issues:
+    types: [edited, closed, reopened]
+
+# Runs queue rather than overlap, so two runs never open an issue for the same device
+concurrency:
+  group: device-roadmap
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  update:
+    name: Update Roadmap
+    if: >-
+      github.event_name != 'issues'
+      || github.event.action != 'edited'
+      || contains(github.event.issue.labels.*.name, 'device roadmap')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update roadmap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+        run: python3 scripts/device_roadmap.py $DRY_RUN >> "$GITHUB_STEP_SUMMARY"
