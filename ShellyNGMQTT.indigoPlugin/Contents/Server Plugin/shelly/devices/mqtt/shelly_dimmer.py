@@ -56,3 +56,69 @@ class ShellyPlus010VDimmer(_ShellyDimmerBase):
     indigo_type_id = "shelly-plus-0-10v-dimmer"
     generation = 2
     models = ("SNDM-00100WW",)
+
+
+class ShellyDimmerGen3(_ShellyDimmerBase):
+    """
+    Creates a Shelly Dimmer Gen3 device class.
+
+    Only measures power when wired with a neutral.
+    """
+
+    display_name = "Shelly Dimmer Gen3"
+    indigo_type_id = "shelly-dimmer-gen3"
+    generation = 3
+    models = ("S3DM-0A101WWL",)
+    power_metering = True
+
+
+class ShellyDimmer0110VPMGen3(_ShellyDimmerBase):
+    """
+    Creates a Shelly Dimmer 0/1-10V PM Gen3 device class.
+    """
+
+    display_name = "Shelly Dimmer 0/1-10V PM Gen3"
+    indigo_type_id = "shelly-dimmer-0110v-pm-gen3"
+    generation = 3
+    models = ("S3DM-0010WW",)
+    power_metering = True
+
+
+class ShellyDimmerGen4(_ShellyDimmerBase):
+    """
+    Creates a Shelly Dimmer Gen4 device class.
+
+    Only measures power when wired with a neutral.
+    """
+
+    display_name = "Shelly Dimmer Gen4"
+    indigo_type_id = "shelly-dimmer-gen4"
+    generation = 4
+    models = ("S4DM-0A101WWL",)
+    power_metering = True
+
+
+class ShellyDimmerGen4US(_ShellyDimmerBase):
+    """
+    Creates a Shelly Dimmer Gen4 US device class.
+
+    Only measures power when wired with a neutral.
+    """
+
+    display_name = "Shelly Dimmer Gen4 US"
+    indigo_type_id = "shelly-dimmer-gen4-us"
+    generation = 4
+    models = ("S4DM-0A102US",)
+    power_metering = True
+
+
+class ShellyDimmer0110VPMGen4(_ShellyDimmerBase):
+    """
+    Creates a Shelly Dimmer 0/1-10V PM Gen4 device class.
+    """
+
+    display_name = "Shelly Dimmer 0/1-10V PM Gen4"
+    indigo_type_id = "shelly-dimmer-0110v-pm-gen4"
+    generation = 4
+    models = ("S4DM-0010WW",)
+    power_metering = True
