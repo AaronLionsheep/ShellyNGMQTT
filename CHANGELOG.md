@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.1...v1.5.2) (2026-12-04)
+
+
+### Miscellaneous Chores
+
+* add device roadmap workflow ([#300](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/300)) ([e2752bf](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/e2752bf0362439d24280e2f4b024b685a5e2082a))
+* **deps:** update astral-sh/setup-uv action to v10.4.2 ([#289](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/289)) ([5da583a](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/5da583a43782a3619ec8d77e74c0bd6bb10bbc5f))
+
 ## [1.5.1](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.0...v1.5.1) (2026-12-03)
 
 
