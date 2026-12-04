@@ -1209,7 +1209,7 @@
 				<Label>Detached: the state of the input doesn't affect the state of the switch (fully independent)</Label>
 			</Field>
 
-			<Field id="initial-state" type="menu" defaultValue="follow">
+			<Field id="initial-state" type="menu" defaultValue="off">
 				<Label>Initial State:</Label>
 				<List>
 					<Option value="off">Off</Option>
@@ -1714,7 +1714,7 @@
 				<Label>Dual Dim: short press toggles the light, long press dims up or down depending on which button is pressed; available only when the inputs are button type</Label>
 			</Field>
 
-			<Field id="initial-state" type="menu" defaultValue="follow">
+			<Field id="initial-state" type="menu" defaultValue="off">
 				<Label>Initial State:</Label>
 				<List>
 					<Option value="off">Off</Option>
