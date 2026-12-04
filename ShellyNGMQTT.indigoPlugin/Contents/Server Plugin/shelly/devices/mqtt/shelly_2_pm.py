@@ -82,3 +82,25 @@ class ShellyPlus2PM(_Shelly2PMBase):
     indigo_type_id = "shelly-plus-2-pm"
     generation = 2
     models = ("SNSW-002P16EU", "SNSW-002P15UL")
+
+
+class Shelly2PMGen3(_Shelly2PMBase):
+    """
+    Creates a Shelly 2PM Gen3 device class.
+    """
+
+    display_name = "Shelly 2PM Gen3"
+    indigo_type_id = "shelly-2pm-gen3"
+    generation = 3
+    models = ("S3SW-002P16EU",)
+
+
+class Shelly2PMGen4(_Shelly2PMBase):
+    """
+    Creates a Shelly 2PM Gen4 device class.
+    """
+
+    display_name = "Shelly 2PM Gen4"
+    indigo_type_id = "shelly-2pm-gen4"
+    generation = 4
+    models = ("S4SW-002P16EU",)

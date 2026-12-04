@@ -33,7 +33,7 @@
 					<Option value="shelly-pro-dimmer-1-pm">Shelly Pro Dimmer 1 PM</Option>
 					<Option value="shelly-pro-dimmer-2-pm">Shelly Pro Dimmer 2 PM</Option>
 					<Option value="shelly-pro-dimmer-0110v-pm">Shelly Pro Dimmer 0/1-10V PM</Option>
-					
+
 					<!-- Gen 3 -->
 					<Option value="-1">%%disabled: %%</Option>
 					<Option value="-1">%%disabled:Gen 3%%</Option>
@@ -42,6 +42,7 @@
 					<Option value="shelly-1-mini-gen3">Shelly 1 Mini Gen3</Option>
 					<Option value="shelly-1pm-gen3">Shelly 1PM Gen3</Option>
 					<Option value="shelly-1pm-mini-gen3">Shelly 1PM Mini Gen3</Option>
+					<Option value="shelly-2pm-gen3">Shelly 2PM Gen3</Option>
 					
 					<!-- Gen 4 -->
 					<Option value="-1">%%disabled: %%</Option>
@@ -51,6 +52,7 @@
 					<Option value="shelly-1-mini-gen4">Shelly 1 Mini Gen4</Option>
 					<Option value="shelly-1pm-gen4">Shelly 1PM Gen4</Option>
 					<Option value="shelly-1pm-mini-gen4">Shelly 1PM Mini Gen4</Option>
+					<Option value="shelly-2pm-gen4">Shelly 2PM Gen4</Option>
 					
 					<!-- BLU -->
 					<Option value="-1">%%disabled: %%</Option>
@@ -634,6 +636,100 @@
 
 	<Device type="sensor" id="shelly-plus-2-pm">
 		<Name>Shelly Plus 2 PM</Name>
+		<ConfigUI>
+			<Field id="settings-section" type="menu" defaultValue="indigo">
+				<Label>Configuration Section:</Label>
+				<List>
+					<Option value="indigo">Indigo</Option>
+					<Option value="-1">%%separator%%</Option>
+					<Option value="system">System</Option>
+					<Option value="wifi">WiFi</Option>
+					<Option value="ble">BLE</Option>
+				</List>
+			</Field>
+
+			<!-- Indigo -->
+
+			<Field id="indigo-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="indigo"/>
+
+			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>MQTT Broker:</Label>
+				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+			</Field>
+
+			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Base MQTT Topic:</Label>
+			</Field>
+
+			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Message Type:</Label>
+			</Field>
+
+			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+
+			<!-- System -->
+			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
+
+			<!-- WiFi -->
+			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+
+			<!-- BLE -->
+			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
+	<Device type="sensor" id="shelly-2pm-gen3">
+		<Name>Shelly 2PM Gen3</Name>
+		<ConfigUI>
+			<Field id="settings-section" type="menu" defaultValue="indigo">
+				<Label>Configuration Section:</Label>
+				<List>
+					<Option value="indigo">Indigo</Option>
+					<Option value="-1">%%separator%%</Option>
+					<Option value="system">System</Option>
+					<Option value="wifi">WiFi</Option>
+					<Option value="ble">BLE</Option>
+				</List>
+			</Field>
+
+			<!-- Indigo -->
+
+			<Field id="indigo-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="indigo"/>
+
+			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>MQTT Broker:</Label>
+				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+			</Field>
+
+			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Base MQTT Topic:</Label>
+			</Field>
+
+			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Message Type:</Label>
+			</Field>
+
+			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+
+			<!-- System -->
+			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
+
+			<!-- WiFi -->
+			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+
+			<!-- BLE -->
+			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
+	<Device type="sensor" id="shelly-2pm-gen4">
+		<Name>Shelly 2PM Gen4</Name>
 		<ConfigUI>
 			<Field id="settings-section" type="menu" defaultValue="indigo">
 				<Label>Configuration Section:</Label>
