@@ -63,6 +63,7 @@ In the tables below:
 | [Shelly H&T Gen3](https://kb.shelly.cloud/knowledge-base/shelly-h-t-gen3) | 1.6.0 | 1 Temperature, 1 Humidity | :heavy_minus_sign: | :heavy_minus_sign: |
 | [Shelly PM Mini Gen3](https://kb.shelly.cloud/knowledge-base/shelly-pm-mini-gen3) | 1.6.0 | 1 Power Meter | :white_check_mark: | :white_check_mark: |
 | [Shelly 1L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1l-gen3) | 1.6.0 | 1 Switch, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 2L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-2l-gen3) | 1.6.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 
 - **Shelly 2PM Gen3:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -82,6 +83,7 @@ In the tables below:
 | [Shelly Dimmer 0/1-10V PM Gen4](https://kb.shelly.cloud/knowledge-base/shelly-dimmer-0-1-10v-pm-gen4) | 1.6.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly I4 Gen4](https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4) | 1.6.0 | 4 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly 1L Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1l-gen4) | 1.6.0 | 1 Switch, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 2L Gen4](https://kb.shelly.cloud/knowledge-base/shelly-2l-gen4) | 1.6.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 
 - **Shelly 2PM Gen4:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -192,6 +194,8 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly 1PM Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Gen4) |
 | Shelly 1PM Mini Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Mini+Gen3) |
 | Shelly 1PM Mini Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Mini+Gen4) |
+| Shelly 2L Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+2L+Gen3) |
+| Shelly 2L Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+2L+Gen4) |
 | Shelly 2PM Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+2PM+Gen3) |
 | Shelly 2PM Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+2PM+Gen4) |
 | Shelly BLU Button Tough 1 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Button+Tough+1+ZB) |
