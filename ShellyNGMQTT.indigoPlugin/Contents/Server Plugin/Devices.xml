@@ -1184,6 +1184,8 @@
 					<Option value="momentary">Momentary</Option>
 					<Option value="follow">Follow</Option>
 					<Option value="flip">Flip</Option>
+					<Option value="cycle">Cycle</Option>
+					<Option value="activate">Activate</Option>
 					<Option value="detached">Detached</Option>
 				</List>
 			</Field>
@@ -1196,6 +1198,12 @@
 			</Field>
 			<Field id="in-mode-flip-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Flip: change of the state of the input causes change of the state of the switch (e.g. when input is toggled the switch is also)</Label>
+			</Field>
+			<Field id="in-mode-cycle-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Cycle: each press of a stateless input (ex: button) steps both switches through a fixed sequence; only on some 2-channel devices (Plus 2PM, Pro 2PM, Pro 2)</Label>
+			</Field>
+			<Field id="in-mode-activate-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Activate: each input trigger turns the switch on, and restarts the auto-off timer if one is set (designed for PIR sensors)</Label>
 			</Field>
 			<Field id="in-mode-detached-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Detached: the state of the input doesn't affect the state of the switch (fully independent)</Label>
