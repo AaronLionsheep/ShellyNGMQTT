@@ -5,7 +5,7 @@ import pytest
 from shelly.devices.base import Shelly
 from shelly.devices.blu.shelly_blu_ht import ShellyBLUHT
 from shelly.devices.catalog import DEVICE_CLASSES
-from shelly.devices.mqtt.shelly_ht import ShellyPlusHT
+from shelly.devices.mqtt.shelly_ht import ShellyHTGen3, ShellyPlusHT
 from shelly.devices.mqtt.shelly_pro_2 import ShellyPro2
 
 
@@ -31,6 +31,10 @@ class TestPluginProps:
             "SupportsSensorValue": False,
             "SupportsBatteryLevel": True,
         }
+
+    def test_ht_gen3(self):
+        """The sleeping H&T Gen3 shares the Plus H&T props: no status requests, battery level"""
+        assert ShellyHTGen3.plugin_props() == ShellyPlusHT.plugin_props()
 
     def test_returns_new_dict(self):
         """Each call returns a separate dict so devices never share props"""
