@@ -1416,7 +1416,9 @@
 				<Label>Name:</Label>
 			</Field>
 
-			<Field id="in-mode" type="menu" defaultValue="dual">
+			<Field id="has-in-mode" type="checkbox" defaultValue="true" hidden="true" />
+
+			<Field id="in-mode" type="menu" defaultValue="dual" visibleBindingId="has-in-mode" visibleBindingValue="true">
 				<Label>Input Mode:</Label>
 				<List>
 					<Option value="single">Single (one button controls open/close/stop)</Option>

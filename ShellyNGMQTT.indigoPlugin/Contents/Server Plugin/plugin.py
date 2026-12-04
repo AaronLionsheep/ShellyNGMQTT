@@ -1175,11 +1175,7 @@ class Plugin(indigo.PluginBase):
 
         cover = self.get_component(indigo.devices[dev_id])
 
-        config = {
-            "name": values_dict.get("name"),
-            "in_mode": values_dict.get("in-mode", ""),
-            "initial_state": values_dict.get("initial-state", ""),
-        }
+        config = cover.build_set_config(values_dict, cover.latest_reported_config)
 
         cover.set_config(config)
 
