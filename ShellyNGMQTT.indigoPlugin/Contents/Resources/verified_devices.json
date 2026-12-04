@@ -358,5 +358,9 @@
   "shelly-dimmer-0110v-pm-gen4": {
     "name": "Shelly Dimmer 0/1-10V PM Gen4",
     "verified_by": []
+  },
+  "shelly-pm-mini-gen3": {
+    "name": "Shelly PM Mini Gen3",
+    "verified_by": []
   }
 }
