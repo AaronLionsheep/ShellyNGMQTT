@@ -45,6 +45,7 @@
 					<Option value="shelly-2pm-gen3">Shelly 2PM Gen3</Option>
 					<Option value="shelly-dimmer-gen3">Shelly Dimmer Gen3</Option>
 					<Option value="shelly-dimmer-0110v-pm-gen3">Shelly Dimmer 0/1-10V PM Gen3</Option>
+					<Option value="shelly-i4-gen3">Shelly I4 Gen3</Option>
 					
 					<!-- Gen 4 -->
 					<Option value="-1">%%disabled: %%</Option>
@@ -58,6 +59,7 @@
 					<Option value="shelly-dimmer-gen4">Shelly Dimmer Gen4</Option>
 					<Option value="shelly-dimmer-gen4-us">Shelly Dimmer Gen4 US</Option>
 					<Option value="shelly-dimmer-0110v-pm-gen4">Shelly Dimmer 0/1-10V PM Gen4</Option>
+					<Option value="shelly-i4-gen4">Shelly I4 Gen4</Option>
 					
 					<!-- BLU -->
 					<Option value="-1">%%disabled: %%</Option>
@@ -1111,6 +1113,98 @@
 
 	<Device type="sensor" id="shelly-plus-i-4">
 		<Name>Shelly Plus I4</Name>
+		<ConfigUI>
+			<Field id="settings-section" type="menu" defaultValue="indigo">
+				<Label>Configuration Section:</Label>
+				<List>
+					<Option value="indigo">Indigo</Option>
+					<Option value="system">System</Option>
+					<Option value="wifi">WiFi</Option>
+					<Option value="ble">BLE</Option>
+				</List>
+			</Field>
+
+			<!-- Indigo -->
+
+			<Field id="indigo-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="indigo"/>
+
+			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>MQTT Broker:</Label>
+				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+			</Field>
+
+			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Base MQTT Topic:</Label>
+			</Field>
+
+			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Message Type:</Label>
+			</Field>
+
+			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+
+			<!-- System -->
+			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
+
+			<!-- WiFi -->
+			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+
+			<!-- BLE -->
+			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
+	<Device type="sensor" id="shelly-i4-gen3">
+		<Name>Shelly I4 Gen3</Name>
+		<ConfigUI>
+			<Field id="settings-section" type="menu" defaultValue="indigo">
+				<Label>Configuration Section:</Label>
+				<List>
+					<Option value="indigo">Indigo</Option>
+					<Option value="system">System</Option>
+					<Option value="wifi">WiFi</Option>
+					<Option value="ble">BLE</Option>
+				</List>
+			</Field>
+
+			<!-- Indigo -->
+
+			<Field id="indigo-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="indigo"/>
+
+			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>MQTT Broker:</Label>
+				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+			</Field>
+
+			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Base MQTT Topic:</Label>
+			</Field>
+
+			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Message Type:</Label>
+			</Field>
+
+			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+
+			<!-- System -->
+			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
+
+			<!-- WiFi -->
+			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+
+			<!-- BLE -->
+			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
+	<Device type="sensor" id="shelly-i4-gen4">
+		<Name>Shelly I4 Gen4</Name>
 		<ConfigUI>
 			<Field id="settings-section" type="menu" defaultValue="indigo">
 				<Label>Configuration Section:</Label>

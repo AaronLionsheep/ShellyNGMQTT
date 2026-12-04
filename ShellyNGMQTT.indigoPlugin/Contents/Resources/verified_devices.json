@@ -191,6 +191,14 @@
     "name": "Shelly Plus I4",
     "verified_by": []
   },
+  "shelly-i4-gen3": {
+    "name": "Shelly I4 Gen3",
+    "verified_by": []
+  },
+  "shelly-i4-gen4": {
+    "name": "Shelly I4 Gen4",
+    "verified_by": []
+  },
   "shelly-plus-pm-mini": {
     "name": "Shelly Plus PM Mini",
     "verified_by": []
