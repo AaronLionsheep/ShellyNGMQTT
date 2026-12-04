@@ -17,7 +17,7 @@ from .blu.shelly_blu_rc_button_4 import (
     ShellyBLUWallSwitch4ZB,
 )
 from .blu.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from .mqtt.shelly_1 import ShellyPlus1, ShellyPlus1PM
+from .mqtt.shelly_1 import Shelly1Gen3, ShellyPlus1, ShellyPlus1PM
 from .mqtt.shelly_2_pm import ShellyPlus2PM
 from .mqtt.shelly_dimmer import ShellyPlus010VDimmer
 from .mqtt.shelly_ht import ShellyPlusHT
@@ -72,4 +72,5 @@ DEVICE_CLASSES = (
     ShellyProDimmer2PM,
     ShellyProDimmer0110VPM,
     ShellyProDualCoverPM,
+    Shelly1Gen3,
 )
