@@ -103,7 +103,7 @@ class TestFamilies:
     )
     def test_power_metering_matches_name(self, model_class):
         """Families shared by PM and non-PM models meter power exactly on the PM models"""
-        assert model_class.power_metering == ("PM" in model_class.display_name.split())
+        assert model_class.power_metering == ("PM" in model_class.display_name)
 
     @pytest.mark.parametrize(
         "model_class", [c for c in DEVICE_CLASSES if issubclass(c, _ShellyHTBase)]
