@@ -42,3 +42,14 @@ class ShellyPlusPMMini(_ShellyPMMiniBase):
     indigo_type_id = "shelly-plus-pm-mini"
     generation = 2
     models = ("SNPM-001PCEU16",)
+
+
+class ShellyPMMiniGen3(_ShellyPMMiniBase):
+    """
+    Creates a Shelly PM Mini Gen3 device class.
+    """
+
+    display_name = "Shelly PM Mini Gen3"
+    indigo_type_id = "shelly-pm-mini-gen3"
+    generation = 3
+    models = ("S3PM-001PCEU16",)
