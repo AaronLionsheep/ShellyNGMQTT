@@ -1249,27 +1249,29 @@
 				<Label>Seconds to pass until the component is switched back off</Label>
 			</Field>
 
-			<Field id="switch-sep-2" type="separator"/>
+			<Field id="SupportsPowerMeter" type="checkbox" defaultValue="false" hidden="true" />
 
-			<Field id="power-limit" type="textfield">
+			<Field id="switch-sep-2" type="separator" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true" />
+
+			<Field id="power-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Power Limit:</Label>
 			</Field>
-			<Field id="power-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Watts) over which overpower condition occurs (PM devices only)</Label>
+			<Field id="power-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Watts) over which overpower condition occurs</Label>
 			</Field>
 
-			<Field id="voltage-limit" type="textfield">
+			<Field id="voltage-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Voltage Limit:</Label>
 			</Field>
-			<Field id="voltage-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Volts) over which overvoltage condition occurs (PM devices only)</Label>
+			<Field id="voltage-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Volts) over which overvoltage condition occurs</Label>
 			</Field>
 
-			<Field id="current-limit" type="textfield">
+			<Field id="current-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Current Limit:</Label>
 			</Field>
-			<Field id="current-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Amperes) over which overcurrent condition occurs (PM devices only)</Label>
+			<Field id="current-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Amperes) over which overcurrent condition occurs</Label>
 			</Field>
 
 			<Field id="switch-config-write-sep" type="separator"/>
@@ -1735,27 +1737,29 @@
 				<Label>Seconds to pass until the component is switched back off</Label>
 			</Field>
 
-			<Field id="light-sep-2" type="separator"/>
+			<Field id="SupportsPowerMeter" type="checkbox" defaultValue="false" hidden="true" />
 
-			<Field id="power-limit" type="textfield">
+			<Field id="light-sep-2" type="separator" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true" />
+
+			<Field id="power-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Power Limit:</Label>
 			</Field>
-			<Field id="power-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Watts) over which overpower condition occurs (PM devices only)</Label>
+			<Field id="power-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Watts) over which overpower condition occurs</Label>
 			</Field>
 
-			<Field id="voltage-limit" type="textfield">
+			<Field id="voltage-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Voltage Limit:</Label>
 			</Field>
-			<Field id="voltage-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Volts) over which overvoltage condition occurs (PM devices only)</Label>
+			<Field id="voltage-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Volts) over which overvoltage condition occurs</Label>
 			</Field>
 
-			<Field id="current-limit" type="textfield">
+			<Field id="current-limit" type="textfield" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
 				<Label>Current Limit:</Label>
 			</Field>
-			<Field id="current-limit-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>Limit (in Amperes) over which overcurrent condition occurs (PM devices only)</Label>
+			<Field id="current-limit-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="SupportsPowerMeter" visibleBindingValue="true">
+				<Label>Limit (in Amperes) over which overcurrent condition occurs</Label>
 			</Field>
 
 			<Field id="light-config-write-sep" type="separator"/>
