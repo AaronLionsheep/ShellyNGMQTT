@@ -45,7 +45,7 @@ class TestSystem:
         }
         assert System.config_from_props(props, set()) == {
             "device": {"name": "Garage", "eco_mode": True},
-            "location": {"tz": "America/New_York", "lat": "40.7", "lon": "-74.0"},
+            "location": {"tz": "America/New_York", "lat": 40.7, "lon": -74},
             "debug": {
                 "mqtt": {"enable": True},
                 "websocket": {"enable": True},
@@ -54,7 +54,7 @@ class TestSystem:
         }
 
     def test_blank_text_cleared(self):
-        """Blank text settings are sent as None so the device clears them"""
+        """Blank text and location settings are sent as None so the device clears them"""
         props = {
             "system-device-name": "",
             "system-location-timezone": "",
@@ -73,8 +73,25 @@ class TestSystem:
         config = System.config_from_props(
             {"system-location-lat": "0", "system-location-lon": "0"}, {}
         )
-        assert config["location"]["lat"] == "0"
-        assert config["location"]["lon"] == "0"
+        assert config["location"]["lat"] == 0
+        assert config["location"]["lon"] == 0
+
+    def test_coordinates_sent_as_numbers(self):
+        """Coordinates saved as text go back as the same numbers, so the device sees no change"""
+        config = System.config_from_props(
+            {"system-location-lat": "38.4732", "system-location-lon": "-77.9967"},
+            set(),
+        )
+        assert config["location"]["lat"] == 38.4732
+        assert config["location"]["lon"] == -77.9967
+
+    def test_invalid_coordinates_sent_as_typed(self):
+        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        config = System.config_from_props(
+            {"system-location-lat": "north", "system-location-lon": " x "}, set()
+        )
+        assert config["location"]["lat"] == "north"
+        assert config["location"]["lon"] == "x"
 
 
 class TestWiFi:
@@ -99,7 +116,7 @@ class TestWiFi:
             "gw": "192.168.1.1",
             "nameserver": "192.168.1.2",
         }
-        assert config["roam"] == {"rssi_thr": "-80", "interval": "60"}
+        assert config["roam"] == {"rssi_thr": -80, "interval": 60}
 
     def test_blank_addresses_cleared(self):
         """Blank station addresses are sent as None so the device clears them"""
@@ -136,6 +153,20 @@ class TestWiFi:
         assert config["ap"]["pass"] == "ap-secret"
         assert "pass" not in config["sta"]
         assert config["sta1"]["pass"] == "backup-secret"
+
+    def test_blank_roaming_left_out(self):
+        """The roaming threshold and interval aren't nullable, so blank ones leave the device values alone"""
+        props = {
+            **WIFI_PROPS,
+            "wifi-roaming-rssi-threshold": "",
+            "wifi-roaming-interval": " ",
+        }
+        assert WiFi.config_from_props(props, set())["roam"] == {}
+
+    def test_invalid_roaming_sent_as_typed(self):
+        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        props = {**WIFI_PROPS, "wifi-roaming-interval": "often"}
+        assert WiFi.config_from_props(props, set())["roam"]["interval"] == "often"
 
 
 def test_ble():

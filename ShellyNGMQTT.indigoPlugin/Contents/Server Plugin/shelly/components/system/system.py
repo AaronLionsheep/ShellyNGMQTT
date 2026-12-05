@@ -27,7 +27,8 @@ class System(Component):
         """
         Build the system config from the device's settings.
 
-        Blank text fields are sent as None to clear them on the device.
+        Blank text fields are sent as None to clear them on the device. The latitude
+        and longitude are sent as numbers, or None when blank.
 
         :param props: The settings dialog values.
         :param reported_config_keys: Unused; every system setting in the dialog is always sent.
@@ -41,8 +42,8 @@ class System(Component):
             },
             "location": {
                 "tz": props.get("system-location-timezone") or None,
-                "lat": props.get("system-location-lat") or None,
-                "lon": props.get("system-location-lon") or None,
+                "lat": cls.number_from_prop(props.get("system-location-lat", "")),
+                "lon": cls.number_from_prop(props.get("system-location-lon", "")),
             },
             "debug": {
                 "mqtt": {"enable": props.get("system-debug-mqtt")},
@@ -73,14 +74,18 @@ class System(Component):
             self.log_rpc_error("read configuration", error)
             return
 
+        lat = config.get("location", {}).get("lat")
+        lon = config.get("location", {}).get("lon")
         config_props = {
             "system-device-name": config.get("device", {}).get("name", ""),
             "system-device-eco-mode": config.get("device", {}).get("eco_mode", ""),
             "system-device-mac-address": config.get("device", {}).get("mac", ""),
             "system-device-firmware": config.get("device", {}).get("fw_id", ""),
             "system-location-timezone": config.get("location", {}).get("tz", ""),
-            "system-location-lat": config.get("location", {}).get("lat", ""),
-            "system-location-lon": config.get("location", {}).get("lon", ""),
+            # Numbers are saved as text, because Indigo stores number props at
+            # 32-bit precision and the location would be written back changed
+            "system-location-lat": "" if lat is None else str(lat),
+            "system-location-lon": "" if lon is None else str(lon),
             "system-debug-mqtt": config.get("debug", {})
             .get("mqtt", {})
             .get("enable", ""),

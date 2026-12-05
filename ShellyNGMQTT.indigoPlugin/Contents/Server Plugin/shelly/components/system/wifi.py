@@ -25,7 +25,8 @@ class WiFi(Component):
 
         A blank password is left out, because reading the config never fills in the
         password, so sending it would clear the saved one. Blank station SSIDs and
-        addresses are sent as None to clear them on the device.
+        addresses are sent as None to clear them on the device. The roaming threshold
+        and interval are sent as numbers, and left out when blank.
 
         :param props: The settings dialog values.
         :param reported_config_keys: Unused; every system setting in the dialog is always sent.
@@ -39,11 +40,15 @@ class WiFi(Component):
                 "is_open": props.get("wifi-ap-open-network"),
                 "enable": props.get("wifi-ap-enable"),
             },
-            "roam": {
-                "rssi_thr": props.get("wifi-roaming-rssi-threshold"),
-                "interval": props.get("wifi-roaming-interval"),
-            },
+            "roam": {},
         }
+        for key, prop in (
+            ("rssi_thr", "wifi-roaming-rssi-threshold"),
+            ("interval", "wifi-roaming-interval"),
+        ):
+            value = cls.number_from_prop(props.get(prop, ""))
+            if value is not None:
+                config["roam"][key] = value
         for key, prefix in (("sta", "wifi-1"), ("sta1", "wifi-2")):
             config[key] = {
                 "ssid": props.get(f"{prefix}-ssid") or None,
@@ -85,6 +90,8 @@ class WiFi(Component):
             self.log_rpc_error("read configuration", error)
             return
 
+        rssi_thr = config.get("roam", {}).get("rssi_thr")
+        interval = config.get("roam", {}).get("interval")
         config_props = {
             # AP
             "wifi-ap-ssid": config.get("ap", {}).get("ssid", ""),
@@ -112,8 +119,10 @@ class WiFi(Component):
             "wifi-2-gateway": config.get("sta1", {}).get("gw", ""),
             "wifi-2-nameserver": config.get("sta1", {}).get("nameserver", ""),
             # Roaming
-            "wifi-roaming-rssi-threshold": config.get("roam", {}).get("rssi_thr", ""),
-            "wifi-roaming-interval": config.get("roam", {}).get("interval", ""),
+            # Numbers are saved as text, because Indigo stores number props at
+            # 32-bit precision
+            "wifi-roaming-rssi-threshold": "" if rssi_thr is None else str(rssi_thr),
+            "wifi-roaming-interval": "" if interval is None else str(interval),
         }
 
         props = self.shelly.device.pluginProps
