@@ -1287,7 +1287,7 @@
 
 			<Field id="switch-config-write" type="button" tooltip="Click this button to write the switch configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_switch_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1325,7 +1325,7 @@
 
 			<Field id="input-config-write" type="button" tooltip="Click this button to write the input configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_input_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1373,7 +1373,7 @@
 
 			<Field id="temperature-config-write" type="button" tooltip="Click this button to write the temperature configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_temperature_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1409,7 +1409,7 @@
 
 			<Field id="humidity-config-write" type="button" tooltip="Click this button to write the humidity configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_humidity_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1452,7 +1452,7 @@
 
 			<Field id="cover-config-write" type="button" tooltip="Click this button to write the cover configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_cover_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 	</Device>
@@ -1782,7 +1782,7 @@
 
 			<Field id="light-config-write" type="button" tooltip="Click this button to write the switch configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_light_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>

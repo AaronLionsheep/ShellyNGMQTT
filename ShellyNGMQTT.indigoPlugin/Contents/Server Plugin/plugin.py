@@ -2,6 +2,7 @@ import logging
 import re
 import sys
 from collections import defaultdict
+from functools import partialmethod
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
@@ -595,7 +596,7 @@ class Plugin(indigo.PluginBase):
         if dev_id in self.shellies:
             self.shellies[dev_id].get_config()
         else:
-            component = self.get_component(indigo.devices[dev_id])
+            component = self.get_component(dev_id)
             if component:
                 self.logger.info("Getting config of component: {} ({})".format(component, component.device.name))
                 component.get_config()
@@ -661,7 +662,7 @@ class Plugin(indigo.PluginBase):
         if shelly is not None:
             shelly.handle_action(action)
         else:
-            component = self.get_component(device)
+            component = self.get_component(device.id)
             if component is not None:
                 component.handle_action(action)
 
@@ -679,7 +680,7 @@ class Plugin(indigo.PluginBase):
         if shelly is not None:
             shelly.handle_action(action)
         else:
-            component = self.get_component(device)
+            component = self.get_component(device.id)
             if component is not None:
                 component.handle_action(action)
 
@@ -698,7 +699,7 @@ class Plugin(indigo.PluginBase):
         if shelly:
             return shelly.get_device_state_list()
         else:
-            component = self.get_component(device)
+            component = self.get_component(device.id)
             if component:
                 return component.get_device_state_list()
             else:
@@ -721,7 +722,7 @@ class Plugin(indigo.PluginBase):
         if shelly:
             return shelly.get_device_display_state_id()
         else:
-            component = self.get_component(device)
+            component = self.get_component(device.id)
             if component:
                 return component.get_device_display_state_id()
             else:
@@ -940,18 +941,20 @@ class Plugin(indigo.PluginBase):
         valuesDict["mac-address"] = valuesDict.get("discovered-mac-address", "")
         return valuesDict
 
-    def get_component(self, device):
+    def get_component(self, device_id, component_type=None):
         """
         Gets the component tied to a device.
 
-        :param device: The indigo device.
+        :param device_id: The indigo device id.
+        :param component_type: The type of the component on the device to find (ex:
+            wifi). Leave out for the component the device was created for.
         :return: Component object for the device.
         """
 
         for shelly in self.shellies.values():
             if not isinstance(shelly, Shelly):
                 continue
-            component = shelly.get_component_for_device(device)
+            component = shelly.get_component_for_device(device_id, component_type)
             if component is not None:
                 return component
         return None
@@ -984,223 +987,44 @@ class Plugin(indigo.PluginBase):
     # Device Configuration Callbacks
     #
 
-    def _write_system_configuration(self, values_dict, type_id, dev_id):
+    def write_component_configuration(
+        self, values_dict, type_id, dev_id, *, component_type=None
+    ):
         """
-        Handler for writing the system component's configuration.
+        Handler for the Write Configuration buttons.
 
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
+        A functional component's device calls this directly, and the button writes
+        the component the device was created for. The Shelly device's dialog has a
+        button for each system component, and Indigo doesn't say which button was
+        pressed, so each one calls an alias below that sets the component_type.
 
-        shelly = self.shellies.get(dev_id, None)
-        if not shelly:
-            return
-
-        config = {
-            "device": {
-                "name": values_dict.get("system-device-name"),
-                "eco_mode": values_dict.get("system-device-eco-mode"),
-            },
-            "location": {
-                "tz": values_dict.get("system-location-timezone"),
-                "lat": values_dict.get("system-location-lat"),
-                "lon": values_dict.get("system-location-lon"),
-            },
-            "debug": {
-                "mqtt": {"enable": values_dict.get("system-debug-mqtt")},
-                "websocket": {"enable": values_dict.get("system-debug-mqtt")},
-                "udp": {"addr": values_dict.get("system-debug-udp-address")},
-            },
-        }
-
-        if len(config["device"]["name"]) == 0:
-            config["device"]["name"] = None
-        if len(config["location"]["tz"]) == 0:
-            config["location"]["tz"] = None
-        if config["location"]["lat"] == "":
-            config["location"]["lat"] = None
-        if config["location"]["lon"] == "":
-            config["location"]["lon"] = None
-        if len(config["debug"]["udp"]["addr"]) == 0:
-            config["debug"]["udp"]["addr"] = None
-
-        shelly.system_components["system"].set_config(config)
-
-    def _write_wifi_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the wifi component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
-
-        shelly = self.shellies.get(dev_id, None)
-        if not shelly:
-            return
-
-        config = {
-            "ap": {
-                "ssid": values_dict.get("wifi-ap-ssid"),
-                "pass": values_dict.get("wifi-ap-password"),
-                "is_open": values_dict.get("wifi-ap-open-network"),
-                "enable": values_dict.get("wifi-ap-enable"),
-            },
-            "sta": {
-                "ssid": values_dict.get("wifi-1-ssid"),
-                "pass": values_dict.get("wifi-1-password"),
-                "is_open": values_dict.get("wifi-1-open-network"),
-                "enable": values_dict.get("wifi-1-enable"),
-                "ipv4mode": values_dict.get("wifi-1-ipv4-mode"),
-                "ip": values_dict.get("wifi-1-ip-address"),
-                "netmask": values_dict.get("wifi-1-network-mask"),
-                "gw": values_dict.get("wifi-1-gateway"),
-                "nameserver": values_dict.get("wifi-1-nameserver"),
-            },
-            "sta1": {
-                "ssid": values_dict.get("wifi-2-ssid"),
-                "pass": values_dict.get("wifi-2-password"),
-                "is_open": values_dict.get("wifi-2-open-network"),
-                "enable": values_dict.get("wifi-2-enable"),
-                "ipv4mode": values_dict.get("wifi-2-ipv4-mode"),
-                "ip": values_dict.get("wifi-2-ip-address"),
-                "netmask": values_dict.get("wifi-2-network-mask"),
-                "gw": values_dict.get("wifi-2-gateway"),
-                "nameserver": values_dict.get("wifi-2-nameserver"),
-            },
-            "roam": {
-                "rssi_thr": values_dict.get("wifi-roaming-rssi-threshold"),
-                "interval": values_dict.get("wifi-roaming-interval"),
-            },
-        }
-
-        # Don't write passwords if they are blank since a get_config will not populate them
-        if len(config["ap"]["pass"]) == 0:
-            del config["ap"]["pass"]
-        if len(config["sta"]["pass"]) == 0:
-            del config["sta"]["pass"]
-        if len(config["sta1"]["pass"]) == 0:
-            del config["sta1"]["pass"]
-
-        # ip, netmask, gw, and nameserver should be None when empty
-        # wifi 1
-        if len(config["sta"]["ssid"]) == 0:
-            config["sta"]["ssid"] = None
-        if len(config["sta"]["ip"]) == 0:
-            config["sta"]["ip"] = None
-        if len(config["sta"]["netmask"]) == 0:
-            config["sta"]["netmask"] = None
-        if len(config["sta"]["gw"]) == 0:
-            config["sta"]["gw"] = None
-        if len(config["sta"]["nameserver"]) == 0:
-            config["sta"]["nameserver"] = None
-        # wifi 2
-        if len(config["sta1"]["ssid"]) == 0:
-            config["sta1"]["ssid"] = None
-        if len(config["sta1"]["ip"]) == 0:
-            config["sta1"]["ip"] = None
-        if len(config["sta1"]["netmask"]) == 0:
-            config["sta1"]["netmask"] = None
-        if len(config["sta1"]["gw"]) == 0:
-            config["sta1"]["gw"] = None
-        if len(config["sta1"]["nameserver"]) == 0:
-            config["sta1"]["nameserver"] = None
-
-        shelly.system_components["wifi"].set_config(config)
-
-    def _write_ble_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the BLE component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
-
-        shelly = self.shellies.get(dev_id, None)
-        if not shelly:
-            return
-
-        config = {"enable": values_dict.get("ble-enable")}
-
-        shelly.system_components["ble"].set_config(config)
-
-    def _write_htui_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the HT_UI component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
-
-        shelly = self.shellies.get(dev_id, None)
-        if not shelly:
-            return
-
-        config = {"temperature_unit": values_dict.get("ht-ui-temperature-unit")}
-
-        shelly.system_components["ht-ui"].set_config(config)
-
-    def _write_switch_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the switch component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
-
-        switch = self.get_component(indigo.devices[dev_id])
-
-        config = switch.build_set_config(values_dict, switch.reported_config_keys)
-
-        switch.set_config(config)
-
-    def _write_cover_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the cover component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
+        :param values_dict: The settings dialog values.
+        :param type_id: The device type.
+        :param dev_id: The device the dialog is for.
+        :param component_type: The type of the component on the device to write.
         :return: None
         """
 
-        cover = self.get_component(indigo.devices[dev_id])
+        component = self.get_component(dev_id, component_type)
+        if component is None:
+            return
 
-        config = cover.build_set_config(values_dict, cover.reported_config_keys)
+        component.set_config(
+            component.config_from_props(values_dict, component.reported_config_keys)
+        )
 
-        cover.set_config(config)
-
-    def _write_input_configuration(self, values_dict, type_id, dev_id):
-        """
-        Handler for writing the input component's configuration.
-
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
-        """
-
-        input_component = self.get_component(indigo.devices[dev_id])
-
-        config = {
-            "name": values_dict.get("name", ""),
-            "type": values_dict.get("type", ""),
-            "invert": values_dict.get("invert", False),
-        }
-
-        if len(config["name"]) == 0:
-            config["name"] = None
-
-        input_component.set_config(config)
+    write_system_configuration = partialmethod(
+        write_component_configuration, component_type="sys"
+    )
+    write_wifi_configuration = partialmethod(
+        write_component_configuration, component_type="wifi"
+    )
+    write_ble_configuration = partialmethod(
+        write_component_configuration, component_type="ble"
+    )
+    write_htui_configuration = partialmethod(
+        write_component_configuration, component_type="ht_ui"
+    )
 
     def action_handler(
         self, pluginAction=None, device=None, callerWaitingForResult=False

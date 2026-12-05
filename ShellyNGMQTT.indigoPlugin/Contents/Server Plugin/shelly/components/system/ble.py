@@ -18,6 +18,18 @@ class BLE(Component):
 
         super().__init__(shelly)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the BLE config from the device's settings.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :return: The config for BLE.SetConfig.
+        """
+
+        return {"enable": props.get("ble-enable")}
+
     def get_config(self):
         """
         Get the configuration of the BLE.
@@ -40,10 +52,10 @@ class BLE(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {"ble-enable": config.get("enable", False)}
+        config_props = {"ble-enable": config.get("enable", False)}
 
         props = self.shelly.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

@@ -118,12 +118,12 @@ class PM1(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {
+        config_props = {
             "name": config.get("name", ""),
         }
 
         props = self.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

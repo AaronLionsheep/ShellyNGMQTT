@@ -3,6 +3,10 @@ import logging
 import indigo  # pyright: ignore[reportMissingModuleSource]
 import plugin as plugin_module
 import pytest
+from shelly.components.functional.switch import Switch
+from shelly.components.system.ble import BLE
+from shelly.components.system.wifi import WiFi
+from shelly.devices.mqtt.base import ShellyMQTT
 
 ERROR = "Must be a positive number of seconds."
 DEVICE_ERROR = "You must select a device."
@@ -686,3 +690,86 @@ class TestMessageHandler:
         assert plugin.message_queue.get_nowait() is first
         assert plugin.message_queue.get_nowait() is second
         assert plugin.message_queue.get_nowait() is third
+
+
+class RecordingSwitch(Switch):
+    """A switch that keeps the config it was asked to write instead of publishing it."""
+
+    def set_config(self, config):
+        self.written = config
+
+
+class RecordingWiFi(WiFi):
+    """A Wi-Fi component that keeps the config it was asked to write instead of publishing it."""
+
+    def set_config(self, config):
+        self.written = config
+
+
+class RecordingBLE(BLE):
+    """A BLE component that keeps the config it was asked to write instead of publishing it."""
+
+    def set_config(self, config):
+        self.written = config
+
+
+SHELLY_DEVICE_ID = 100
+SWITCH_DEVICE_ID = 101
+
+
+@pytest.fixture
+def shelly(plugin):
+    """A started Shelly with a switch device and Wi-Fi and BLE, skipping __init__ which looks up the Indigo device."""
+    shelly = object.__new__(ShellyMQTT)
+    shelly.device_id = SHELLY_DEVICE_ID
+    shelly.logger = logging.getLogger("Plugin.ShellyNGMQTT")
+    shelly.system_components = {
+        "wifi": RecordingWiFi(shelly),
+        "ble": RecordingBLE(shelly),
+    }
+    shelly.functional_components = [RecordingSwitch(shelly, SWITCH_DEVICE_ID)]
+    plugin.shellies[SHELLY_DEVICE_ID] = shelly
+    return shelly
+
+
+class TestWriteComponentConfiguration:
+    def test_functional_component(self, plugin, shelly):
+        """A component device's button writes the component the device was created for, using its reported config"""
+        switch = shelly.functional_components[0]
+        switch.reported_config_keys = frozenset({"name"})
+
+        plugin.write_component_configuration(
+            {"name": "Porch", "in-mode": "flip"}, "component-switch", SWITCH_DEVICE_ID
+        )
+
+        assert switch.written == {"name": "Porch"}
+
+    def test_system_component(self, plugin, shelly):
+        """A system button's alias writes only its own component on the Shelly's device"""
+        plugin.write_ble_configuration(
+            {"ble-enable": True}, "shelly-plus-1", SHELLY_DEVICE_ID
+        )
+
+        assert shelly.system_components["ble"].written == {"enable": True}
+        assert not hasattr(shelly.system_components["wifi"], "written")
+
+    def test_shelly_device_without_type(self, plugin, shelly):
+        """The Shelly's device has no main component, so nothing is written without a type"""
+        plugin.write_component_configuration({}, "shelly-plus-1", SHELLY_DEVICE_ID)
+
+        assert not hasattr(shelly.system_components["wifi"], "written")
+        assert not hasattr(shelly.system_components["ble"], "written")
+
+    @pytest.mark.parametrize(
+        "callback",
+        [
+            "write_component_configuration",
+            "write_system_configuration",
+            "write_wifi_configuration",
+            "write_ble_configuration",
+            "write_htui_configuration",
+        ],
+    )
+    def test_unknown_device(self, plugin, callback):
+        """A device the plugin hasn't started is ignored instead of raising in the dialog"""
+        assert getattr(plugin, callback)({}, "shelly-plus-1", 999) is None

@@ -22,6 +22,35 @@ class System(Component):
 
         self._last_ntp_sync_ts: float = None
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the system config from the device's settings.
+
+        Blank text fields are sent as None to clear them on the device.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :return: The config for Sys.SetConfig.
+        """
+
+        return {
+            "device": {
+                "name": props.get("system-device-name") or None,
+                "eco_mode": props.get("system-device-eco-mode"),
+            },
+            "location": {
+                "tz": props.get("system-location-timezone") or None,
+                "lat": props.get("system-location-lat") or None,
+                "lon": props.get("system-location-lon") or None,
+            },
+            "debug": {
+                "mqtt": {"enable": props.get("system-debug-mqtt")},
+                "websocket": {"enable": props.get("system-debug-mqtt")},
+                "udp": {"addr": props.get("system-debug-udp-address") or None},
+            },
+        }
+
     def get_config(self):
         """
         Get the configuration of the input.
@@ -44,7 +73,7 @@ class System(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {
+        config_props = {
             "system-device-name": config.get("device", {}).get("name", ""),
             "system-device-eco-mode": config.get("device", {}).get("eco_mode", ""),
             "system-device-mac-address": config.get("device", {}).get("mac", ""),
@@ -65,7 +94,7 @@ class System(Component):
         }
 
         props = self.shelly.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.shelly.device.replacePluginPropsOnServer(props)
         self.shelly.device.updateStateOnServer(
             "current-firmware", config.get("device", {}).get("fw_id", "")

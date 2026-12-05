@@ -23,6 +23,6 @@
 
 	<Field id="ble-config-write" type="button" tooltip="Click this button to write the BLE configuration" visibleBindingId="settings-section" visibleBindingValue="ble">
 		<Title>Write Configuration</Title>
-		<CallbackMethod>_write_ble_configuration</CallbackMethod>
+		<CallbackMethod>write_ble_configuration</CallbackMethod>
 	</Field>
 </Template>

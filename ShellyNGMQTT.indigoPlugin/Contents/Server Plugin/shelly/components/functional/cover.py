@@ -15,17 +15,16 @@ class Cover(Component):
 
     def __init__(self, shelly, device_id, comp_id=0):
         super().__init__(shelly, device_id, comp_id)
-        self.reported_config_keys = frozenset()
 
     @classmethod
-    def build_set_config(cls, values_dict, reported_config_keys):
+    def config_from_props(cls, props, reported_config_keys):
         """Build the Cover.SetConfig config, sending only keys the device reported (in_mode only when an input is linked)"""
         config = {}
         if "name" in reported_config_keys:
-            config["name"] = values_dict.get("name", "") or None
+            config["name"] = props.get("name", "") or None
         for key in ("in_mode", "initial_state"):
             if key in reported_config_keys:
-                config[key] = values_dict.get(key.replace("_", "-"), "")
+                config[key] = props.get(key.replace("_", "-"), "")
         return config
 
     def get_device_state_list(self):
@@ -162,13 +161,13 @@ class Cover(Component):
             self.log_rpc_error("read configuration", error)
             return
         self.reported_config_keys = frozenset(config)
-        self.latest_config = {
+        config_props = {
             "name": config.get("name", ""),
             "in-mode": config.get("in_mode", ""),
             "initial-state": config.get("initial_state", ""),
         }
         props = self.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

@@ -20,11 +20,46 @@ class Component:
         """
         return {"SupportsStatusRequest": True}
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the config to send with SetConfig from the device's settings.
+
+        This is the reverse of process_config, which saves a read config as props.
+        Functional components only send the keys the device reported, so a setting
+        the device doesn't have is never sent.
+
+        :param props: The settings dialog values (or pluginProps).
+        :param reported_config_keys: The config keys the device returned from GetConfig.
+        :return: The config for the component's SetConfig RPC.
+        """
+        raise NotImplementedError("No default implementation for config_from_props")
+
+    @staticmethod
+    def number_from_prop(value):
+        """
+        Convert a numeric setting from the dialog to the number the device expects.
+
+        :param value: The setting as typed.
+        :return: None when blank, an int when whole, a float otherwise, or the text as
+            typed when it isn't a number, so the device rejects it and the error is
+            logged.
+        """
+        text = str(value).strip()
+        if text == "":
+            return None
+        try:
+            number = float(text)
+        except ValueError:
+            return text
+        return int(number) if number.is_integer() else number
+
     def __init__(self, shelly, device_id=None, comp_id=0):
         """
 
         :param shelly:
-        :param device:
+        :param device_id: The component's own Indigo device, or None for a system
+            component, which belongs to the Shelly's device.
         """
 
         if isinstance(comp_id, int):
@@ -34,9 +69,11 @@ class Component:
             self.comp_id = int(comp_id)
 
         self.shelly = shelly
-        self.device_id = device_id
+        self.device_id = device_id if device_id is not None else shelly.device_id
         self.logger = shelly.logger
-        self.latest_config = {}
+        # The keys of the GetConfig response, which config_from_props uses to only
+        # send keys the device has
+        self.reported_config_keys = frozenset()
 
     @property
     def device(self):
@@ -56,11 +93,7 @@ class Component:
         """
 
         if indigo.activePlugin.pluginPrefs.get("log-device-activity", True):
-            if self.device:
-                device_name = self.device.name
-            else:
-                device_name = self.shelly.device.name
-            self.logger.info(f'sent "{device_name}" {message}')
+            self.logger.info(f'sent "{self.device.name}" {message}')
 
     def log_command_received(self, message):
         """
@@ -71,11 +104,7 @@ class Component:
         """
 
         if indigo.activePlugin.pluginPrefs.get("log-device-activity", True):
-            if self.device:
-                device_name = self.device.name
-            else:
-                device_name = self.shelly.device.name
-            self.logger.info(f'received "{device_name}" {message}')
+            self.logger.info(f'received "{self.device.name}" {message}')
 
     def log_rpc_error(self, action, error):
         """
@@ -86,9 +115,7 @@ class Component:
         :return: None
         """
 
-        # System components have no device of their own, so use the main device
-        device = self.device if self.device_id else self.shelly.device
-        self.shelly.log_rpc_error(device.name, action, error)
+        self.shelly.log_rpc_error(self.device.name, action, error)
 
     def command_callback(self, action):
         """

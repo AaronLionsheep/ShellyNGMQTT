@@ -18,6 +18,51 @@ class WiFi(Component):
 
         super().__init__(shelly)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the wifi config from the device's settings.
+
+        A blank password is left out, because reading the config never fills in the
+        password, so sending it would clear the saved one. Blank station SSIDs and
+        addresses are sent as None to clear them on the device.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :return: The config for WiFi.SetConfig.
+        """
+
+        config = {
+            "ap": {
+                "ssid": props.get("wifi-ap-ssid"),
+                "pass": props.get("wifi-ap-password"),
+                "is_open": props.get("wifi-ap-open-network"),
+                "enable": props.get("wifi-ap-enable"),
+            },
+            "roam": {
+                "rssi_thr": props.get("wifi-roaming-rssi-threshold"),
+                "interval": props.get("wifi-roaming-interval"),
+            },
+        }
+        for key, prefix in (("sta", "wifi-1"), ("sta1", "wifi-2")):
+            config[key] = {
+                "ssid": props.get(f"{prefix}-ssid") or None,
+                "pass": props.get(f"{prefix}-password"),
+                "is_open": props.get(f"{prefix}-open-network"),
+                "enable": props.get(f"{prefix}-enable"),
+                "ipv4mode": props.get(f"{prefix}-ipv4-mode"),
+                "ip": props.get(f"{prefix}-ip-address") or None,
+                "netmask": props.get(f"{prefix}-network-mask") or None,
+                "gw": props.get(f"{prefix}-gateway") or None,
+                "nameserver": props.get(f"{prefix}-nameserver") or None,
+            }
+
+        for key in ("ap", "sta", "sta1"):
+            if not config[key]["pass"]:
+                del config[key]["pass"]
+
+        return config
+
     def get_config(self):
         """
         Get the configuration of the wifi.
@@ -40,7 +85,7 @@ class WiFi(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {
+        config_props = {
             # AP
             "wifi-ap-ssid": config.get("ap", {}).get("ssid", ""),
             "wifi-ap-password": "",  # Never save the password
@@ -72,7 +117,7 @@ class WiFi(Component):
         }
 
         props = self.shelly.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

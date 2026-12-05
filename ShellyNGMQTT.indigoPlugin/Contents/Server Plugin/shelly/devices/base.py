@@ -174,16 +174,26 @@ class Shelly:
         )
         return None
 
-    def get_component_for_device(self, device):
+    def get_component_for_device(self, device_id, component_type=None):
         """
         Utility to find a component that is associated with a specific indigo device.
 
-        :param device:
+        System components share the Shelly's device, so without a component_type only
+        the component that the device was created for (one with a device_type_id) is
+        returned.
+
+        :param device_id: The Indigo device id.
+        :param component_type: The type of the component on the device to find (ex: wifi).
         :return: Component
         """
 
         for component in self.components:
-            if component.device_id and component.device_id == device.id:
+            if component.device_id != device_id:
+                continue
+            if component_type is None:
+                if component.device_type_id:
+                    return component
+            elif component.component_type == component_type:
                 return component
         return None
 
