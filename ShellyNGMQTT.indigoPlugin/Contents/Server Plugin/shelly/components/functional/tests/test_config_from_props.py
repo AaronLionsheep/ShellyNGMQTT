@@ -4,6 +4,7 @@ from shelly.components.functional.cover import Cover
 from shelly.components.functional.humidity import Humidity
 from shelly.components.functional.input import Input
 from shelly.components.functional.light import Light
+from shelly.components.functional.pm1 import PM1
 from shelly.components.functional.switch import Switch
 from shelly.components.functional.temperature import Temperature
 
@@ -263,6 +264,10 @@ class TestConfigFields:
             "invert": ConfigField(bool),
         }
 
+    def test_pm1(self):
+        """PM1 only has a name, read and written as a nullable string"""
+        assert PM1.config_fields == {"name": ConfigField(nullable=True)}
+
     def test_temperature(self):
         """Temperature's Celsius threshold is read from the report-threshold field"""
         assert Temperature.config_fields == {
@@ -307,6 +312,7 @@ ROUND_TRIPS = {
     },
     Cover: {"name": "Blind", "in_mode": "dual", "initial_state": "stopped"},
     Input: {"name": None, "type": "button", "invert": True},
+    PM1: {"name": "Dryer"},
     Temperature: {"name": "Attic", "report_thr_C": 0.5},
     Humidity: {"name": "Basement", "report_thr": 5, "offset": -2.5},
 }
