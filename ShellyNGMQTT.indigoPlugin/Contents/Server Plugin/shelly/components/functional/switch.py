@@ -125,6 +125,7 @@ class Switch(Component):
 
         props = self.device.pluginProps
         props.update(self.latest_config)
+        props["has-input-id"] = "input_id" in config
         self.device.replacePluginPropsOnServer(props)
 
     @classmethod

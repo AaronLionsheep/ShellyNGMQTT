@@ -1211,15 +1211,16 @@
 				</List>
 			</Field>
 
-			<Field id="input-id" type="menu" defaultValue="0">
+			<Field id="has-input-id" type="checkbox" defaultValue="false" hidden="true" />
+			<Field id="input-id" type="menu" defaultValue="0" visibleBindingId="has-input-id" visibleBindingValue="true">
 				<Label>Input ID:</Label>
 				<List>
 					<Option value="0">1</Option>
 					<Option value="1">2</Option>
 				</List>
 			</Field>
-			<Field id="input-id-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>The Input which controls the Switch (Pro1 and Pro1PM devices only)</Label>
+			<Field id="input-id-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="has-input-id" visibleBindingValue="true">
+				<Label>The Input which controls the Switch (only on devices that report it, such as Pro1, Pro1PM, and 1L Gen3)</Label>
 			</Field>
 
 			<Field id="switch-sep-1" type="separator"/>
