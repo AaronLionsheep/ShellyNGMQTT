@@ -62,3 +62,14 @@ class ShellyPlus1PM(_Shelly1Base):
     generation = 2
     models = ("SNSW-001P16EU", "SNSW-001P15UL", "SNSW-001P8EU")
     power_metering = True
+
+
+class Shelly1Gen3(_Shelly1Base):
+    """
+    Creates a Shelly 1 Gen3 device class.
+    """
+
+    display_name = "Shelly 1 Gen3"
+    indigo_type_id = "shelly-1-gen3"
+    generation = 3
+    models = ("S3SW-001X16EU",)
