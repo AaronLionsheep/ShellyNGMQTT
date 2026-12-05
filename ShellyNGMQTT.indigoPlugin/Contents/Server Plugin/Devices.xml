@@ -1697,6 +1697,7 @@
 					<Option value="activate">Activate</Option>
 					<Option value="detached">Detached</Option>
 					<Option value="dim">Dim</Option>
+					<Option value="dual_dim">Dual Dim</Option>
 				</List>
 			</Field>
 
@@ -1709,6 +1710,9 @@
 			<Field id="in-mode-detached-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Detached: the state of the input doesn't affect the state of the switch (fully independent)</Label>
 			</Field>
+			<Field id="in-mode-dual-dim-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Dual Dim: short press toggles the light, long press dims up or down depending on which button is pressed; available only when the inputs are button type</Label>
+			</Field>
 
 			<Field id="initial-state" type="menu" defaultValue="follow">
 				<Label>Initial State:</Label>
@@ -1716,7 +1720,11 @@
 					<Option value="off">Off</Option>
 					<Option value="on">On</Option>
 					<Option value="restore_last">Restore Last</Option>
+					<Option value="toggle">Toggle</Option>
 				</List>
+			</Field>
+			<Field id="initial-state-toggle-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Toggle: on power up the light is set to the opposite of its last state</Label>
 			</Field>
 
 			<Field id="light-sep-1" type="separator"/>
