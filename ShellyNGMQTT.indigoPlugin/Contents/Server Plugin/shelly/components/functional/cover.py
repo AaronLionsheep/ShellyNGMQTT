@@ -15,17 +15,16 @@ class Cover(Component):
 
     def __init__(self, shelly, device_id, comp_id=0):
         super().__init__(shelly, device_id, comp_id)
-        self.latest_reported_config = {}
 
     @classmethod
-    def build_set_config(cls, values_dict, reported_config):
+    def config_from_props(cls, props, reported_config):
         """Build the Cover.SetConfig config, sending only keys the device reported (in_mode only when an input is linked)"""
         config = {}
         if "name" in reported_config:
-            config["name"] = values_dict.get("name", "") or None
+            config["name"] = props.get("name", "") or None
         for key in ("in_mode", "initial_state"):
             if key in reported_config:
-                config[key] = values_dict.get(key.replace("_", "-"), "")
+                config[key] = props.get(key.replace("_", "-"), "")
         return config
 
     def get_device_state_list(self):

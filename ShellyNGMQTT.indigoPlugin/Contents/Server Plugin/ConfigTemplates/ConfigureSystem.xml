@@ -73,6 +73,6 @@
 
 	<Field id="system-config-write" type="button" tooltip="Click this button to write the System configuration" visibleBindingId="settings-section" visibleBindingValue="system">
 		<Title>Write Configuration</Title>
-		<CallbackMethod>_write_system_configuration</CallbackMethod>
+		<CallbackMethod>write_system_configuration</CallbackMethod>
 	</Field>
 </Template>

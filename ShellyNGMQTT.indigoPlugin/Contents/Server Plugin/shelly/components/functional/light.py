@@ -88,6 +88,50 @@ class Light(Component):
         elif action.deviceAction == indigo.kDeviceAction.DimBy:
             self.set(offset=-1 * action.actionValue)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config) -> dict:
+        """
+        Build the Light.SetConfig config from the config dialog values.
+
+        Only keys the device reported in Light.GetConfig are sent, so dimmers without
+        power metering never get limits. Numeric fields are sent as numbers; text that
+        isn't a number is sent as-is so the device's error is logged. An empty limit
+        resets it to the default (null); an empty delay is left out so the device keeps
+        its value. A blank name is sent as None to clear it on the device.
+
+        :param props: The config dialog values.
+        :param reported_config: The raw config the device returned from Light.GetConfig.
+        :return: The config dict to send.
+        """
+
+        config = {}
+        if "name" in reported_config:
+            config["name"] = props.get("name", "") or None
+
+        for key, default in (
+            ("in_mode", ""),
+            ("initial_state", ""),
+            ("auto_on", False),
+            ("auto_off", False),
+        ):
+            if key in reported_config:
+                config[key] = props.get(key.replace("_", "-"), default)
+
+        for key in (
+            "auto_on_delay",
+            "auto_off_delay",
+            "power_limit",
+            "voltage_limit",
+            "current_limit",
+        ):
+            if key not in reported_config:
+                continue
+            value = cls.number_from_prop(props.get(key.replace("_", "-"), ""))
+            if value is not None or key.endswith("_limit"):
+                config[key] = value
+
+        return config
+
     def get_config(self):
         """
         Get the configuration of the switch.
@@ -110,6 +154,7 @@ class Light(Component):
             self.log_rpc_error("read configuration", error)
             return
 
+        self.latest_reported_config = config
         self.latest_config = {
             "name": config.get("name", ""),
             "in-mode": config.get("in_mode", ""),

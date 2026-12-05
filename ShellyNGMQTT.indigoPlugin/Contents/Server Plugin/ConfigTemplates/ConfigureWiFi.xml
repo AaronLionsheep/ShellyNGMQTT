@@ -171,6 +171,6 @@
 
 	<Field id="wifi-config-write" type="button" tooltip="Click this button to write the WiFi configuration" visibleBindingId="settings-section" visibleBindingValue="wifi">
 		<Title>Write Configuration</Title>
-		<CallbackMethod>_write_wifi_configuration</CallbackMethod>
+		<CallbackMethod>write_wifi_configuration</CallbackMethod>
 	</Field>
 </Template>
