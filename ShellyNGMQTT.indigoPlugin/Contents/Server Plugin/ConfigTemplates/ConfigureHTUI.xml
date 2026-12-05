@@ -22,6 +22,6 @@
 
 	<Field id="ht-ui-config-write" type="button" tooltip="Click this button to write the ht-ui configuration" visibleBindingId="settings-section" visibleBindingValue="ht-ui">
 		<Title>Write Configuration</Title>
-		<CallbackMethod>_write_htui_configuration</CallbackMethod>
+		<CallbackMethod>write_htui_configuration</CallbackMethod>
 	</Field>
 </Template>

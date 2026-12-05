@@ -65,6 +65,31 @@ class Humidity(Component):
         """
         self.process_status(status)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config) -> dict:
+        """
+        Build the Humidity.SetConfig config from the config dialog values.
+
+        Only keys the device reported in Humidity.GetConfig are sent. The report
+        threshold and offset are sent as numbers, and left out when blank so the device
+        keeps its value. A blank name is sent as None to clear it on the device.
+
+        :param props: The config dialog values.
+        :param reported_config: The raw config the device returned from Humidity.GetConfig.
+        :return: The config dict to send.
+        """
+
+        config = {}
+        if "name" in reported_config:
+            config["name"] = props.get("name", "") or None
+        for key, prop in (("report_thr", "report-threshold"), ("offset", "offset")):
+            if key not in reported_config:
+                continue
+            value = cls.number_from_prop(props.get(prop, ""))
+            if value is not None:
+                config[key] = value
+        return config
+
     def get_config(self):
         """
         Get the configuration of the switch.
@@ -89,6 +114,7 @@ class Humidity(Component):
             self.log_rpc_error("read configuration", error)
             return
 
+        self.latest_reported_config = config
         self.latest_config = {
             "name": config.get("name", ""),
             "report-threshold": config.get("report_thr", ""),

@@ -55,6 +55,27 @@ class Input(Component):
         elif event["name"] == "btn_up":
             self.device.updateStateOnServer(key="onOffState", value=False)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config) -> dict:
+        """
+        Build the Input.SetConfig config from the config dialog values.
+
+        Only keys the device reported in Input.GetConfig are sent. A blank name is
+        sent as None to clear it on the device.
+
+        :param props: The config dialog values.
+        :param reported_config: The raw config the device returned from Input.GetConfig.
+        :return: The config dict to send.
+        """
+
+        config = {}
+        if "name" in reported_config:
+            config["name"] = props.get("name", "") or None
+        for key, default in (("type", ""), ("invert", False)):
+            if key in reported_config:
+                config[key] = props.get(key, default)
+        return config
+
     def get_config(self):
         """
         Get the configuration of the switch.
@@ -79,6 +100,7 @@ class Input(Component):
             self.log_rpc_error("read configuration", error)
             return
 
+        self.latest_reported_config = config
         self.latest_config = {
             "name": config.get("name", ""),
             "type": config.get("type", ""),

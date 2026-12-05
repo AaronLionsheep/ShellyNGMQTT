@@ -23,7 +23,7 @@ def build(values, reported):
         "auto-off": False,
         "auto-off-delay": "60",
     }
-    return Switch.build_set_config({**base, **values}, reported)
+    return Switch.config_from_props({**base, **values}, reported)
 
 
 def test_unmetered_omits_limits_and_input_id():

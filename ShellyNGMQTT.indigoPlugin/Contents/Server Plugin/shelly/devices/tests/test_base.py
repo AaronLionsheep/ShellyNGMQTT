@@ -2,9 +2,13 @@ import logging
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from shelly.components.functional.switch import Switch
+from shelly.components.system.ble import BLE
+from shelly.components.system.wifi import WiFi
 from shelly.devices.base import Shelly
 from shelly.devices.blu.shelly_blu_ht import ShellyBLUHT
 from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.mqtt.base import ShellyMQTT
 from shelly.devices.mqtt.shelly_ht import ShellyPlusHT
 from shelly.devices.mqtt.shelly_pro_2 import ShellyPro2
 
@@ -118,3 +122,59 @@ class TestLogRpcError:
         assert caplog.messages == [
             '"Kitchen Shelly" failed to read configuration: Unknown error (code 404)'
         ]
+
+
+SHELLY_DEVICE_ID = 100
+SWITCH_DEVICE_ID = 101
+
+
+def bare_shelly():
+    """A Shelly with a switch on its own device and Wi-Fi and BLE on the Shelly's, skipping __init__ which looks up the Indigo device."""
+    shelly = object.__new__(ShellyMQTT)
+    shelly.device_id = SHELLY_DEVICE_ID
+    shelly.logger = logging.getLogger("Plugin.ShellyNGMQTT")
+    shelly.system_components = {"wifi": WiFi(shelly), "ble": BLE(shelly)}
+    shelly.functional_components = [Switch(shelly, SWITCH_DEVICE_ID)]
+    return shelly
+
+
+class TestGetComponentForDevice:
+    def test_system_components_share_shelly_device(self):
+        """System components have no device of their own, so they belong to the Shelly's"""
+        shelly = bare_shelly()
+        assert shelly.system_components["wifi"].device_id == SHELLY_DEVICE_ID
+
+    def test_functional_component(self):
+        """A component device finds the component it was created for without a type"""
+        shelly = bare_shelly()
+        assert (
+            shelly.get_component_for_device(SWITCH_DEVICE_ID)
+            is (shelly.functional_components[0])
+        )
+
+    def test_shelly_device_has_no_main_component(self):
+        """Without a type, the Shelly's device doesn't pick one of its system components"""
+        assert bare_shelly().get_component_for_device(SHELLY_DEVICE_ID) is None
+
+    @pytest.mark.parametrize("component_type", ["wifi", "ble"])
+    def test_system_component_by_type(self, component_type):
+        """A type picks the matching system component on the Shelly's device"""
+        shelly = bare_shelly()
+        component = shelly.get_component_for_device(SHELLY_DEVICE_ID, component_type)
+        assert component is shelly.system_components[component_type]
+
+    def test_functional_component_by_type(self):
+        """A type also finds the component a device was created for"""
+        shelly = bare_shelly()
+        assert (
+            shelly.get_component_for_device(SWITCH_DEVICE_ID, "switch")
+            is (shelly.functional_components[0])
+        )
+
+    @pytest.mark.parametrize(
+        ("device_id", "component_type"),
+        [(SHELLY_DEVICE_ID, "switch"), (SWITCH_DEVICE_ID, "wifi"), (999, None)],
+    )
+    def test_not_on_device(self, device_id, component_type):
+        """A component on another device, or an unknown device, isn't returned"""
+        assert bare_shelly().get_component_for_device(device_id, component_type) is None
