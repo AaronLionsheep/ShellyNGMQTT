@@ -582,27 +582,27 @@ class Plugin(indigo.PluginBase):
 
     def closedDeviceConfigUi(self, values_dict, user_cancelled, type_id, dev_id):
         """
+        Read the device's config again when its settings dialog closes.
 
-        :param values_dict:
-        :param user_cancelled:
-        :param type_id:
-        :param dev_id:
-        :return:
+        Only the Write Configuration buttons send settings to the device. A config read
+        that arrives while the dialog is open is lost when Indigo puts back the dialog's
+        copy of the props, so every component on this device (the system components
+        for a Shelly's own device) reads its config again, whether the dialog was saved
+        or cancelled, to replace unwritten settings with the device's values.
+
+        :param values_dict: The settings dialog values.
+        :param user_cancelled: Whether the dialog was cancelled.
+        :param type_id: The device type.
+        :param dev_id: The device the dialog was for.
+        :return: None
         """
 
-        # When a config is changed then the device already tries to get the config
-        # TODO: Determine if the device needs to be restarted from the config change
-        """
-        if dev_id in self.shellies:
-            self.shellies[dev_id].get_config()
-        else:
-            component = self.get_component(dev_id)
-            if component:
-                self.logger.info("Getting config of component: {} ({})".format(component, component.device.name))
-                component.get_config()
-            else:
-                self.logger.error("Unable to find shelly or component for device id: {}".format(dev_id))
-        """
+        for shelly in self.shellies.values():
+            if not isinstance(shelly, Shelly):
+                continue
+            for component in shelly.components:
+                if component.device_id == dev_id:
+                    component.get_config()
 
     def validate_event_config_ui(self, values_dict: dict, type_id: str, event_id: int):
         """

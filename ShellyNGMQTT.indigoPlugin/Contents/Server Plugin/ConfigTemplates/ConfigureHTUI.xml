@@ -17,7 +17,7 @@
 	<Field id="ht-ui-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="ht-ui"/>
 
 	<Field id="ht-ui-config-write-help" type="label" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="ht-ui">
-		<Label>Write the current configuration to the device for this section only. Be mindful about empty fields and check the log for error messages.</Label>
+		<Label>Write the current configuration to the device for this section only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 	</Field>
 
 	<Field id="ht-ui-config-write" type="button" tooltip="Click this button to write the ht-ui configuration" visibleBindingId="settings-section" visibleBindingValue="ht-ui">

@@ -693,24 +693,33 @@ class TestMessageHandler:
 
 
 class RecordingSwitch(Switch):
-    """A switch that keeps the config it was asked to write instead of publishing it."""
+    """A switch that records config writes and reads instead of publishing them."""
 
     def set_config(self, config):
         self.written = config
+
+    def get_config(self):
+        self.read = True
 
 
 class RecordingWiFi(WiFi):
-    """A Wi-Fi component that keeps the config it was asked to write instead of publishing it."""
+    """A Wi-Fi component that records config writes and reads instead of publishing them."""
 
     def set_config(self, config):
         self.written = config
+
+    def get_config(self):
+        self.read = True
 
 
 class RecordingBLE(BLE):
-    """A BLE component that keeps the config it was asked to write instead of publishing it."""
+    """A BLE component that records config writes and reads instead of publishing them."""
 
     def set_config(self, config):
         self.written = config
+
+    def get_config(self):
+        self.read = True
 
 
 SHELLY_DEVICE_ID = 100
@@ -773,3 +782,29 @@ class TestWriteComponentConfiguration:
     def test_unknown_device(self, plugin, callback):
         """A device the plugin hasn't started is ignored instead of raising in the dialog"""
         assert getattr(plugin, callback)({}, "shelly-plus-1", 999) is None
+
+
+class TestClosedDeviceConfigUi:
+    @pytest.mark.parametrize("cancelled", [True, False])
+    def test_component_device(self, plugin, shelly, cancelled):
+        """Closing a component's dialog re-reads only that device's components, so unwritten settings show the device's values"""
+        plugin.closedDeviceConfigUi({}, cancelled, "component-switch", SWITCH_DEVICE_ID)
+
+        assert shelly.functional_components[0].read
+        assert not hasattr(shelly.system_components["wifi"], "read")
+        assert not hasattr(shelly.system_components["ble"], "read")
+
+    def test_shelly_device(self, plugin, shelly):
+        """Closing the Shelly's dialog re-reads its system components but not the components on other devices"""
+        plugin.closedDeviceConfigUi({}, False, "shelly-plus-1", SHELLY_DEVICE_ID)
+
+        assert shelly.system_components["wifi"].read
+        assert shelly.system_components["ble"].read
+        assert not hasattr(shelly.functional_components[0], "read")
+
+    def test_unknown_device(self, plugin, shelly):
+        """Closing the dialog of a device the plugin hasn't started reads nothing"""
+        plugin.closedDeviceConfigUi({}, False, "shelly-plus-1", 999)
+
+        assert not hasattr(shelly.functional_components[0], "read")
+        assert not hasattr(shelly.system_components["wifi"], "read")
