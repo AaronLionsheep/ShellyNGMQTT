@@ -152,20 +152,6 @@ class Cover(Component):
             "Cover.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
 
-    def process_config(self, config, error=None):
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-        self.reported_config_keys = frozenset(config)
-        config_props = {
-            "name": config.get("name", ""),
-            "in-mode": config.get("in_mode", ""),
-            "initial-state": config.get("initial_state", ""),
-        }
-        props = self.device.pluginProps
-        props.update(config_props)
-        self.device.replacePluginPropsOnServer(props)
-
     def set_config(self, config):
         self.shelly.publish_rpc(
             "Cover.SetConfig",

@@ -1,3 +1,4 @@
+import pytest
 from shelly.components.component import ConfigField
 from shelly.components.functional.cover import Cover
 from shelly.components.functional.humidity import Humidity
@@ -276,3 +277,47 @@ class TestConfigFields:
             "report_thr": ConfigField(float, prop="report-threshold"),
             "offset": ConfigField(float),
         }
+
+
+ROUND_TRIPS = {
+    Switch: {
+        "name": None,
+        "in_mode": "follow",
+        "initial_state": "restore_last",
+        "auto_on": False,
+        "auto_on_delay": 60,
+        "auto_off": True,
+        "auto_off_delay": 2.5,
+        "input_id": 0,
+        "power_limit": 4480,
+        "voltage_limit": 280,
+        "current_limit": 16,
+    },
+    Light: {
+        "name": "Kitchen",
+        "in_mode": "dim",
+        "initial_state": "off",
+        "auto_on": True,
+        "auto_on_delay": 30,
+        "auto_off": False,
+        "auto_off_delay": 300,
+        "power_limit": 200,
+        "voltage_limit": 260,
+        "current_limit": 1.5,
+    },
+    Cover: {"name": "Blind", "in_mode": "dual", "initial_state": "stopped"},
+    Input: {"name": None, "type": "button", "invert": True},
+    Temperature: {"name": "Attic", "report_thr_C": 0.5},
+    Humidity: {"name": "Basement", "report_thr": 5, "offset": -2.5},
+}
+
+
+@pytest.mark.parametrize(
+    ("component", "config"),
+    ROUND_TRIPS.items(),
+    ids=lambda v: getattr(v, "__name__", ""),
+)
+def test_round_trip(component, config):
+    """Reading a config into props and writing it back gives the same config, so the table works both ways"""
+    props = component.props_from_config(config)
+    assert component.config_from_props(props, frozenset(config)) == config

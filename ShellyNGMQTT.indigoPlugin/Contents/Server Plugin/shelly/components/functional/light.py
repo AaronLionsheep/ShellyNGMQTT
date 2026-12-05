@@ -112,36 +112,6 @@ class Light(Component):
             "Light.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
 
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.reported_config_keys = frozenset(config)
-        config_props = {
-            "name": config.get("name", ""),
-            "in-mode": config.get("in_mode", ""),
-            "initial-state": config.get("initial_state", ""),
-            "auto-on": config.get("auto_on", False),
-            "auto-on-delay": config.get("auto_on_delay", ""),
-            "auto-off": config.get("auto_off", False),
-            "auto-off-delay": config.get("auto_off_delay", ""),
-            "power-limit": config.get("power_limit", ""),
-            "voltage-limit": config.get("voltage_limit", ""),
-            "current-limit": config.get("current_limit", ""),
-        }
-
-        props = self.device.pluginProps
-        props.update(config_props)
-        self.device.replacePluginPropsOnServer(props)
-
     def set_config(self, config):
         """
         Set the configuration for the input.

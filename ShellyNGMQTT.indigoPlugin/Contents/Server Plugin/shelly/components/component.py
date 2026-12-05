@@ -68,6 +68,28 @@ class Component:
             config[key] = value
         return config
 
+    @classmethod
+    def props_from_config(cls, config) -> dict:
+        """
+        Build the device's props from a GetConfig response.
+
+        This is the reverse of config_from_props. Only keys in config_fields are saved,
+        and numbers are saved as reported. A key the device didn't report gets a blank
+        value (False for a bool), and a null on a nullable field is saved as "" so the
+        dialog shows a blank field.
+
+        :param config: The config the device returned from GetConfig.
+        :return: The props to save on the device.
+        """
+        props = {}
+        for key, field in cls.config_fields.items():
+            default = False if field.type is bool else ""
+            value = config.get(key, default)
+            if value is None and field.nullable:
+                value = ""
+            props[field.prop or key.replace("_", "-")] = value
+        return props
+
     @staticmethod
     def number_from_prop(value):
         """
@@ -261,13 +283,21 @@ class Component:
 
     def process_config(self, config, error=None):
         """
+        Save a GetConfig response as the device's props.
 
-        :param config:
-        :param error:
-        :return:
+        :param config: The config the device returned from GetConfig.
+        :param error: The RPC error, if the read failed.
+        :return: None
         """
 
-        raise NotImplementedError("No default implementation for process_config")
+        if error:
+            self.log_rpc_error("read configuration", error)
+            return
+
+        self.reported_config_keys = frozenset(config)
+        props = self.device.pluginProps
+        props.update(self.props_from_config(config))
+        self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """

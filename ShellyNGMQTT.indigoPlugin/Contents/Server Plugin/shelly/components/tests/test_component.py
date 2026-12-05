@@ -122,6 +122,70 @@ class TestConfigFromProps:
         assert Component.config_from_props({"name": "Porch"}, {"name"}) == {}
 
 
+class TestPropsFromConfig:
+    def test_all_types(self):
+        """Each reported value is saved under its dialog field, with numbers as reported"""
+        config = {
+            "name": "Porch",
+            "mode": "follow",
+            "enable": True,
+            "delay": 60.5,
+            "limit": 200,
+            "threshold_C": 1.0,
+        }
+        assert Fields.props_from_config(config) == {
+            "name": "Porch",
+            "mode": "follow",
+            "enable": True,
+            "delay": 60.5,
+            "limit": 200,
+            "report-threshold": 1.0,
+        }
+
+    def test_missing_keys_get_defaults(self):
+        """Keys the device didn't report are blank, or False for a checkbox, so stale values are cleared"""
+        assert Fields.props_from_config({}) == {
+            "name": "",
+            "mode": "",
+            "enable": False,
+            "delay": "",
+            "limit": "",
+            "report-threshold": "",
+        }
+
+    def test_none_on_nullable_is_blank(self):
+        """A null on a nullable field shows as a blank field, the reverse of blank-to-None on write"""
+        props = Fields.props_from_config({"name": None, "limit": None})
+        assert props["name"] == ""
+        assert props["limit"] == ""
+
+    def test_none_on_non_nullable_is_kept(self):
+        """A null on a non-nullable field is saved as reported, since the device shouldn't send one"""
+        assert Fields.props_from_config({"mode": None})["mode"] is None
+
+    def test_prop_override(self):
+        """A field with a prop is saved under that dialog field instead of the dashed key"""
+        props = Fields.props_from_config({"threshold_C": 0.5})
+        assert props["report-threshold"] == 0.5
+        assert "threshold-C" not in props
+
+    def test_unknown_keys_ignored(self):
+        """Reported keys with no field (like id) don't become props"""
+        props = Fields.props_from_config({"id": 0, "extra": "x"})
+        assert set(props) == {
+            "name",
+            "mode",
+            "enable",
+            "delay",
+            "limit",
+            "report-threshold",
+        }
+
+    def test_no_fields_saves_nothing(self):
+        """A component without a config_fields table saves no props"""
+        assert Component.props_from_config({"name": "Porch"}) == {}
+
+
 class TestNumberFromProp:
     @pytest.mark.parametrize(
         ("value", "number"),

@@ -73,30 +73,6 @@ class Input(Component):
             "Input.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
 
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.reported_config_keys = frozenset(config)
-        config_props = {
-            "name": config.get("name", ""),
-            "type": config.get("type", ""),
-            "invert": config.get("invert", False),
-        }
-
-        props = self.device.pluginProps
-        props.update(config_props)
-        self.device.replacePluginPropsOnServer(props)
-
     def set_config(self, config):
         """
         Set the configuration for the input.
