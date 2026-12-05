@@ -1009,9 +1009,7 @@ class Plugin(indigo.PluginBase):
         if component is None:
             return
 
-        component.set_config(
-            component.config_from_props(values_dict, component.reported_config_keys)
-        )
+        component.write_config(values_dict)
 
     write_system_configuration = partialmethod(
         write_component_configuration, component_type="sys"

@@ -198,6 +198,61 @@ class TestPropsFromConfig:
         assert Component.props_from_config({"name": "Porch"}) == {}
 
 
+class TestChangedConfig:
+    def test_flat_change(self):
+        """Only the settings that differ are kept, so unchanged ones aren't sent"""
+        new = {"name": "Porch", "auto_off": True, "auto_off_delay": 60}
+        old = {"name": "Porch", "auto_off": False, "auto_off_delay": 60}
+        assert Component.changed_config(new, old) == {"auto_off": True}
+
+    def test_nested_change(self):
+        """Only the changed key of a nested section is kept, so the device sees one change"""
+        new = {"device": {"name": "Garage", "eco_mode": False}}
+        old = {"device": {"name": "Shed", "eco_mode": False}}
+        assert Component.changed_config(new, old) == {"device": {"name": "Garage"}}
+
+    def test_unchanged_section_dropped(self):
+        """A section with no changes is left out, because sending it (like System debug) can require a restart"""
+        new = {
+            "device": {"name": "Garage"},
+            "debug": {"mqtt": {"enable": False}, "udp": {"addr": None}},
+        }
+        old = {
+            "device": {"name": "Shed"},
+            "debug": {"mqtt": {"enable": False}, "udp": {"addr": None}},
+        }
+        assert Component.changed_config(new, old) == {"device": {"name": "Garage"}}
+
+    def test_nothing_changed(self):
+        """Identical configs give an empty result so nothing is sent"""
+        config = {"name": "Porch", "location": {"lat": 38.4732, "lon": -77.9967}}
+        assert Component.changed_config(config, config) == {}
+
+    def test_key_missing_from_old(self):
+        """A setting the old config doesn't have counts as changed"""
+        assert Component.changed_config({"pass": "secret"}, {}) == {"pass": "secret"}
+
+    def test_section_missing_from_old(self):
+        """A whole section the old config doesn't have is kept as a whole"""
+        new = {"roam": {"interval": 60}}
+        assert Component.changed_config(new, {}) == new
+
+    def test_none_versus_value(self):
+        """Clearing a value to None, or setting one that was None, counts as a change"""
+        assert Component.changed_config({"name": None}, {"name": "Porch"}) == {
+            "name": None
+        }
+        assert Component.changed_config({"name": "Porch"}, {"name": None}) == {
+            "name": "Porch"
+        }
+
+    def test_lists_compared_whole(self):
+        """A list that differs in any item is sent whole"""
+        new = {"ids": [1, 2, 3], "same": [1]}
+        old = {"ids": [1, 2], "same": [1]}
+        assert Component.changed_config(new, old) == {"ids": [1, 2, 3]}
+
+
 class TestNumberFromProp:
     @pytest.mark.parametrize(
         ("value", "number"),

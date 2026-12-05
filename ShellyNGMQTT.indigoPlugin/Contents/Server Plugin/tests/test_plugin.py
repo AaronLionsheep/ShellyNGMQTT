@@ -693,30 +693,30 @@ class TestMessageHandler:
 
 
 class RecordingSwitch(Switch):
-    """A switch that records config writes and reads instead of publishing them."""
+    """A switch that records the dialog values it was asked to write and its config reads."""
 
-    def set_config(self, config):
-        self.written = config
+    def write_config(self, values_dict):
+        self.written = values_dict
 
     def get_config(self):
         self.read = True
 
 
 class RecordingWiFi(WiFi):
-    """A Wi-Fi component that records config writes and reads instead of publishing them."""
+    """A Wi-Fi component that records the dialog values it was asked to write and its config reads."""
 
-    def set_config(self, config):
-        self.written = config
+    def write_config(self, values_dict):
+        self.written = values_dict
 
     def get_config(self):
         self.read = True
 
 
 class RecordingBLE(BLE):
-    """A BLE component that records config writes and reads instead of publishing them."""
+    """A BLE component that records the dialog values it was asked to write and its config reads."""
 
-    def set_config(self, config):
-        self.written = config
+    def write_config(self, values_dict):
+        self.written = values_dict
 
     def get_config(self):
         self.read = True
@@ -743,15 +743,13 @@ def shelly(plugin):
 
 class TestWriteComponentConfiguration:
     def test_functional_component(self, plugin, shelly):
-        """A component device's button writes the component the device was created for, using its reported config"""
-        switch = shelly.functional_components[0]
-        switch.reported_config_keys = frozenset({"name"})
-
+        """A component device's button writes the component the device was created for"""
+        values = {"name": "Porch", "in-mode": "flip"}
         plugin.write_component_configuration(
-            {"name": "Porch", "in-mode": "flip"}, "component-switch", SWITCH_DEVICE_ID
+            values, "component-switch", SWITCH_DEVICE_ID
         )
 
-        assert switch.written == {"name": "Porch"}
+        assert shelly.functional_components[0].written == values
 
     def test_system_component(self, plugin, shelly):
         """A system button's alias writes only its own component on the Shelly's device"""
@@ -759,7 +757,7 @@ class TestWriteComponentConfiguration:
             {"ble-enable": True}, "shelly-plus-1", SHELLY_DEVICE_ID
         )
 
-        assert shelly.system_components["ble"].written == {"enable": True}
+        assert shelly.system_components["ble"].written == {"ble-enable": True}
         assert not hasattr(shelly.system_components["wifi"], "written")
 
     def test_shelly_device_without_type(self, plugin, shelly):

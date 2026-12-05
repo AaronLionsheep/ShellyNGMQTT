@@ -169,6 +169,36 @@ class TestWiFi:
         assert WiFi.config_from_props(props, set())["roam"]["interval"] == "often"
 
 
+class TestWiFiChangedConfig:
+    def test_password_adds_ssid(self):
+        """A section whose password is sent also gets its SSID, because the device needs them together"""
+        new = WiFi.config_from_props(
+            {**WIFI_PROPS, "wifi-ap-password": "", "wifi-2-password": ""}, set()
+        )
+        # Passwords are never read from the device, so the saved props have none
+        old = WiFi.config_from_props(
+            {
+                **WIFI_PROPS,
+                "wifi-ap-password": "",
+                "wifi-1-password": "",
+                "wifi-2-password": "",
+            },
+            set(),
+        )
+        assert WiFi.changed_config(new, old) == {
+            "sta": {"pass": "home-secret", "ssid": "Home"}
+        }
+
+    def test_ssid_not_added_without_password(self):
+        """A section without a password change doesn't get its SSID sent"""
+        new = WiFi.config_from_props({**WIFI_PROPS, "wifi-1-password": ""}, set())
+        old = WiFi.config_from_props(
+            {**WIFI_PROPS, "wifi-1-password": "", "wifi-roaming-interval": "30"},
+            set(),
+        )
+        assert WiFi.changed_config(new, old) == {"roam": {"interval": 60}}
+
+
 def test_ble():
     """The BLE enable setting is sent as the only SetConfig key"""
     assert BLE.config_from_props({"ble-enable": True}, set()) == {"enable": True}

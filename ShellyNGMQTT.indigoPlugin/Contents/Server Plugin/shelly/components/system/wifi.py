@@ -68,6 +68,25 @@ class WiFi(Component):
 
         return config
 
+    @classmethod
+    def changed_config(cls, new, old) -> dict:
+        """
+        Find the changed Wi-Fi settings, adding the SSID to any section whose password
+        is sent, because the device needs them together.
+
+        Passwords are never read from the device, so a typed one always counts as
+        changed.
+
+        :param new: The config built from the settings dialog.
+        :param old: The config built from the settings last read from the device.
+        :return: The parts of new that differ from old.
+        """
+        changed = super().changed_config(new, old)
+        for key in ("ap", "sta", "sta1"):
+            if "pass" in changed.get(key, {}):
+                changed[key]["ssid"] = new[key]["ssid"]
+        return changed
+
     def get_config(self):
         """
         Get the configuration of the wifi.

@@ -94,6 +94,50 @@ class Component:
             props[field.prop or key.replace("_", "-")] = value
         return props
 
+    @classmethod
+    def changed_config(cls, new, old) -> dict:
+        """
+        Find the settings in a config that differ from another config.
+
+        Nested sections are compared key by key and kept only when something in them
+        changed. Lists and other values are compared as a whole.
+
+        :param new: The config built from the settings dialog.
+        :param old: The config built from the settings last read from the device.
+        :return: The parts of new that differ from old.
+        """
+        changed = {}
+        for key, value in new.items():
+            old_value = old.get(key)
+            if isinstance(value, dict) and isinstance(old_value, dict):
+                nested = cls.changed_config(value, old_value)
+                if nested:
+                    changed[key] = nested
+            elif value != old_value:
+                changed[key] = value
+        return changed
+
+    def write_config(self, values_dict):
+        """
+        Send the settings the user changed in the settings dialog to the device.
+
+        While the dialog is open, the device's props still hold the settings last read
+        from the device, so only settings that differ from those are sent. The device
+        treats every section it's sent as a change, and some (like System debug) need
+        a restart even when the values are the same.
+
+        :param values_dict: The settings dialog values.
+        :return: None
+        """
+        changed = self.changed_config(
+            self.config_from_props(values_dict, self.reported_config_keys),
+            self.config_from_props(self.device.pluginProps, self.reported_config_keys),
+        )
+        if not changed:
+            self.logger.info(f'"{self.device.name}" has no changes to write')
+            return
+        self.set_config(changed)
+
     @staticmethod
     def number_from_prop(value):
         """
