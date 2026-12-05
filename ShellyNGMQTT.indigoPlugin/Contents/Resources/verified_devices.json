@@ -326,5 +326,25 @@
   "shelly-2pm-gen4": {
     "name": "Shelly 2PM Gen4",
     "verified_by": []
+  },
+  "shelly-dimmer-gen3": {
+    "name": "Shelly Dimmer Gen3",
+    "verified_by": []
+  },
+  "shelly-dimmer-0110v-pm-gen3": {
+    "name": "Shelly Dimmer 0/1-10V PM Gen3",
+    "verified_by": []
+  },
+  "shelly-dimmer-gen4": {
+    "name": "Shelly Dimmer Gen4",
+    "verified_by": []
+  },
+  "shelly-dimmer-gen4-us": {
+    "name": "Shelly Dimmer Gen4 US",
+    "verified_by": []
+  },
+  "shelly-dimmer-0110v-pm-gen4": {
+    "name": "Shelly Dimmer 0/1-10V PM Gen4",
+    "verified_by": []
   }
 }
