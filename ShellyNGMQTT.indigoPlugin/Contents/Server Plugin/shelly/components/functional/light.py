@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Light(Component):
@@ -10,6 +12,18 @@ class Light(Component):
 
     component_type = "light"
     device_type_id = "component-light"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+        "auto_on": ConfigField(bool),
+        "auto_off": ConfigField(bool),
+        "auto_on_delay": ConfigField(float),
+        "auto_off_delay": ConfigField(float),
+        "power_limit": ConfigField(float, nullable=True),
+        "voltage_limit": ConfigField(float, nullable=True),
+        "current_limit": ConfigField(float, nullable=True),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -88,50 +102,6 @@ class Light(Component):
         elif action.deviceAction == indigo.kDeviceAction.DimBy:
             self.set(offset=-1 * action.actionValue)
 
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the Light.SetConfig config from the config dialog values.
-
-        Only keys the device reported in Light.GetConfig are sent, so dimmers without
-        power metering never get limits. Numeric fields are sent as numbers; text that
-        isn't a number is sent as-is so the device's error is logged. An empty limit
-        resets it to the default (null); an empty delay is left out so the device keeps
-        its value. A blank name is sent as None to clear it on the device.
-
-        :param props: The config dialog values.
-        :param reported_config_keys: The config keys the device returned from Light.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-
-        for key, default in (
-            ("in_mode", ""),
-            ("initial_state", ""),
-            ("auto_on", False),
-            ("auto_off", False),
-        ):
-            if key in reported_config_keys:
-                config[key] = props.get(key.replace("_", "-"), default)
-
-        for key in (
-            "auto_on_delay",
-            "auto_off_delay",
-            "power_limit",
-            "voltage_limit",
-            "current_limit",
-        ):
-            if key not in reported_config_keys:
-                continue
-            value = cls.number_from_prop(props.get(key.replace("_", "-"), ""))
-            if value is not None or key.endswith("_limit"):
-                config[key] = value
-
-        return config
-
     def get_config(self):
         """
         Get the configuration of the switch.
@@ -163,7 +133,6 @@ class Light(Component):
             "auto-on-delay": config.get("auto_on_delay", ""),
             "auto-off": config.get("auto_off", False),
             "auto-off-delay": config.get("auto_off_delay", ""),
-            "input-id": config.get("input_id", ""),
             "power-limit": config.get("power_limit", ""),
             "voltage-limit": config.get("voltage_limit", ""),
             "current-limit": config.get("current_limit", ""),

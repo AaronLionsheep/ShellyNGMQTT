@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Switch(Component):
@@ -10,6 +12,19 @@ class Switch(Component):
 
     component_type = "switch"
     device_type_id = "component-switch"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+        "auto_on": ConfigField(bool),
+        "auto_off": ConfigField(bool),
+        "auto_on_delay": ConfigField(float),
+        "auto_off_delay": ConfigField(float),
+        "input_id": ConfigField(float),
+        "power_limit": ConfigField(float, nullable=True),
+        "voltage_limit": ConfigField(float, nullable=True),
+        "current_limit": ConfigField(float, nullable=True),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -125,50 +140,6 @@ class Switch(Component):
         props = self.device.pluginProps
         props.update(config_props)
         self.device.replacePluginPropsOnServer(props)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys):
-        """
-        Build the Switch.SetConfig dict from the config dialog values.
-
-        Only keys the device reported in Switch.GetConfig are sent. Numeric fields are sent as
-        numbers; text that isn't a number is sent as-is so the device's error is logged. An empty
-        limit resets it to the default (null); an empty delay or input_id is left out so the
-        device keeps its value.
-
-        :param props: The config dialog values.
-        :param reported_config_keys: The config keys the device returned from Switch.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-
-        for key, default in (
-            ("in_mode", ""),
-            ("initial_state", ""),
-            ("auto_on", False),
-            ("auto_off", False),
-        ):
-            if key in reported_config_keys:
-                config[key] = props.get(key.replace("_", "-"), default)
-
-        for key in (
-            "auto_on_delay",
-            "auto_off_delay",
-            "input_id",
-            "power_limit",
-            "voltage_limit",
-            "current_limit",
-        ):
-            if key not in reported_config_keys:
-                continue
-            value = cls.number_from_prop(props.get(key.replace("_", "-"), ""))
-            if value is not None or key.endswith("_limit"):
-                config[key] = value
-
-        return config
 
     def set_config(self, config):
         """

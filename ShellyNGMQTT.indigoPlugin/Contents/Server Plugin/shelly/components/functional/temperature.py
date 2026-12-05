@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Temperature(Component):
@@ -10,6 +12,10 @@ class Temperature(Component):
 
     component_type = "temperature"
     device_type_id = "component-temperature"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "report_thr_C": ConfigField(float, prop="report-threshold"),
+    }
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -84,30 +90,6 @@ class Temperature(Component):
         :return: None
         """
         self.process_status(status)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the Temperature.SetConfig config from the config dialog values.
-
-        Only keys the device reported in Temperature.GetConfig are sent. The report
-        threshold is sent as a number, and left out when blank so the device keeps its
-        value. A blank name is sent as None to clear it on the device. The display unit
-        is an Indigo setting, so it's never sent.
-
-        :param props: The config dialog values.
-        :param reported_config_keys: The config keys the device returned from Temperature.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-        if "report_thr_C" in reported_config_keys:
-            value = cls.number_from_prop(props.get("report-threshold", ""))
-            if value is not None:
-                config["report_thr_C"] = value
-        return config
 
     def get_config(self):
         """

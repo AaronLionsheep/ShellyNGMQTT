@@ -1,4 +1,19 @@
+from dataclasses import dataclass
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+
+
+@dataclass(frozen=True)
+class ConfigField:
+    """How config_from_props sends one SetConfig key."""
+
+    type: type = str
+    """str or bool to send the value as-is, or float for a number (whole numbers go as int)"""
+    nullable: bool = False
+    """Send a blank value as None instead of leaving the key out"""
+    prop: str | None = None
+    """The dialog field id, when it isn't the key with "_" replaced by "-" """
 
 
 class Component:
@@ -8,6 +23,8 @@ class Component:
 
     component_type = None
     device_type_id = None
+    config_fields: ClassVar[dict[str, ConfigField]] = {}
+    """The SetConfig keys that config_from_props can send, and how to send them"""
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -26,14 +43,30 @@ class Component:
         Build the config to send with SetConfig from the device's settings.
 
         This is the reverse of process_config, which saves a read config as props.
-        Functional components only send the keys the device reported, so a setting
-        the device doesn't have is never sent.
+        Only keys in config_fields that the device reported are sent, so a setting the
+        device doesn't have is never sent. Numbers go through number_from_prop, so text
+        that isn't a number is sent as typed and the device's error is logged. A blank
+        value is sent as None when the field is nullable, and otherwise a blank number
+        is left out so the device keeps its value.
 
         :param props: The settings dialog values (or pluginProps).
         :param reported_config_keys: The config keys the device returned from GetConfig.
         :return: The config for the component's SetConfig RPC.
         """
-        raise NotImplementedError("No default implementation for config_from_props")
+        config = {}
+        for key, field in cls.config_fields.items():
+            if key not in reported_config_keys:
+                continue
+            default = False if field.type is bool else ""
+            value = props.get(field.prop or key.replace("_", "-"), default)
+            if field.type is float:
+                value = cls.number_from_prop(value)
+                if value is None and not field.nullable:
+                    continue
+            elif field.nullable and value in ("", None):
+                value = None
+            config[key] = value
+        return config
 
     @staticmethod
     def number_from_prop(value):

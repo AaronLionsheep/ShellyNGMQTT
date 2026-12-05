@@ -1,37 +1,10 @@
-import pytest
-from shelly.components.component import Component
+from shelly.components.component import ConfigField
+from shelly.components.functional.cover import Cover
 from shelly.components.functional.humidity import Humidity
 from shelly.components.functional.input import Input
 from shelly.components.functional.light import Light
+from shelly.components.functional.switch import Switch
 from shelly.components.functional.temperature import Temperature
-
-
-def test_component_has_no_default():
-    """A component that can't be written must say so instead of sending an empty config"""
-    with pytest.raises(NotImplementedError):
-        Component.config_from_props({}, set())
-
-
-class TestNumberFromProp:
-    @pytest.mark.parametrize(
-        ("value", "number"),
-        [("60", 60), ("2.5", 2.5), ("60.0", 60), (" 8 ", 8), ("-2", -2), (5, 5)],
-    )
-    def test_numbers(self, value, number):
-        """Numbers are sent as numbers, and whole ones as ints, because the device rejects numeric strings"""
-        result = Component.number_from_prop(value)
-        assert result == number
-        assert type(result) is type(number)
-
-    @pytest.mark.parametrize("value", ["", "  "])
-    def test_blank(self, value):
-        """A blank field is None so each builder decides whether to reset or leave out the key"""
-        assert Component.number_from_prop(value) is None
-
-    def test_not_a_number(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
-        assert Component.number_from_prop(" abc ") == "abc"
-
 
 LIGHT_REPORTED = {
     "name",
@@ -246,3 +219,60 @@ class TestInput:
     def test_nothing_reported_sends_nothing(self):
         """With no reported config (not yet read), no keys are sent"""
         assert Input.config_from_props({"name": "Doorbell"}, set()) == {}
+
+
+SWITCH_FIELDS = {
+    "name": ConfigField(nullable=True),
+    "in_mode": ConfigField(),
+    "initial_state": ConfigField(),
+    "auto_on": ConfigField(bool),
+    "auto_off": ConfigField(bool),
+    "auto_on_delay": ConfigField(float),
+    "auto_off_delay": ConfigField(float),
+    "input_id": ConfigField(float),
+    "power_limit": ConfigField(float, nullable=True),
+    "voltage_limit": ConfigField(float, nullable=True),
+    "current_limit": ConfigField(float, nullable=True),
+}
+
+
+class TestConfigFields:
+    def test_switch(self):
+        """Switch sends every Switch.SetConfig setting in its dialog, with nullable name and limits"""
+        assert Switch.config_fields == SWITCH_FIELDS
+
+    def test_light(self):
+        """Light has the switch settings except input_id, which lights don't have"""
+        expected = {k: v for k, v in SWITCH_FIELDS.items() if k != "input_id"}
+        assert Light.config_fields == expected
+
+    def test_cover(self):
+        """Cover sends its name, input mode, and initial state"""
+        assert Cover.config_fields == {
+            "name": ConfigField(nullable=True),
+            "in_mode": ConfigField(),
+            "initial_state": ConfigField(),
+        }
+
+    def test_input(self):
+        """Input sends its name, type, and invert checkbox"""
+        assert Input.config_fields == {
+            "name": ConfigField(nullable=True),
+            "type": ConfigField(),
+            "invert": ConfigField(bool),
+        }
+
+    def test_temperature(self):
+        """Temperature's Celsius threshold is read from the report-threshold field"""
+        assert Temperature.config_fields == {
+            "name": ConfigField(nullable=True),
+            "report_thr_C": ConfigField(float, prop="report-threshold"),
+        }
+
+    def test_humidity(self):
+        """Humidity's threshold is read from the report-threshold field, and its offset from offset"""
+        assert Humidity.config_fields == {
+            "name": ConfigField(nullable=True),
+            "report_thr": ConfigField(float, prop="report-threshold"),
+            "offset": ConfigField(float),
+        }

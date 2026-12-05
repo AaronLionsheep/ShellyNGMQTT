@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Humidity(Component):
@@ -10,6 +12,11 @@ class Humidity(Component):
 
     component_type = "humidity"
     device_type_id = "component-humidity"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "report_thr": ConfigField(float, prop="report-threshold"),
+        "offset": ConfigField(float),
+    }
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -64,31 +71,6 @@ class Humidity(Component):
         :return: None
         """
         self.process_status(status)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the Humidity.SetConfig config from the config dialog values.
-
-        Only keys the device reported in Humidity.GetConfig are sent. The report
-        threshold and offset are sent as numbers, and left out when blank so the device
-        keeps its value. A blank name is sent as None to clear it on the device.
-
-        :param props: The config dialog values.
-        :param reported_config_keys: The config keys the device returned from Humidity.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-        for key, prop in (("report_thr", "report-threshold"), ("offset", "offset")):
-            if key not in reported_config_keys:
-                continue
-            value = cls.number_from_prop(props.get(prop, ""))
-            if value is not None:
-                config[key] = value
-        return config
 
     def get_config(self):
         """

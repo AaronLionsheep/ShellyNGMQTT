@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Input(Component):
@@ -10,6 +12,11 @@ class Input(Component):
 
     component_type = "input"
     device_type_id = "component-input"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "type": ConfigField(),
+        "invert": ConfigField(bool),
+    }
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -54,27 +61,6 @@ class Input(Component):
             self.device.updateStateOnServer(key="onOffState", value=True)
         elif event["name"] == "btn_up":
             self.device.updateStateOnServer(key="onOffState", value=False)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the Input.SetConfig config from the config dialog values.
-
-        Only keys the device reported in Input.GetConfig are sent. A blank name is
-        sent as None to clear it on the device.
-
-        :param props: The config dialog values.
-        :param reported_config_keys: The config keys the device returned from Input.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-        for key, default in (("type", ""), ("invert", False)):
-            if key in reported_config_keys:
-                config[key] = props.get(key, default)
-        return config
 
     def get_config(self):
         """

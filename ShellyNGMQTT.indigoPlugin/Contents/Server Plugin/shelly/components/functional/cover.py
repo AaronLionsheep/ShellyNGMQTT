@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Cover(Component):
@@ -12,20 +14,14 @@ class Cover(Component):
 
     component_type = "cover"
     device_type_id = "component-cover"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         super().__init__(shelly, device_id, comp_id)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys):
-        """Build the Cover.SetConfig config, sending only keys the device reported (in_mode only when an input is linked)"""
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = props.get("name", "") or None
-        for key in ("in_mode", "initial_state"):
-            if key in reported_config_keys:
-                config[key] = props.get(key.replace("_", "-"), "")
-        return config
 
     def get_device_state_list(self):
         states = super().get_device_state_list()
