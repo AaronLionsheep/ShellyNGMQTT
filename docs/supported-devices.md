@@ -53,12 +53,18 @@ In the tables below:
 | Model | Added in | Indigo devices created | Power metering | BLU gateway |
 | --- | :---: | --- | :---: | :---: |
 | [Shelly 1 Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1-gen3) | 1.6.0 | 1 Switch, 1 Input | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 1 Mini Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1-mini-gen3) | 1.6.0 | 1 Switch, 1 Input | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 1PM Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1pm-gen3) | 1.6.0 | 1 Switch, 1 Input | :white_check_mark: | :white_check_mark: |
+| [Shelly 1PM Mini Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1pm-mini-gen3) | 1.6.0 | 1 Switch, 1 Input | :white_check_mark: | :white_check_mark: |
 
 ### Gen4
 
 | Model | Added in | Indigo devices created | Power metering | BLU gateway |
 | --- | :---: | --- | :---: | :---: |
 | [Shelly 1 Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1-gen4) | 1.6.0 | 1 Switch, 1 Input | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 1 Mini Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1-mini-gen4) | 1.6.0 | 1 Switch, 1 Input | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly 1PM Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1pm-gen4) | 1.6.0 | 1 Switch, 1 Input | :white_check_mark: | :white_check_mark: |
+| [Shelly 1PM Mini Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1pm-mini-gen4) | 1.6.0 | 1 Switch, 1 Input | :white_check_mark: | :white_check_mark: |
 
 ### Components
 
@@ -158,6 +164,12 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | --- | --- | --- |
 | Shelly 1 Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Gen3) |
 | Shelly 1 Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Gen4) |
+| Shelly 1 Mini Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Mini+Gen3) |
+| Shelly 1 Mini Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1+Mini+Gen4) |
+| Shelly 1PM Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Gen3) |
+| Shelly 1PM Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Gen4) |
+| Shelly 1PM Mini Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Mini+Gen3) |
+| Shelly 1PM Mini Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+1PM+Mini+Gen4) |
 | Shelly BLU Button Tough 1 ZB | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+BLU+Button+Tough+1+ZB) |
 | Shelly BLU Button1 | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) |
 | Shelly BLU Distance | :white_check_mark: Verified | [cuhouse](https://github.com/cuhouse) |
