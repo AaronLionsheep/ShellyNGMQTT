@@ -73,9 +73,11 @@ class Component:
         """
         Build the device's props from a GetConfig response.
 
-        This is the reverse of config_from_props. Only keys in config_fields are saved,
-        and numbers are saved as reported. A key the device didn't report gets a blank
-        value (False for a bool), and a null on a nullable field is saved as "" so the
+        This is the reverse of config_from_props. Only keys in config_fields are saved.
+        Numbers are saved as text, because Indigo stores number props at 32-bit
+        precision and a value like 38.4732 would come back as 38.47320175170898 and
+        reach the device changed. A key the device didn't report gets a blank value
+        (False for a bool), and a null on a nullable field is saved as "" so the
         dialog shows a blank field.
 
         :param config: The config the device returned from GetConfig.
@@ -87,6 +89,8 @@ class Component:
             value = config.get(key, default)
             if value is None and field.nullable:
                 value = ""
+            elif field.type is float and isinstance(value, (int, float)):
+                value = str(value)
             props[field.prop or key.replace("_", "-")] = value
         return props
 

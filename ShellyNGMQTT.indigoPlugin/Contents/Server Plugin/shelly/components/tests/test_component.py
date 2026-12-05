@@ -124,7 +124,7 @@ class TestConfigFromProps:
 
 class TestPropsFromConfig:
     def test_all_types(self):
-        """Each reported value is saved under its dialog field, with numbers as reported"""
+        """Each reported value is saved under its dialog field, with numbers as text"""
         config = {
             "name": "Porch",
             "mode": "follow",
@@ -137,9 +137,9 @@ class TestPropsFromConfig:
             "name": "Porch",
             "mode": "follow",
             "enable": True,
-            "delay": 60.5,
-            "limit": 200,
-            "report-threshold": 1.0,
+            "delay": "60.5",
+            "limit": "200",
+            "report-threshold": "1.0",
         }
 
     def test_missing_keys_get_defaults(self):
@@ -152,6 +152,18 @@ class TestPropsFromConfig:
             "limit": "",
             "report-threshold": "",
         }
+
+    def test_float_stored_as_text(self):
+        """A reported float is stored as text so Indigo's 32-bit number props don't change it"""
+        assert Fields.props_from_config({"delay": 38.4732})["delay"] == "38.4732"
+
+    def test_int_stored_as_text(self):
+        """A reported int is stored as text like any other number"""
+        assert Fields.props_from_config({"delay": 60})["delay"] == "60"
+
+    def test_missing_number_is_blank(self):
+        """A number the device didn't report stays blank instead of becoming text"""
+        assert Fields.props_from_config({})["delay"] == ""
 
     def test_none_on_nullable_is_blank(self):
         """A null on a nullable field shows as a blank field, the reverse of blank-to-None on write"""
@@ -166,7 +178,7 @@ class TestPropsFromConfig:
     def test_prop_override(self):
         """A field with a prop is saved under that dialog field instead of the dashed key"""
         props = Fields.props_from_config({"threshold_C": 0.5})
-        assert props["report-threshold"] == 0.5
+        assert props["report-threshold"] == "0.5"
         assert "threshold-C" not in props
 
     def test_unknown_keys_ignored(self):
