@@ -387,6 +387,10 @@ class TestChangedConfig:
         """A setting the old config doesn't have counts as changed"""
         assert Component.changed_config({"pass": "secret"}, {}) == {"pass": "secret"}
 
+    def test_none_missing_from_old(self):
+        """A None the old config doesn't have is a change, like a null password clearing a saved one"""
+        assert Component.changed_config({"pass": None}, {}) == {"pass": None}
+
     def test_section_missing_from_old(self):
         """A whole section the old config doesn't have is kept as a whole"""
         new = {"roam": {"interval": 60}}

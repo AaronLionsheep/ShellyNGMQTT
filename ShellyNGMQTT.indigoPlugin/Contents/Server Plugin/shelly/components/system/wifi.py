@@ -48,6 +48,31 @@ class WiFi(Component):
         super().__init__(shelly)
 
     @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the Wi-Fi config, sending a null password for a station marked as an
+        open network.
+
+        A blank password field means "keep the saved password", so a station's Open
+        Network checkbox is the only way to remove it. A device that already reports
+        the network as open builds the same null password from its props, so nothing
+        extra is sent.
+
+        :param props: The settings dialog values (or pluginProps).
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: The config for WiFi.SetConfig.
+        """
+        config = super().config_from_props(props, reported_config_keys)
+        for key, prop in (
+            ("sta", "wifi-1-open-network"),
+            ("sta1", "wifi-2-open-network"),
+        ):
+            if props.get(prop):
+                config.setdefault(key, {})["pass"] = None
+        return config
+
+    @classmethod
     def changed_config(cls, new, old) -> dict:
         """
         Find the changed Wi-Fi settings, adding the SSID to any section whose password
