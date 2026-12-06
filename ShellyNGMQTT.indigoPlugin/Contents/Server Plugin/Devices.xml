@@ -190,7 +190,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -238,7 +237,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -286,7 +284,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -334,7 +331,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -382,7 +378,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -430,7 +425,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -478,7 +472,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -526,7 +519,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -574,7 +566,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -622,7 +613,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -670,7 +660,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -718,7 +707,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -766,7 +754,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -814,7 +801,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -862,7 +848,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -910,7 +895,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -958,7 +942,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1006,7 +989,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1054,7 +1036,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1102,7 +1083,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1150,7 +1130,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1198,7 +1177,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1245,7 +1223,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1292,7 +1269,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1339,7 +1315,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1387,7 +1362,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1435,7 +1409,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1483,7 +1456,6 @@
 					<Option value="ble">BLE</Option>
 					<Option value="ht-ui">UI</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1532,7 +1504,6 @@
 					<Option value="ble">BLE</Option>
 					<Option value="ht-ui">UI</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1581,7 +1552,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1629,7 +1599,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1677,7 +1646,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1726,7 +1694,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1778,7 +1745,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1830,7 +1796,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1882,7 +1847,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1933,7 +1897,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -1981,7 +1944,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2030,7 +1992,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2082,7 +2043,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2134,7 +2094,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2185,7 +2144,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2234,7 +2192,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2286,7 +2243,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->
@@ -2338,7 +2294,6 @@
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
 				</List>
-				<CallbackMethod>settings_section_changed</CallbackMethod>
 			</Field>
 
 			<!-- Indigo -->

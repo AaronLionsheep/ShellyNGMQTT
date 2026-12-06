@@ -290,22 +290,23 @@ class Component:
             parts.append(f"{key} = {text}")
         return ", ".join(parts)
 
-    def unwritten_changes(self, values_dict) -> list[str]:
+    def unwritten_changes(self, values_dict) -> dict:
         """
         Find the settings in the dialog that differ from the device's and haven't been
         written, using the same comparison as write_config.
 
         :param values_dict: The settings dialog values.
-        :return: The config keys of the unwritten settings, or an empty list when the
-            config hasn't been read yet and can't be compared.
+        :return: The value of each unwritten setting as it would be written, keyed by
+            config key, such as {"roam.interval": 45}, or empty when the config hasn't
+            been read yet and can't be compared.
         """
         if not self.reported_config_keys:
-            return []
+            return {}
         changed = Component.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
             self.config_from_props(self.device.pluginProps, self.reported_config_keys),
         )
-        return list(self.flatten_config(changed))
+        return self.flatten_config(changed)
 
     @staticmethod
     def number_from_prop(value):
