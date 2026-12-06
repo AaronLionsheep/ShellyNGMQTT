@@ -126,9 +126,19 @@ class Component:
         treats every section it's sent as a change, and some (like System debug) need
         a restart even when the values are the same.
 
+        Settings can't be sent until the device has reported which keys it has, so
+        a write before the first read asks for the config and sends nothing.
+
         :param values_dict: The settings dialog values.
         :return: None
         """
+        if self.config_fields and not self.reported_config_keys:
+            self.logger.warning(
+                f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
+            )
+            self.get_config()
+            return
+
         changed = self.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
             self.config_from_props(self.device.pluginProps, self.reported_config_keys),
