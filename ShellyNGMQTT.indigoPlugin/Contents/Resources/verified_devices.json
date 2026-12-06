@@ -131,6 +131,14 @@
     "name": "Shelly BLU Wall Switch 4 ZB",
     "verified_by": []
   },
+  "shelly-1l-gen3": {
+    "name": "Shelly 1L Gen3",
+    "verified_by": []
+  },
+  "shelly-1l-gen4": {
+    "name": "Shelly 1L Gen4",
+    "verified_by": []
+  },
   "shelly-plus-0-10v-dimmer": {
     "name": "Shelly Plus 0-10V Dimmer",
     "verified_by": []
@@ -174,6 +182,10 @@
       }
     ]
   },
+  "shelly-ht-gen3": {
+    "name": "Shelly H&T Gen3",
+    "verified_by": []
+  },
   "shelly-plus-ht": {
     "name": "Shelly Plus H&T",
     "verified_by": [
@@ -189,6 +201,14 @@
   },
   "shelly-plus-i-4": {
     "name": "Shelly Plus I4",
+    "verified_by": []
+  },
+  "shelly-i4-gen3": {
+    "name": "Shelly I4 Gen3",
+    "verified_by": []
+  },
+  "shelly-i4-gen4": {
+    "name": "Shelly I4 Gen4",
     "verified_by": []
   },
   "shelly-plus-pm-mini": {
@@ -285,6 +305,82 @@
   },
   "shelly-pro-dual-cover-pm": {
     "name": "Shelly Pro Dual Cover PM",
+    "verified_by": []
+  },
+  "shelly-1-gen3": {
+    "name": "Shelly 1 Gen3",
+    "verified_by": []
+  },
+  "shelly-1-gen4": {
+    "name": "Shelly 1 Gen4",
+    "verified_by": []
+  },
+  "shelly-1-mini-gen3": {
+    "name": "Shelly 1 Mini Gen3",
+    "verified_by": []
+  },
+  "shelly-1pm-gen3": {
+    "name": "Shelly 1PM Gen3",
+    "verified_by": []
+  },
+  "shelly-1pm-mini-gen3": {
+    "name": "Shelly 1PM Mini Gen3",
+    "verified_by": []
+  },
+  "shelly-1-mini-gen4": {
+    "name": "Shelly 1 Mini Gen4",
+    "verified_by": []
+  },
+  "shelly-1pm-gen4": {
+    "name": "Shelly 1PM Gen4",
+    "verified_by": []
+  },
+  "shelly-1pm-mini-gen4": {
+    "name": "Shelly 1PM Mini Gen4",
+    "verified_by": []
+  },
+  "shelly-2pm-gen3": {
+    "name": "Shelly 2PM Gen3",
+    "verified_by": []
+  },
+  "shelly-2pm-gen4": {
+    "name": "Shelly 2PM Gen4",
+    "verified_by": []
+  },
+  "shelly-dimmer-gen3": {
+    "name": "Shelly Dimmer Gen3",
+    "verified_by": []
+  },
+  "shelly-dimmer-0110v-pm-gen3": {
+    "name": "Shelly Dimmer 0/1-10V PM Gen3",
+    "verified_by": []
+  },
+  "shelly-dimmer-gen4": {
+    "name": "Shelly Dimmer Gen4",
+    "verified_by": []
+  },
+  "shelly-dimmer-gen4-us": {
+    "name": "Shelly Dimmer Gen4 US",
+    "verified_by": []
+  },
+  "shelly-dimmer-0110v-pm-gen4": {
+    "name": "Shelly Dimmer 0/1-10V PM Gen4",
+    "verified_by": []
+  },
+  "shelly-pm-mini-gen3": {
+    "name": "Shelly PM Mini Gen3",
+    "verified_by": []
+  },
+  "shelly-2l-gen3": {
+    "name": "Shelly 2L Gen3",
+    "verified_by": []
+  },
+  "shelly-2l-gen4": {
+    "name": "Shelly 2L Gen4",
+    "verified_by": []
+  },
+  "shelly-shutter-gen3": {
+    "name": "Shelly Shutter Gen3",
     "verified_by": []
   }
 }

@@ -17,13 +17,33 @@ from .blu.shelly_blu_rc_button_4 import (
     ShellyBLUWallSwitch4ZB,
 )
 from .blu.shelly_blu_remote_control_zb import ShellyBLURemoteControlZB
-from .mqtt.shelly_1 import ShellyPlus1, ShellyPlus1PM
-from .mqtt.shelly_2_pm import ShellyPlus2PM
-from .mqtt.shelly_dimmer import ShellyPlus010VDimmer
-from .mqtt.shelly_ht import ShellyPlusHT
-from .mqtt.shelly_i4 import ShellyPlusI4
+from .mqtt.shelly_1 import (
+    Shelly1Gen3,
+    Shelly1Gen4,
+    Shelly1MiniGen3,
+    Shelly1MiniGen4,
+    Shelly1PMGen3,
+    Shelly1PMGen4,
+    Shelly1PMMiniGen3,
+    Shelly1PMMiniGen4,
+    ShellyPlus1,
+    ShellyPlus1PM,
+)
+from .mqtt.shelly_1l import Shelly1LGen3, Shelly1LGen4
+from .mqtt.shelly_2_pm import Shelly2PMGen3, Shelly2PMGen4, ShellyPlus2PM
+from .mqtt.shelly_2l import Shelly2LGen3, Shelly2LGen4
+from .mqtt.shelly_dimmer import (
+    ShellyDimmer0110VPMGen3,
+    ShellyDimmer0110VPMGen4,
+    ShellyDimmerGen3,
+    ShellyDimmerGen4,
+    ShellyDimmerGen4US,
+    ShellyPlus010VDimmer,
+)
+from .mqtt.shelly_ht import ShellyHTGen3, ShellyPlusHT
+from .mqtt.shelly_i4 import ShellyI4Gen3, ShellyI4Gen4, ShellyPlusI4
 from .mqtt.shelly_plug import ShellyPlusPlug, ShellyPlusPlugS, ShellyPlusPlugUK
-from .mqtt.shelly_pm_mini import ShellyPlusPMMini
+from .mqtt.shelly_pm_mini import ShellyPlusPMMini, ShellyPMMiniGen3
 from .mqtt.shelly_pro_1 import ShellyPro1, ShellyPro1PM
 from .mqtt.shelly_pro_2 import ShellyPro2
 from .mqtt.shelly_pro_2_pm import ShellyPro2PM
@@ -33,6 +53,7 @@ from .mqtt.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
 from .mqtt.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
 from .mqtt.shelly_pro_dimmer_2_pm import ShellyProDimmer2PM
 from .mqtt.shelly_pro_dual_cover_pm import ShellyProDualCoverPM
+from .mqtt.shelly_shutter import ShellyShutterGen3
 from .mqtt.shelly_walldimmer import ShellyPlusWallDimmer
 
 DEVICE_CLASSES = (
@@ -54,10 +75,21 @@ DEVICE_CLASSES = (
     ShellyPlus010VDimmer,
     ShellyPlus1,
     ShellyPlus1PM,
+    Shelly1MiniGen3,
+    Shelly1PMGen3,
+    Shelly1PMMiniGen3,
+    Shelly1MiniGen4,
+    Shelly1PMGen4,
+    Shelly1PMMiniGen4,
     ShellyPlus2PM,
+    Shelly2PMGen3,
+    Shelly2PMGen4,
     ShellyPlusWallDimmer,
     ShellyPlusI4,
+    ShellyI4Gen3,
+    ShellyI4Gen4,
     ShellyPlusHT,
+    ShellyHTGen3,
     ShellyPlusPMMini,
     ShellyPlusPlug,
     ShellyPlusPlugS,
@@ -72,4 +104,17 @@ DEVICE_CLASSES = (
     ShellyProDimmer2PM,
     ShellyProDimmer0110VPM,
     ShellyProDualCoverPM,
+    Shelly1Gen3,
+    Shelly1Gen4,
+    ShellyDimmerGen3,
+    ShellyDimmer0110VPMGen3,
+    ShellyDimmerGen4,
+    ShellyDimmerGen4US,
+    ShellyDimmer0110VPMGen4,
+    ShellyPMMiniGen3,
+    Shelly1LGen3,
+    Shelly1LGen4,
+    Shelly2LGen3,
+    Shelly2LGen4,
+    ShellyShutterGen3,
 )

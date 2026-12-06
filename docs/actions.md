@@ -12,7 +12,7 @@ These are Indigo's built-in actions, found under **Device Actions** when you add
 | Light | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
 | Cover | Open | Close | :white_check_mark: | Set position | Move by |
 
-:white_check_mark: means supported, :x: means not supported yet (see [Not Supported](#not-supported)), and :heavy_minus_sign: means the action doesn't apply to that component.
+:white_check_mark: means supported and :heavy_minus_sign: means the action doesn't apply to that component.
 
 ### Covers
 
@@ -51,6 +51,5 @@ For example, a weekly schedule could run Check for Device Updates on each device
 
 ## Not Supported
 
-- **Brighten By and Dim By on lights.** These actions currently do nothing on Light components. Use Set Brightness instead. <!-- TODO: confirm, Light.handle_action has no BrightenBy/DimBy -->
-- **Resetting energy totals.** Indigo's energy reset action doesn't reset the energy counter on the Shelly. <!-- TODO: confirm, no EnergyReset handling found -->
+- **Resetting energy totals.** Indigo's energy reset action has no effect. The energy total always comes from the Shelly's own counter, which the plugin doesn't reset.
 - **Updating BLU firmware.** BLU devices are updated with the Shelly app.
