@@ -1,9 +1,6 @@
 <?xml version="1.0"?>
 <Template>
 
-    <!-- Always false, so fields bound to it can't be edited -->
-    <Field id="wifi-read-only" type="checkbox" defaultValue="false" hidden="true"/>
-
     <Field id="wifi-ap-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true"/>
 
     <!-- Access Point -->
@@ -54,7 +51,7 @@
 		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
 	</Field>
 
-    <Field type="checkbox" id="wifi-1-open-network" defaultValue="false" enabledBindingId="wifi-read-only" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field type="checkbox" id="wifi-1-open-network" defaultValue="false" readonly="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
 		<Label>Open Network:</Label>
 		<Description>if this network does not require a password</Description>
 	</Field>
@@ -112,7 +109,7 @@
 		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
 	</Field>
 
-    <Field type="checkbox" id="wifi-2-open-network" defaultValue="false" enabledBindingId="wifi-read-only" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field type="checkbox" id="wifi-2-open-network" defaultValue="false" readonly="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
 		<Label>Open Network:</Label>
 		<Description>if this network does not require a password</Description>
 	</Field>
