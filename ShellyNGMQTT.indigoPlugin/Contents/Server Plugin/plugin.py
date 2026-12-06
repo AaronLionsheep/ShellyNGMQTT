@@ -631,6 +631,10 @@ class Plugin(indigo.PluginBase):
         unwritten ones. Like Save, choosing another section again with the same
         unwritten settings switches and discards them.
 
+        Choosing from the menu doesn't take focus from a text field, so a field still
+        being typed in hasn't committed its value and is passed with its old one. That
+        edit can't be caught, which is why the Write help says to press Tab first.
+
         :param values_dict: The settings dialog values, with the newly chosen section.
         :param type_id: The device type.
         :param dev_id: The device the dialog is for.
@@ -638,14 +642,6 @@ class Plugin(indigo.PluginBase):
             show when settings are invalid or unwritten.
         """
         unwritten = self.unwritten_settings(values_dict, dev_id)
-        # TEMP DEBUG (issue-326): remove once the section callback is understood
-        self.logger.info(
-            f"settings_section_changed: section={values_dict.get('settings-section')!r} "
-            f"previous={self.dialog_sections.get(dev_id)!r} "
-            f"dialog roam={values_dict.get('wifi-roaming-interval')!r} "
-            f"device roam={getattr(indigo.devices.get(dev_id), 'pluginProps', {}).get('wifi-roaming-interval')!r} "
-            f"unwritten={unwritten} warned={self.unwritten_warnings.get(dev_id)}"
-        )
         if not unwritten or self.unwritten_warnings.get(dev_id) == unwritten:
             self.dialog_sections[dev_id] = values_dict["settings-section"]
             return values_dict

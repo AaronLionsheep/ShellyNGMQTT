@@ -23,7 +23,7 @@
 	<Field id="ble-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="ble"/>
 
 	<Field id="ble-config-write-help" type="label" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="ble">
-		<Label>Write the current configuration to the device for this section only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
+		<Label>Write the current configuration to the device for this section only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Choosing another section loses this section's unwritten settings; press Tab after typing in a field first, so you're warned about them. Be mindful about empty fields and check the log for error messages.</Label>
 	</Field>
 
 	<Field id="ble-config-write" type="button" tooltip="Click this button to write the BLE configuration" visibleBindingId="settings-section" visibleBindingValue="ble">
