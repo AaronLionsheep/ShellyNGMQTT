@@ -72,13 +72,14 @@ class WiFi(Component):
     @classmethod
     def config_from_props(cls, props, reported_config_keys) -> dict:
         """
-        Build the Wi-Fi config, keeping saved passwords and sending a null password
+        Build the Wi-Fi config, keeping saved passwords and sending an empty password
         for a station marked as an open network.
 
         A password field holding the placeholder (or blank) means "keep the saved
         password", so it isn't sent. A station's Open Network checkbox is the only way
         to remove a password. A device that already reports the network as open
-        builds the same null password from its props, so nothing extra is sent.
+        builds the same empty password from its props, so nothing extra is sent. The
+        device removes a station's password for "" but ignores null.
 
         :param props: The settings dialog values (or pluginProps).
         :param reported_config_keys: The dotted paths of the config values the device
@@ -94,7 +95,7 @@ class WiFi(Component):
             ("sta1", "wifi-2-open-network"),
         ):
             if props.get(prop):
-                config.setdefault(key, {})["pass"] = None
+                config.setdefault(key, {})["pass"] = ""
         return config
 
     @classmethod
@@ -134,7 +135,9 @@ class WiFi(Component):
         return [
             name
             for key, name in sections
+            # An empty password is Open Network removing the saved one
             if isinstance(password := config.get(key, {}).get("pass"), str)
+            and password
             and not (
                 8 <= len(password) <= 63 and all(" " <= c <= "~" for c in password)
             )
