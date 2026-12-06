@@ -30,7 +30,14 @@ from .mqtt.shelly_1 import (
     ShellyPlus1PM,
 )
 from .mqtt.shelly_2_pm import Shelly2PMGen3, Shelly2PMGen4, ShellyPlus2PM
-from .mqtt.shelly_dimmer import ShellyPlus010VDimmer
+from .mqtt.shelly_dimmer import (
+    ShellyDimmer0110VPMGen3,
+    ShellyDimmer0110VPMGen4,
+    ShellyDimmerGen3,
+    ShellyDimmerGen4,
+    ShellyDimmerGen4US,
+    ShellyPlus010VDimmer,
+)
 from .mqtt.shelly_ht import ShellyPlusHT
 from .mqtt.shelly_i4 import ShellyPlusI4
 from .mqtt.shelly_plug import ShellyPlusPlug, ShellyPlusPlugS, ShellyPlusPlugUK
@@ -93,4 +100,9 @@ DEVICE_CLASSES = (
     ShellyProDualCoverPM,
     Shelly1Gen3,
     Shelly1Gen4,
+    ShellyDimmerGen3,
+    ShellyDimmer0110VPMGen3,
+    ShellyDimmerGen4,
+    ShellyDimmerGen4US,
+    ShellyDimmer0110VPMGen4,
 )
