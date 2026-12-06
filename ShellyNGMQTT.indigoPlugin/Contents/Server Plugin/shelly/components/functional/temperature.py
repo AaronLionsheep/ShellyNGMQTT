@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Temperature(Component):
@@ -10,6 +12,10 @@ class Temperature(Component):
 
     component_type = "temperature"
     device_type_id = "component-temperature"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "report_thr_C": ConfigField(float, prop="report-threshold"),
+    }
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -95,28 +101,6 @@ class Temperature(Component):
         self.shelly.publish_rpc(
             "Temperature.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.latest_config = {
-            "name": config.get("name", ""),
-            "report-threshold": config.get("report_thr_C", ""),
-        }
-
-        props = self.device.pluginProps
-        props.update(self.latest_config)
-        self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """

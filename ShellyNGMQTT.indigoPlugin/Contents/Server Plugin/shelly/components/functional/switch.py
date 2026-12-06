@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Switch(Component):
@@ -10,6 +12,19 @@ class Switch(Component):
 
     component_type = "switch"
     device_type_id = "component-switch"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+        "auto_on": ConfigField(bool),
+        "auto_off": ConfigField(bool),
+        "auto_on_delay": ConfigField(float),
+        "auto_off_delay": ConfigField(float),
+        "input_id": ConfigField(float),
+        "power_limit": ConfigField(float, nullable=True),
+        "voltage_limit": ConfigField(float, nullable=True),
+        "current_limit": ConfigField(float, nullable=True),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -20,7 +35,6 @@ class Switch(Component):
         """
 
         super().__init__(shelly, device_id, comp_id)
-        self.reported_config_keys = frozenset()
 
     def get_device_state_list(self):
         """
@@ -94,90 +108,6 @@ class Switch(Component):
         self.shelly.publish_rpc(
             "Switch.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.reported_config_keys = frozenset(config)
-        self.latest_config = {
-            "name": config.get("name", ""),
-            "in-mode": config.get("in_mode", ""),
-            "initial-state": config.get("initial_state", ""),
-            "auto-on": config.get("auto_on", False),
-            "auto-on-delay": config.get("auto_on_delay", ""),
-            "auto-off": config.get("auto_off", False),
-            "auto-off-delay": config.get("auto_off_delay", ""),
-            "input-id": config.get("input_id", ""),
-            "power-limit": config.get("power_limit", ""),
-            "voltage-limit": config.get("voltage_limit", ""),
-            "current-limit": config.get("current_limit", ""),
-        }
-
-        props = self.device.pluginProps
-        props.update(self.latest_config)
-        self.device.replacePluginPropsOnServer(props)
-
-    @classmethod
-    def build_set_config(cls, values_dict, reported_config_keys):
-        """
-        Build the Switch.SetConfig dict from the config dialog values.
-
-        Only keys the device reported in Switch.GetConfig are sent. Numeric fields are sent as
-        numbers; text that isn't a number is sent as-is so the device's error is logged. An empty
-        limit resets it to the default (null); an empty delay or input_id is left out so the
-        device keeps its value.
-
-        :param values_dict: The config dialog values.
-        :param reported_config_keys: The keys the device returned from Switch.GetConfig.
-        :return: The config dict to send.
-        """
-
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = values_dict.get("name", "") or None
-
-        for key, default in (
-            ("in_mode", ""),
-            ("initial_state", ""),
-            ("auto_on", False),
-            ("auto_off", False),
-        ):
-            if key in reported_config_keys:
-                config[key] = values_dict.get(key.replace("_", "-"), default)
-
-        for key in (
-            "auto_on_delay",
-            "auto_off_delay",
-            "input_id",
-            "power_limit",
-            "voltage_limit",
-            "current_limit",
-        ):
-            if key not in reported_config_keys:
-                continue
-            text = str(values_dict.get(key.replace("_", "-"), "")).strip()
-            if text == "":
-                if key.endswith("_limit"):
-                    config[key] = None
-                continue
-            try:
-                number = float(text)
-            except ValueError:
-                config[key] = text
-                continue
-            config[key] = int(number) if number.is_integer() else number
-
-        return config
 
     def set_config(self, config):
         """

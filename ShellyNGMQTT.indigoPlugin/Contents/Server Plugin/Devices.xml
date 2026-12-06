@@ -1282,12 +1282,12 @@
 			<Field id="switch-config-write-sep" type="separator"/>
 
 			<Field id="switch-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this switch only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this switch only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
 			<Field id="switch-config-write" type="button" tooltip="Click this button to write the switch configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_switch_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1320,12 +1320,12 @@
 			<Field id="input-config-write-sep" type="separator"/>
 
 			<Field id="input-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this input only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this input only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
 			<Field id="input-config-write" type="button" tooltip="Click this button to write the input configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_input_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1368,12 +1368,12 @@
 			<Field id="temperature-config-write-sep" type="separator"/>
 
 			<Field id="temperature-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this temperature component only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this temperature component only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
 			<Field id="temperature-config-write" type="button" tooltip="Click this button to write the temperature configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_temperature_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1404,12 +1404,12 @@
 			<Field id="humidity-config-write-sep" type="separator"/>
 
 			<Field id="humidity-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this humidity component only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this humidity component only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
 			<Field id="humidity-config-write" type="button" tooltip="Click this button to write the humidity configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_humidity_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>
@@ -1447,12 +1447,12 @@
 			<Field id="cover-config-write-sep" type="separator"/>
 
 			<Field id="cover-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this cover only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this cover only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
 			<Field id="cover-config-write" type="button" tooltip="Click this button to write the cover configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_cover_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 	</Device>
@@ -1777,12 +1777,12 @@
 			<Field id="light-config-write-sep" type="separator"/>
 
 			<Field id="light-config-write-help" type="label" fontColor="darkgray">
-				<Label>Write the current configuration to the device for this switch only. Be mindful about empty fields and check the log for error messages.</Label>
+				<Label>Write the current configuration to the device for this light only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
 			</Field>
 
-			<Field id="light-config-write" type="button" tooltip="Click this button to write the switch configuration">
+			<Field id="light-config-write" type="button" tooltip="Click this button to write the light configuration">
 				<Title>Write Configuration</Title>
-				<CallbackMethod>_write_light_configuration</CallbackMethod>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
 			</Field>
 		</ConfigUI>
 		<States>

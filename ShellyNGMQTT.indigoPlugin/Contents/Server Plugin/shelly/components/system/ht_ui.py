@@ -18,6 +18,18 @@ class HT_UI(Component):
 
         super().__init__(shelly)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the H&T display config from the device's settings.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :return: The config for HT_UI.SetConfig.
+        """
+
+        return {"temperature_unit": props.get("ht-ui-temperature-unit")}
+
     def get_config(self):
         """
         Get the configuration of the HT_UI.
@@ -40,10 +52,10 @@ class HT_UI(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {"temperature-unit": config.get("temperature_unit", "C")}
+        config_props = {"temperature-unit": config.get("temperature_unit", "C")}
 
         props = self.shelly.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

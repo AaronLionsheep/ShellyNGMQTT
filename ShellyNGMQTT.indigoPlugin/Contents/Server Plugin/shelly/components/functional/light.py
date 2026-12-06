@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Light(Component):
@@ -10,6 +12,18 @@ class Light(Component):
 
     component_type = "light"
     device_type_id = "component-light"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+        "auto_on": ConfigField(bool),
+        "auto_off": ConfigField(bool),
+        "auto_on_delay": ConfigField(float),
+        "auto_off_delay": ConfigField(float),
+        "power_limit": ConfigField(float, nullable=True),
+        "voltage_limit": ConfigField(float, nullable=True),
+        "current_limit": ConfigField(float, nullable=True),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -97,36 +111,6 @@ class Light(Component):
         self.shelly.publish_rpc(
             "Light.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.latest_config = {
-            "name": config.get("name", ""),
-            "in-mode": config.get("in_mode", ""),
-            "initial-state": config.get("initial_state", ""),
-            "auto-on": config.get("auto_on", False),
-            "auto-on-delay": config.get("auto_on_delay", ""),
-            "auto-off": config.get("auto_off", False),
-            "auto-off-delay": config.get("auto_off_delay", ""),
-            "input-id": config.get("input_id", ""),
-            "power-limit": config.get("power_limit", ""),
-            "voltage-limit": config.get("voltage_limit", ""),
-            "current-limit": config.get("current_limit", ""),
-        }
-
-        props = self.device.pluginProps
-        props.update(self.latest_config)
-        self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """

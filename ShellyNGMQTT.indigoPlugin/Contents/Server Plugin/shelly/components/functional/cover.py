@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Cover(Component):
@@ -12,21 +14,14 @@ class Cover(Component):
 
     component_type = "cover"
     device_type_id = "component-cover"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "in_mode": ConfigField(),
+        "initial_state": ConfigField(),
+    }
 
     def __init__(self, shelly, device_id, comp_id=0):
         super().__init__(shelly, device_id, comp_id)
-        self.reported_config_keys = frozenset()
-
-    @classmethod
-    def build_set_config(cls, values_dict, reported_config_keys):
-        """Build the Cover.SetConfig config, sending only keys the device reported (in_mode only when an input is linked)"""
-        config = {}
-        if "name" in reported_config_keys:
-            config["name"] = values_dict.get("name", "") or None
-        for key in ("in_mode", "initial_state"):
-            if key in reported_config_keys:
-                config[key] = values_dict.get(key.replace("_", "-"), "")
-        return config
 
     def get_device_state_list(self):
         states = super().get_device_state_list()
@@ -156,20 +151,6 @@ class Cover(Component):
         self.shelly.publish_rpc(
             "Cover.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
-
-    def process_config(self, config, error=None):
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-        self.reported_config_keys = frozenset(config)
-        self.latest_config = {
-            "name": config.get("name", ""),
-            "in-mode": config.get("in_mode", ""),
-            "initial-state": config.get("initial_state", ""),
-        }
-        props = self.device.pluginProps
-        props.update(self.latest_config)
-        self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         self.shelly.publish_rpc(

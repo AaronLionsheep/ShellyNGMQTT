@@ -18,6 +18,75 @@ class WiFi(Component):
 
         super().__init__(shelly)
 
+    @classmethod
+    def config_from_props(cls, props, reported_config_keys) -> dict:
+        """
+        Build the wifi config from the device's settings.
+
+        A blank password is left out, because reading the config never fills in the
+        password, so sending it would clear the saved one. Blank station SSIDs and
+        addresses are sent as None to clear them on the device. The roaming threshold
+        and interval are sent as numbers, and left out when blank.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :return: The config for WiFi.SetConfig.
+        """
+
+        config = {
+            "ap": {
+                "ssid": props.get("wifi-ap-ssid"),
+                "pass": props.get("wifi-ap-password"),
+                "is_open": props.get("wifi-ap-open-network"),
+                "enable": props.get("wifi-ap-enable"),
+            },
+            "roam": {},
+        }
+        for key, prop in (
+            ("rssi_thr", "wifi-roaming-rssi-threshold"),
+            ("interval", "wifi-roaming-interval"),
+        ):
+            value = cls.number_from_prop(props.get(prop, ""))
+            if value is not None:
+                config["roam"][key] = value
+        for key, prefix in (("sta", "wifi-1"), ("sta1", "wifi-2")):
+            config[key] = {
+                "ssid": props.get(f"{prefix}-ssid") or None,
+                "pass": props.get(f"{prefix}-password"),
+                "is_open": props.get(f"{prefix}-open-network"),
+                "enable": props.get(f"{prefix}-enable"),
+                "ipv4mode": props.get(f"{prefix}-ipv4-mode"),
+                "ip": props.get(f"{prefix}-ip-address") or None,
+                "netmask": props.get(f"{prefix}-network-mask") or None,
+                "gw": props.get(f"{prefix}-gateway") or None,
+                "nameserver": props.get(f"{prefix}-nameserver") or None,
+            }
+
+        for key in ("ap", "sta", "sta1"):
+            if not config[key]["pass"]:
+                del config[key]["pass"]
+
+        return config
+
+    @classmethod
+    def changed_config(cls, new, old) -> dict:
+        """
+        Find the changed Wi-Fi settings, adding the SSID to any section whose password
+        is sent, because the device needs them together.
+
+        Passwords are never read from the device, so a typed one always counts as
+        changed.
+
+        :param new: The config built from the settings dialog.
+        :param old: The config built from the settings last read from the device.
+        :return: The parts of new that differ from old.
+        """
+        changed = super().changed_config(new, old)
+        for key in ("ap", "sta", "sta1"):
+            if "pass" in changed.get(key, {}):
+                changed[key]["ssid"] = new[key]["ssid"]
+        return changed
+
     def get_config(self):
         """
         Get the configuration of the wifi.
@@ -40,7 +109,9 @@ class WiFi(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        self.latest_config = {
+        rssi_thr = config.get("roam", {}).get("rssi_thr")
+        interval = config.get("roam", {}).get("interval")
+        config_props = {
             # AP
             "wifi-ap-ssid": config.get("ap", {}).get("ssid", ""),
             "wifi-ap-password": "",  # Never save the password
@@ -67,12 +138,14 @@ class WiFi(Component):
             "wifi-2-gateway": config.get("sta1", {}).get("gw", ""),
             "wifi-2-nameserver": config.get("sta1", {}).get("nameserver", ""),
             # Roaming
-            "wifi-roaming-rssi-threshold": config.get("roam", {}).get("rssi_thr", ""),
-            "wifi-roaming-interval": config.get("roam", {}).get("interval", ""),
+            # Numbers are saved as text, because Indigo stores number props at
+            # 32-bit precision
+            "wifi-roaming-rssi-threshold": "" if rssi_thr is None else str(rssi_thr),
+            "wifi-roaming-interval": "" if interval is None else str(interval),
         }
 
         props = self.shelly.device.pluginProps
-        props.update(self.latest_config)
+        props.update(config_props)
         self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):

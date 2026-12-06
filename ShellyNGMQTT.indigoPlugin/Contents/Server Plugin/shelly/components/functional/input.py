@@ -1,6 +1,8 @@
+from typing import ClassVar
+
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class Input(Component):
@@ -10,6 +12,11 @@ class Input(Component):
 
     component_type = "input"
     device_type_id = "component-input"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "name": ConfigField(nullable=True),
+        "type": ConfigField(),
+        "invert": ConfigField(bool),
+    }
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -65,29 +72,6 @@ class Input(Component):
         self.shelly.publish_rpc(
             "Input.GetConfig", {"id": self.comp_id}, callback=self.process_config
         )
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.latest_config = {
-            "name": config.get("name", ""),
-            "type": config.get("type", ""),
-            "invert": config.get("invert", False),
-        }
-
-        props = self.device.pluginProps
-        props.update(self.latest_config)
-        self.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """
