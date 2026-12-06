@@ -64,6 +64,7 @@ In the tables below:
 | [Shelly PM Mini Gen3](https://kb.shelly.cloud/knowledge-base/shelly-pm-mini-gen3) | 1.6.0 | 1 Power Meter | :white_check_mark: | :white_check_mark: |
 | [Shelly 1L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1l-gen3) | 1.6.0 | 1 Switch, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly 2L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-2l-gen3) | 1.6.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly Shutter Gen3](https://kb.shelly.cloud/knowledge-base/shelly-shutter) | 1.6.0 | 1 Cover, 2 Inputs | :white_check_mark: | :white_check_mark: |
 
 - **Shelly 2PM Gen3:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -243,5 +244,6 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly Pro Dimmer 1 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+1+PM) |
 | Shelly Pro Dimmer 2 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+2+PM) |
 | Shelly Pro Dual Cover PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dual+Cover+PM) |
+| Shelly Shutter Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Shutter+Gen3) |
 
 <!-- End of generated table -->
