@@ -3,6 +3,12 @@ from shelly.devices.catalog import DEVICE_CLASSES
 from shelly.devices.mqtt.shelly_1 import (
     Shelly1Gen3,
     Shelly1Gen4,
+    Shelly1MiniGen3,
+    Shelly1MiniGen4,
+    Shelly1PMGen3,
+    Shelly1PMGen4,
+    Shelly1PMMiniGen3,
+    Shelly1PMMiniGen4,
     ShellyPlus1,
     _Shelly1Base,
 )
@@ -44,3 +50,51 @@ class TestNewGenerations:
         assert registry.for_model(model) is model_class
         assert registry.for_type_id(type_id) is model_class
         assert model_class.generation == generation
+
+
+CASES = (
+    (
+        Shelly1MiniGen3,
+        "Shelly 1 Mini Gen3",
+        "shelly-1-mini-gen3",
+        3,
+        ("S3SW-001X8EU",),
+        False,
+    ),
+    (Shelly1PMGen3, "Shelly 1PM Gen3", "shelly-1pm-gen3", 3, ("S3SW-001P16EU",), True),
+    (
+        Shelly1PMMiniGen3,
+        "Shelly 1PM Mini Gen3",
+        "shelly-1pm-mini-gen3",
+        3,
+        ("S3SW-001P8EU",),
+        True,
+    ),
+    (
+        Shelly1MiniGen4,
+        "Shelly 1 Mini Gen4",
+        "shelly-1-mini-gen4",
+        4,
+        ("S4SW-001X8EU",),
+        False,
+    ),
+    (Shelly1PMGen4, "Shelly 1PM Gen4", "shelly-1pm-gen4", 4, ("S4SW-001P16EU",), True),
+    (
+        Shelly1PMMiniGen4,
+        "Shelly 1PM Mini Gen4",
+        "shelly-1pm-mini-gen4",
+        4,
+        ("S4SW-001P8EU",),
+        True,
+    ),
+)
+
+
+@pytest.mark.parametrize("cls,name,type_id,generation,models,metering", CASES)
+def test_metadata(cls, name, type_id, generation, models, metering):
+    """Each Gen3/Gen4 Shelly 1 product keeps its own name, type ID, model IDs, and metering flag"""
+    assert cls.display_name == name
+    assert cls.indigo_type_id == type_id
+    assert cls.generation == generation
+    assert cls.models == models
+    assert bool(cls.power_metering) is metering
