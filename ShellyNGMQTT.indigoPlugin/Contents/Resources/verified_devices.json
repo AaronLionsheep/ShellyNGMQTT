@@ -370,5 +370,13 @@
   "shelly-pm-mini-gen3": {
     "name": "Shelly PM Mini Gen3",
     "verified_by": []
+  },
+  "shelly-2l-gen3": {
+    "name": "Shelly 2L Gen3",
+    "verified_by": []
+  },
+  "shelly-2l-gen4": {
+    "name": "Shelly 2L Gen4",
+    "verified_by": []
   }
 }
