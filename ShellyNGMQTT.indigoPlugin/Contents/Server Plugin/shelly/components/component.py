@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -217,6 +218,8 @@ class Component:
         if not changed:
             self.logger.info(f'"{self.device.name}" has no changes to write')
             return {}
+        # The reply doesn't say what was written, so process_set_config logs this
+        self.written_config = changed
         self.set_config(changed)
         return {}
 
@@ -262,6 +265,28 @@ class Component:
             )
         ]
 
+    @classmethod
+    def describe_config(cls, config) -> str:
+        """
+        Describe a config for the log, with each value as the device receives it.
+
+        Write-only values (passwords) are hidden, unless empty, since an empty one
+        means the password was removed.
+
+        :param config: A config sent with SetConfig.
+        :return: The settings as "key = value" pairs, such as
+            'roam.interval = 30, device.name = "Garage"'.
+        """
+        parts = []
+        for key, value in cls.flatten_config(config).items():
+            field = cls.config_fields.get(key)
+            if field and field.write_only and value:
+                text = "(hidden)"
+            else:
+                text = json.dumps(value, ensure_ascii=False)
+            parts.append(f"{key} = {text}")
+        return ", ".join(parts)
+
     @staticmethod
     def number_from_prop(value):
         """
@@ -300,6 +325,8 @@ class Component:
         # The dotted paths of the GetConfig response's values, which config_from_props
         # uses to only send keys the device has
         self.reported_config_keys = frozenset()
+        # The settings last sent by write_config, for process_set_config to log
+        self.written_config = {}
 
     @property
     def device(self):
@@ -494,9 +521,10 @@ class Component:
             self.log_rpc_error("write configuration", error)
             return
 
+        written = self.describe_config(self.written_config)
         if status.get("restart_required", False):
             self.logger.warning(
-                f'"{self.device.name}" configuration written; restart the device from its web UI to apply it'
+                f'"{self.device.name}" configuration written: {written}; restart the device from its web UI to apply it'
             )
         else:
-            self.logger.info(f'"{self.device.name}" configuration written')
+            self.logger.info(f'"{self.device.name}" configuration written: {written}')

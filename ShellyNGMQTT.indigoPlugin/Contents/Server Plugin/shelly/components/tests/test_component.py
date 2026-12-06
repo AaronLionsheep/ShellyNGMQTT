@@ -473,6 +473,42 @@ class TestConfigErrors:
         assert Fields.config_errors({"delay": "60"}, ALL) == {}
 
 
+class TestDescribeConfig:
+    def test_values_as_sent(self):
+        """Each setting is shown by dotted key with its value as JSON, as the device receives it"""
+        config = {
+            "device": {"name": "Garage"},
+            "debug": {"mqtt": {"enable": False}, "udp": {"addr": None}},
+            "roam": {"interval": 30},
+        }
+        assert Nested.describe_config(config) == (
+            'device.name = "Garage", debug.mqtt.enable = false, '
+            "debug.udp.addr = null, roam.interval = 30"
+        )
+
+    def test_password_hidden(self):
+        """A write-only value like a password is never logged"""
+        assert (
+            Nested.describe_config({"ap": {"pass": "secret"}}) == "ap.pass = (hidden)"
+        )
+
+    def test_removed_password_shown(self):
+        """An empty write-only value means the password was removed, which isn't secret"""
+        assert Nested.describe_config({"ap": {"pass": ""}}) == 'ap.pass = ""'
+
+    def test_key_without_field(self):
+        """A key with no field (like an SSID added alongside a password) is shown as sent"""
+        assert Nested.describe_config({"ap": {"ssid": "Home"}}) == 'ap.ssid = "Home"'
+
+    def test_unicode_kept(self):
+        """Names are shown as typed instead of as escape codes"""
+        assert Fields.describe_config({"name": "Café"}) == 'name = "Café"'
+
+    def test_empty(self):
+        """An empty config describes as nothing"""
+        assert Fields.describe_config({}) == ""
+
+
 class TestNumberFromProp:
     @pytest.mark.parametrize(
         ("value", "number"),
