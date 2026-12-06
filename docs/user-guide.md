@@ -148,7 +148,7 @@ The battery-powered **Shelly Plus H&T** also has:
 | Sensor Value | `sensorValue` | Temperature, Humidity | The reading shown in Indigo's device list |
 | Temperature (°C / °F) | `temperature_c`, `temperature_f` | Switch, Light, Cover, Temperature | For Temperature components, the reading; for others, the Shelly's internal temperature |
 | Power | `curEnergyLevel` | Switch, Light, Cover with power metering | Current power draw in watts |
-| Energy | `accumEnergyTotal` | Switch, Light, Cover with power metering | Total energy used. Shown in kWh, but the state's value is in Wh, so divide by 1000 in scripts and conditions |
+| Energy | `accumEnergyTotal` | Switch, Light, Cover with power metering | Total energy used, in kWh |
 | Voltage | `voltage` | Switch, Light, Cover with power metering | Supply voltage |
 | Current | `current` | Switch, Light with power metering | Current draw in amps |
 | Power Factor | `power_factor` | Switch, Light with power metering | Power factor of the load |
