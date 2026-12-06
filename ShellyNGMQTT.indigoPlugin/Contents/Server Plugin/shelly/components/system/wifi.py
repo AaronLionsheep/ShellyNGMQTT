@@ -104,6 +104,11 @@ class WiFi(Component):
         Find the changed Wi-Fi settings, adding the SSID to any section whose password
         is sent, because the device needs them together.
 
+        A station's SSID also needs a password, so clearing it without a typed one
+        sends an empty password, removing the saved one with the network. Changing it
+        to another network without a password is sent as is, and the device's "Pass
+        field required" error is logged, since the plugin can't know the password.
+
         Passwords are never read from the device, so a typed one always counts as
         changed.
 
@@ -115,6 +120,10 @@ class WiFi(Component):
         for key in ("ap", "sta", "sta1"):
             if "pass" in changed.get(key, {}) and "ssid" in new[key]:
                 changed[key]["ssid"] = new[key]["ssid"]
+        for key in ("sta", "sta1"):
+            section = changed.get(key, {})
+            if "ssid" in section and section["ssid"] is None and "pass" not in section:
+                section["pass"] = ""
         return changed
 
     @classmethod

@@ -362,6 +362,36 @@ class TestWiFiChangedConfig:
             "sta": {"pass": "new-secret", "ssid": "Home"}
         }
 
+    def test_cleared_ssid_removes_password(self):
+        """Clearing a station's SSID sends an empty password, because the device refuses an SSID without one"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-1-ssid": ""}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {
+            "sta": {"ssid": None, "pass": ""}
+        }
+
+    def test_cleared_ssid_with_typed_password(self):
+        """A password typed while clearing the SSID is sent as typed, not replaced"""
+        props = {
+            **WiFi.props_from_config(WIFI_CONFIG),
+            "wifi-1-ssid": "",
+            "wifi-1-password": "new-secret",
+        }
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old())["sta"]["pass"] == "new-secret"
+
+    def test_new_ssid_without_password(self):
+        """A new SSID without a password is sent alone, since only the user knows the new network's password"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-1-ssid": "Other"}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {"sta": {"ssid": "Other"}}
+
+    def test_cleared_access_point_ssid(self):
+        """The access point's SSID restores its default when cleared, which needs no password"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-ap-ssid": ""}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {"ap": {"ssid": None}}
+
     def test_password_without_reported_ssid(self):
         """A password for a section whose SSID wasn't reported is sent alone instead of failing"""
         props = {"wifi-1-password": "secret"}
