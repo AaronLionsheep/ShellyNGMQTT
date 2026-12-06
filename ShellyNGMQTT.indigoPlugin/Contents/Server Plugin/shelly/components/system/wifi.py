@@ -11,6 +11,7 @@ class WiFi(Component):
     component_type = "wifi"
     device_type_id = ""
     config_prop_prefix = "wifi-"
+    config_section_name = "WiFi"
     password_placeholder = "\u2022" * 8
     """Shown in a password field when the device has a password saved. WPA2 passwords
     are printable ASCII, so this can never be a real one."""

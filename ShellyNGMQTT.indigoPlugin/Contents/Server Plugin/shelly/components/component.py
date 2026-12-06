@@ -33,6 +33,9 @@ class Component:
     """The SetConfig keys that config_from_props can send, and how to send them. A
     dotted key like "device.name" is a key nested in a section of the config."""
     config_prop_prefix: ClassVar[str] = ""
+    config_section_name: ClassVar[str | None] = None
+    """The settings dialog section holding the component's fields, to name them in
+    messages, or None for a component with its own dialog"""
     """Put before every derived dialog field id, for components that share the props
     of another device"""
 
@@ -286,6 +289,23 @@ class Component:
                 text = json.dumps(value, ensure_ascii=False)
             parts.append(f"{key} = {text}")
         return ", ".join(parts)
+
+    def unwritten_changes(self, values_dict) -> list[str]:
+        """
+        Find the settings in the dialog that differ from the device's and haven't been
+        written, using the same comparison as write_config.
+
+        :param values_dict: The settings dialog values.
+        :return: The config keys of the unwritten settings, or an empty list when the
+            config hasn't been read yet and can't be compared.
+        """
+        if not self.reported_config_keys:
+            return []
+        changed = Component.changed_config(
+            self.config_from_props(values_dict, self.reported_config_keys),
+            self.config_from_props(self.device.pluginProps, self.reported_config_keys),
+        )
+        return list(self.flatten_config(changed))
 
     @staticmethod
     def number_from_prop(value):

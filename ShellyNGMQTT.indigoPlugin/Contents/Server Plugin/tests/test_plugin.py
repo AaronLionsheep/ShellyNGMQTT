@@ -698,6 +698,11 @@ class RecordingSwitch(Switch):
 
     errors: ClassVar[dict] = {}
 
+    unwritten: ClassVar[list] = []
+
+    def unwritten_changes(self, values_dict):
+        return self.unwritten
+
     def write_config(self, values_dict):
         self.written = values_dict
         return self.errors
@@ -709,6 +714,11 @@ class RecordingSwitch(Switch):
 class RecordingWiFi(WiFi):
     """A Wi-Fi component that records the dialog values it was asked to write and its config reads."""
 
+    unwritten: ClassVar[list] = []
+
+    def unwritten_changes(self, values_dict):
+        return self.unwritten
+
     def write_config(self, values_dict):
         self.written = values_dict
 
@@ -718,6 +728,11 @@ class RecordingWiFi(WiFi):
 
 class RecordingBLE(BLE):
     """A BLE component that records the dialog values it was asked to write and its config reads."""
+
+    unwritten: ClassVar[list] = []
+
+    def unwritten_changes(self, values_dict):
+        return self.unwritten
 
     def write_config(self, values_dict):
         self.written = values_dict
@@ -806,6 +821,87 @@ class TestWriteComponentConfiguration:
     def test_unknown_device(self, plugin, callback):
         """A device the plugin hasn't started is ignored instead of raising in the dialog"""
         assert getattr(plugin, callback)({}, "shelly-plus-1", 999) is None
+
+
+class TestUnwrittenChanges:
+    def save(self, plugin, dev_id=SHELLY_DEVICE_ID, type_id="shelly-plus-1"):
+        """Press Save in a device's dialog"""
+        return plugin.validateDeviceConfigUi(indigo.Dict(), type_id, dev_id)
+
+    def test_nothing_unwritten(self, plugin, shelly):
+        """A dialog with every setting written saves normally"""
+        is_valid, _, errors = self.save(plugin)
+        assert is_valid
+        assert "showAlertText" not in errors
+
+    def test_first_save_warns(self, plugin, shelly):
+        """Unwritten settings stop the first Save with an alert naming each by section"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        shelly.system_components["ble"].unwritten = ["rpc.enable"]
+
+        is_valid, _, errors = self.save(plugin)
+
+        assert not is_valid
+        assert "WiFi: roam.interval\nBLE: rpc.enable" in errors["showAlertText"]
+
+    def test_second_save_discards(self, plugin, shelly):
+        """Saving again with the same unwritten settings closes the dialog, discarding them"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        self.save(plugin)
+
+        is_valid, _, _ = self.save(plugin)
+
+        assert is_valid
+
+    def test_new_change_warns_again(self, plugin, shelly):
+        """A setting changed after the warning gets its own warning"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        self.save(plugin)
+        shelly.system_components["ble"].unwritten = ["rpc.enable"]
+
+        is_valid, _, errors = self.save(plugin)
+
+        assert not is_valid
+        assert "BLE: rpc.enable" in errors["showAlertText"]
+
+    def test_close_forgets_warning(self, plugin, shelly):
+        """Reopening the dialog warns again, because the warning was for the closed one"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        self.save(plugin)
+        plugin.closedDeviceConfigUi({}, True, "shelly-plus-1", SHELLY_DEVICE_ID)
+
+        is_valid, _, _ = self.save(plugin)
+
+        assert not is_valid
+
+    def test_component_device(self, plugin, shelly):
+        """A component device's dialog has no sections, so its settings are named by key alone"""
+        shelly.functional_components[0].unwritten = ["auto_off"]
+
+        is_valid, _, errors = self.save(plugin, SWITCH_DEVICE_ID, "component-switch")
+
+        assert not is_valid
+        assert "\n\nauto_off\n\n" in errors["showAlertText"]
+
+    def test_other_device_ignored(self, plugin, shelly):
+        """Only the saved device's components are compared"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+
+        is_valid, _, _ = self.save(plugin, SWITCH_DEVICE_ID, "component-switch")
+
+        assert is_valid
+
+    def test_model_errors_first(self, plugin, shelly):
+        """Invalid model settings are shown on their own, without the unwritten warning"""
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+
+        is_valid, _, errors = plugin.validateDeviceConfigUi(
+            indigo.Dict({"temp-offset": "abc"}), "shelly-blu-ht", SHELLY_DEVICE_ID
+        )
+
+        assert not is_valid
+        assert "showAlertText" not in errors
+        assert SHELLY_DEVICE_ID not in plugin.unwritten_warnings
 
 
 class TestClosedDeviceConfigUi:
