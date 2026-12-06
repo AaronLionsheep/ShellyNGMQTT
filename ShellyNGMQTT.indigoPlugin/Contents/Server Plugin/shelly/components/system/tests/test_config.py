@@ -237,6 +237,7 @@ class TestWiFi:
         """Blank passwords are left out, because sending them would erase the saved ones"""
         props = {
             **WiFi.props_from_config(WIFI_CONFIG),
+            "wifi-2-ssid": "Backup",
             "wifi-2-open-network": False,
         }
         config = WiFi.config_from_props(props, WIFI_REPORTED)
@@ -333,12 +334,13 @@ class TestWiFiChangedConfig:
         """Unticking Open Network and typing a password secures the network"""
         props = {
             **WiFi.props_from_config(WIFI_CONFIG),
+            "wifi-2-ssid": "Backup",
             "wifi-2-open-network": False,
             "wifi-2-password": "secret",
         }
         new = WiFi.config_from_props(props, WIFI_REPORTED)
         assert WiFi.changed_config(new, self.old()) == {
-            "sta1": {"pass": "secret", "ssid": None}
+            "sta1": {"pass": "secret", "ssid": "Backup"}
         }
 
     def test_untick_without_password_sends_nothing(self):
@@ -370,15 +372,36 @@ class TestWiFiChangedConfig:
             "sta": {"ssid": None, "pass": ""}
         }
 
-    def test_cleared_ssid_with_typed_password(self):
-        """A password typed while clearing the SSID is sent as typed, not replaced"""
+    def test_cleared_ssid_ignores_typed_password(self):
+        """A password typed while clearing the SSID isn't sent, since it has no network to belong to"""
         props = {
             **WiFi.props_from_config(WIFI_CONFIG),
             "wifi-1-ssid": "",
             "wifi-1-password": "new-secret",
         }
         new = WiFi.config_from_props(props, WIFI_REPORTED)
-        assert WiFi.changed_config(new, self.old())["sta"]["pass"] == "new-secret"
+        assert WiFi.changed_config(new, self.old())["sta"]["pass"] == ""
+
+    def test_cleared_ssid_skips_password_check(self):
+        """A too-short password left in the field doesn't stop the network being removed"""
+        props = {
+            **WiFi.props_from_config(WIFI_CONFIG),
+            "wifi-1-ssid": "",
+            "wifi-1-password": "abc",
+        }
+        config = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.invalid_passwords(config) == []
+
+    def test_no_ssid_already_sends_nothing(self):
+        """A station the device reports without an SSID builds the same empty password, so nothing is sent"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-2-open-network": False}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {}
+
+    def test_unreported_ssid_not_cleared(self):
+        """A station the device didn't report isn't treated as having a cleared SSID"""
+        config = WiFi.config_from_props({"wifi-1-password": "secret"}, frozenset())
+        assert config == {"sta": {"pass": "secret"}}
 
     def test_new_ssid_without_password(self):
         """A new SSID without a password is sent alone, since only the user knows the new network's password"""

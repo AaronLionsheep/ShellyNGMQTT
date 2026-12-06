@@ -73,13 +73,15 @@ class WiFi(Component):
     def config_from_props(cls, props, reported_config_keys) -> dict:
         """
         Build the Wi-Fi config, keeping saved passwords and sending an empty password
-        for a station marked as an open network.
+        for a station marked as an open network or with its SSID cleared.
 
         A password field holding the placeholder (or blank) means "keep the saved
-        password", so it isn't sent. A station's Open Network checkbox is the only way
-        to remove a password. A device that already reports the network as open
-        builds the same empty password from its props, so nothing extra is sent. The
-        device removes a station's password for "" but ignores null.
+        password", so it isn't sent. A station's Open Network checkbox removes its
+        password, and so does clearing its SSID, since a password needs a network and
+        the device refuses an SSID without one. A device that already reports the
+        network as open, or has no SSID, builds the same empty password from its
+        props, so nothing extra is sent. The device removes a station's password for
+        "" but ignores null.
 
         :param props: The settings dialog values (or pluginProps).
         :param reported_config_keys: The dotted paths of the config values the device
@@ -94,7 +96,8 @@ class WiFi(Component):
             ("sta", "wifi-1-open-network"),
             ("sta1", "wifi-2-open-network"),
         ):
-            if props.get(prop):
+            section = config.get(key, {})
+            if props.get(prop) or ("ssid" in section and section["ssid"] is None):
                 config.setdefault(key, {})["pass"] = ""
         return config
 
@@ -104,10 +107,10 @@ class WiFi(Component):
         Find the changed Wi-Fi settings, adding the SSID to any section whose password
         is sent, because the device needs them together.
 
-        A station's SSID also needs a password, so clearing it without a typed one
-        sends an empty password, removing the saved one with the network. Changing it
-        to another network without a password is sent as is, and the device's "Pass
-        field required" error is logged, since the plugin can't know the password.
+        A station's SSID also needs a password. A cleared SSID always gets an empty
+        one from config_from_props. A new SSID without a typed password is sent as is,
+        and the device's "Pass field required" error is logged, since the plugin can't
+        know the new network's password.
 
         Passwords are never read from the device, so a typed one always counts as
         changed.
@@ -120,10 +123,6 @@ class WiFi(Component):
         for key in ("ap", "sta", "sta1"):
             if "pass" in changed.get(key, {}) and "ssid" in new[key]:
                 changed[key]["ssid"] = new[key]["ssid"]
-        for key in ("sta", "sta1"):
-            section = changed.get(key, {})
-            if "ssid" in section and section["ssid"] is None and "pass" not in section:
-                section["pass"] = ""
         return changed
 
     @classmethod
