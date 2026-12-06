@@ -214,14 +214,15 @@ class Switch(Component):
         if power_factor is not None and "power_factor" in self.device.states:
             updated_states.append({"key": "power_factor", "value": power_factor})
 
-        # Process Energy
+        # Process Energy. The device reports watt-hours, but Indigo's
+        # accumEnergyTotal is defined in kilowatt-hours.
         energy_total = status.get("aenergy", {}).get("total", None)
         if energy_total is not None and "accumEnergyTotal" in self.device.states:
             energy_total_kwh = energy_total / 1000
             updated_states.append(
                 {
                     "key": "accumEnergyTotal",
-                    "value": energy_total,
+                    "value": energy_total_kwh,
                     "uiValue": f"{energy_total_kwh:.3f} kWh",
                 }
             )
