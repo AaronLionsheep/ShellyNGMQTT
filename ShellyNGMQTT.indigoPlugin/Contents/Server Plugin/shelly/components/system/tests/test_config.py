@@ -1,0 +1,315 @@
+from shelly.components.component import Component
+from shelly.components.system.ble import BLE
+from shelly.components.system.ht_ui import HT_UI
+from shelly.components.system.system import System
+from shelly.components.system.wifi import WiFi
+
+# GetConfig responses shaped like a Plug US Gen4 on firmware 2.2.0
+SYS_CONFIG = {
+    "device": {
+        "name": "Garage",
+        "mac": "AABBCCDDEEFF",
+        "fw_id": "20250101-000000/2.2.0-abcdef0",
+        "discoverable": True,
+        "eco_mode": False,
+        "addon_type": None,
+    },
+    "location": {"tz": "America/New_York", "lat": 38.4732, "lon": -77.9967},
+    "debug": {
+        "level": 2,
+        "file_level": None,
+        "mqtt": {"enable": False},
+        "websocket": {"enable": False},
+        "udp": {"addr": None},
+    },
+    "ui_data": {},
+    "rpc_udp": {"dst_addr": None, "listen_port": None},
+    "sntp": {"server": "time.google.com"},
+    "cfg_rev": 54,
+}
+SYS_REPORTED = frozenset(Component.flatten_config(SYS_CONFIG))
+
+WIFI_CONFIG = {
+    "ap": {
+        "ssid": "ShellyPlugUSG4-AABBCC",
+        "is_open": True,
+        "enable": False,
+        "range_extender": {"enable": False},
+    },
+    "sta": {
+        "ssid": "Home",
+        "is_open": False,
+        "enable": True,
+        "ipv4mode": "static",
+        "ip": "192.168.1.50",
+        "netmask": "255.255.255.0",
+        "gw": "192.168.1.1",
+        "nameserver": "192.168.1.2",
+    },
+    "sta1": {
+        "ssid": None,
+        "is_open": True,
+        "enable": False,
+        "ipv4mode": "dhcp",
+        "ip": None,
+        "netmask": None,
+        "gw": None,
+        "nameserver": None,
+    },
+    "roam": {"rssi_thr": -80, "interval": 60},
+}
+WIFI_REPORTED = frozenset(Component.flatten_config(WIFI_CONFIG))
+WIFI_PROPS = {
+    **WiFi.props_from_config(WIFI_CONFIG),
+    "wifi-ap-password": "ap-secret",
+    "wifi-1-password": "home-secret",
+    "wifi-2-password": "backup-secret",
+}
+
+
+class TestSystem:
+    def test_props(self):
+        """Each reported setting fills its existing dialog field, so no field ids change"""
+        props = System.props_from_config(SYS_CONFIG)
+        assert props == {
+            "system-device-name": "Garage",
+            "system-device-eco-mode": False,
+            "system-device-mac-address": "AABBCCDDEEFF",
+            "system-device-firmware": "20250101-000000/2.2.0-abcdef0",
+            "system-location-timezone": "America/New_York",
+            "system-location-lat": "38.4732",
+            "system-location-lon": "-77.9967",
+            "system-debug-mqtt": False,
+            "system-debug-websocket": False,
+            "system-debug-udp-address": "",
+            "version": "2.2.0-abcdef0",
+        }
+
+    def test_version_without_firmware(self):
+        """A config without a firmware id gives a blank version instead of failing"""
+        assert System.props_from_config({})["version"] == ""
+
+    def test_settings(self):
+        """Each writable setting is sent in its SetConfig section, and the read-only MAC and firmware aren't"""
+        props = {
+            **System.props_from_config(SYS_CONFIG),
+            "system-device-eco-mode": True,
+            "system-debug-mqtt": True,
+            "system-debug-udp-address": "192.168.1.10:514",
+        }
+        assert System.config_from_props(props, SYS_REPORTED) == {
+            "device": {"name": "Garage", "eco_mode": True},
+            "location": {"tz": "America/New_York", "lat": 38.4732, "lon": -77.9967},
+            "debug": {
+                "mqtt": {"enable": True},
+                "websocket": {"enable": False},
+                "udp": {"addr": "192.168.1.10:514"},
+            },
+        }
+
+    def test_unchanged_write_sends_nothing(self):
+        """Props read from the device build the same config back, so a write without changes sends nothing"""
+        props = System.props_from_config(SYS_CONFIG)
+        config = System.config_from_props(props, SYS_REPORTED)
+        assert System.changed_config(config, config) == {}
+        assert config["location"] == {
+            "tz": "America/New_York",
+            "lat": 38.4732,
+            "lon": -77.9967,
+        }
+
+    def test_blank_text_cleared(self):
+        """Blank text and location settings are sent as None so the device clears them"""
+        props = {
+            "system-device-name": "",
+            "system-location-timezone": "",
+            "system-location-lat": "",
+            "system-location-lon": "",
+            "system-debug-udp-address": "",
+        }
+        config = System.config_from_props(props, SYS_REPORTED)
+
+        assert config["device"]["name"] is None
+        assert config["location"] == {"tz": None, "lat": None, "lon": None}
+        assert config["debug"]["udp"]["addr"] is None
+
+    def test_zero_coordinates_kept(self):
+        """A location on the equator or prime meridian isn't mistaken for a blank one"""
+        config = System.config_from_props(
+            {"system-location-lat": "0", "system-location-lon": "0"}, SYS_REPORTED
+        )
+        assert config["location"]["lat"] == 0
+        assert config["location"]["lon"] == 0
+
+    def test_invalid_coordinates_sent_as_typed(self):
+        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        config = System.config_from_props(
+            {"system-location-lat": "north", "system-location-lon": " x "},
+            SYS_REPORTED,
+        )
+        assert config["location"]["lat"] == "north"
+        assert config["location"]["lon"] == "x"
+
+    def test_unreported_setting_not_sent(self):
+        """A setting the firmware doesn't report, like websocket debug on older firmware, isn't sent"""
+        reported = SYS_REPORTED - {"debug.websocket.enable"}
+        config = System.config_from_props({"system-debug-websocket": True}, reported)
+        assert "websocket" not in config["debug"]
+
+
+class TestWiFi:
+    def test_props(self):
+        """Each reported setting fills its existing dialog field, with nulls blank and numbers as text"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+
+        assert props["wifi-ap-ssid"] == "ShellyPlugUSG4-AABBCC"
+        assert props["wifi-1-open-network"] is False
+        assert props["wifi-1-ipv4-mode"] == "static"
+        assert props["wifi-1-ip-address"] == "192.168.1.50"
+        assert props["wifi-2-ssid"] == ""
+        assert props["wifi-2-gateway"] == ""
+        assert props["wifi-roaming-rssi-threshold"] == "-80"
+        assert props["wifi-roaming-interval"] == "60"
+
+    def test_passwords_never_saved(self):
+        """GetConfig never returns passwords, so their fields are always cleared after a read"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+        assert props["wifi-ap-password"] == ""
+        assert props["wifi-1-password"] == ""
+        assert props["wifi-2-password"] == ""
+
+    def test_settings(self):
+        """Each Wi-Fi setting is sent in its access point, station, or roaming section"""
+        config = WiFi.config_from_props(WIFI_PROPS, WIFI_REPORTED)
+
+        assert config["ap"] == {
+            "ssid": "ShellyPlugUSG4-AABBCC",
+            "pass": "ap-secret",
+            "is_open": True,
+            "enable": False,
+        }
+        assert config["sta"] == {
+            "ssid": "Home",
+            "pass": "home-secret",
+            "enable": True,
+            "ipv4mode": "static",
+            "ip": "192.168.1.50",
+            "netmask": "255.255.255.0",
+            "gw": "192.168.1.1",
+            "nameserver": "192.168.1.2",
+        }
+        assert config["roam"] == {"rssi_thr": -80, "interval": 60}
+
+    def test_station_open_network_not_sent(self):
+        """A station's open network flag is read-only on the device, so it's never sent"""
+        config = WiFi.config_from_props(WIFI_PROPS, WIFI_REPORTED)
+        assert "is_open" not in config["sta"]
+        assert "is_open" not in config["sta1"]
+
+    def test_blank_addresses_cleared(self):
+        """Blank station SSIDs and addresses are sent as None so the device clears them"""
+        sta1 = WiFi.config_from_props(WIFI_PROPS, WIFI_REPORTED)["sta1"]
+
+        assert sta1["ssid"] is None
+        assert sta1["ip"] is None
+        assert sta1["netmask"] is None
+        assert sta1["gw"] is None
+        assert sta1["nameserver"] is None
+
+    def test_blank_ap_ssid_restores_default(self):
+        """A blank access point SSID is sent as None, which restores the device's default"""
+        props = {**WIFI_PROPS, "wifi-ap-ssid": ""}
+        assert WiFi.config_from_props(props, WIFI_REPORTED)["ap"]["ssid"] is None
+
+    def test_blank_passwords_left_out(self):
+        """Blank passwords are left out, because sending them would erase the saved ones"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+        config = WiFi.config_from_props(props, WIFI_REPORTED)
+
+        assert "pass" not in config["ap"]
+        assert "pass" not in config["sta"]
+        assert "pass" not in config["sta1"]
+
+    def test_blank_roaming_left_out(self):
+        """The roaming threshold and interval aren't nullable, so blank ones leave the device values alone"""
+        props = {
+            **WIFI_PROPS,
+            "wifi-roaming-rssi-threshold": "",
+            "wifi-roaming-interval": " ",
+        }
+        assert "roam" not in WiFi.config_from_props(props, WIFI_REPORTED)
+
+    def test_invalid_roaming_sent_as_typed(self):
+        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        props = {**WIFI_PROPS, "wifi-roaming-interval": "often"}
+        config = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert config["roam"]["interval"] == "often"
+
+
+class TestWiFiChangedConfig:
+    def old(self):
+        """The config built from the props last read from the device"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+        return WiFi.config_from_props(props, WIFI_REPORTED)
+
+    def test_password_adds_ssid(self):
+        """A section whose password is sent also gets its SSID, because the device needs them together"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-1-password": "secret"}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {
+            "sta": {"pass": "secret", "ssid": "Home"}
+        }
+
+    def test_ssid_not_added_without_password(self):
+        """A section without a password change doesn't get its SSID sent"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-roaming-interval": "30"}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {"roam": {"interval": 30}}
+
+    def test_password_without_reported_ssid(self):
+        """A password for a section whose SSID wasn't reported is sent alone instead of failing"""
+        props = {"wifi-1-password": "secret"}
+        new = WiFi.config_from_props(props, frozenset())
+        assert WiFi.changed_config(new, {}) == {"sta": {"pass": "secret"}}
+
+
+class TestBLE:
+    def test_rpc_enable(self):
+        """Firmware 2.0+ only reports rpc.enable, so the removed top-level enable isn't sent"""
+        props = {"ble-enable": True, "ble-rpc-enable": False}
+        assert BLE.config_from_props(props, {"rpc.enable"}) == {
+            "rpc": {"enable": False}
+        }
+
+    def test_enable_before_2_0(self):
+        """Older firmware still reports enable, which turns bluetooth on for BLU relay"""
+        props = {"ble-enable": True, "ble-rpc-enable": False}
+        reported = Component.flatten_config(
+            {"enable": False, "rpc": {"enable": False}, "observer": {"enable": False}}
+        )
+        assert BLE.config_from_props(props, reported) == {
+            "enable": True,
+            "rpc": {"enable": False},
+        }
+
+    def test_props(self):
+        """The RPC checkbox shows rpc.enable, and enable is off when 2.0+ firmware doesn't report it"""
+        assert BLE.props_from_config({"rpc": {"enable": True}}) == {
+            "ble-enable": False,
+            "ble-rpc-enable": True,
+        }
+
+
+class TestHTUI:
+    def test_props(self):
+        """The display unit fills the dialog's ht-ui-temperature-unit menu"""
+        assert HT_UI.props_from_config({"temperature_unit": "C"}) == {
+            "ht-ui-temperature-unit": "C"
+        }
+
+    def test_settings(self):
+        """The display unit is sent as the only SetConfig key"""
+        props = {"ht-ui-temperature-unit": "F"}
+        assert HT_UI.config_from_props(props, {"temperature_unit"}) == {
+            "temperature_unit": "F"
+        }

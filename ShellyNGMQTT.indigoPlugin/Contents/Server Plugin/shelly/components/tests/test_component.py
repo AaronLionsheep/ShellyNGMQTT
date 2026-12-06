@@ -21,15 +21,137 @@ class Fields(Component):
 ALL = set(Fields.config_fields)
 
 
+class Nested(Component):
+    """A component with nested, read-only, and write-only fields, sharing another device's props"""
+
+    config_prop_prefix = "sys-"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "device.name": ConfigField(nullable=True),
+        "device.mac": ConfigField(read_only=True),
+        "debug.mqtt.enable": ConfigField(bool),
+        "debug.udp.addr": ConfigField(nullable=True, prop="udp-address"),
+        "ap.pass": ConfigField(write_only=True),
+        "roam.interval": ConfigField(float),
+    }
+
+
+NESTED_CONFIG = {
+    "device": {"name": "Garage", "mac": "AABBCCDDEEFF"},
+    "debug": {"mqtt": {"enable": True}, "udp": {"addr": None}},
+    "ap": {"ssid": "ShellyAP"},
+    "roam": {"interval": 60},
+}
+NESTED_REPORTED = {
+    "device.name",
+    "device.mac",
+    "debug.mqtt.enable",
+    "debug.udp.addr",
+    "ap.ssid",
+    "roam.interval",
+}
+
+
 class TestConfigField:
     def test_defaults(self):
         """A bare field is a non-nullable string read from the key's dashed prop"""
-        assert ConfigField() == ConfigField(type=str, nullable=False, prop=None)
+        assert ConfigField() == ConfigField(
+            type=str, nullable=False, prop=None, read_only=False, write_only=False
+        )
 
     def test_frozen(self):
         """Fields are shared by every component of a class, so they can't be changed"""
         with pytest.raises(dataclasses.FrozenInstanceError):
             ConfigField().nullable = True
+
+
+class TestConfigProp:
+    def test_derived(self):
+        """Without a prop, the field id is the key with "_" and "." replaced by "-" """
+        assert Fields.config_prop("auto_off_delay", ConfigField()) == "auto-off-delay"
+
+    def test_prefix(self):
+        """The prefix keeps a component's fields apart from others sharing the same props"""
+        field = Nested.config_fields["debug.mqtt.enable"]
+        assert Nested.config_prop("debug.mqtt.enable", field) == "sys-debug-mqtt-enable"
+
+    def test_prop_is_full_id(self):
+        """A prop is the whole field id, so the prefix isn't added to it"""
+        field = Nested.config_fields["debug.udp.addr"]
+        assert Nested.config_prop("debug.udp.addr", field) == "udp-address"
+
+
+class TestFlattenConfig:
+    def test_nested(self):
+        """Each value is keyed by its dotted path, matching the config_fields keys"""
+        assert Component.flatten_config(NESTED_CONFIG) == {
+            "device.name": "Garage",
+            "device.mac": "AABBCCDDEEFF",
+            "debug.mqtt.enable": True,
+            "debug.udp.addr": None,
+            "ap.ssid": "ShellyAP",
+            "roam.interval": 60,
+        }
+
+    def test_flat_unchanged(self):
+        """A functional component's flat config keeps its keys, so its reported keys don't change"""
+        config = {"id": 0, "name": None, "auto_off": False}
+        assert Component.flatten_config(config) == config
+
+    def test_lists_and_none_are_values(self):
+        """Lists and nulls are values, not sections, so they count as reported"""
+        config = {"ids": [1, 2], "udp": None}
+        assert Component.flatten_config(config) == config
+
+    def test_empty_section_left_out(self):
+        """A section with nothing in it has no values to report"""
+        assert Component.flatten_config({"roam": {}, "name": "x"}) == {"name": "x"}
+
+    def test_empty(self):
+        """An empty config has no reported keys"""
+        assert Component.flatten_config({}) == {}
+
+
+NESTED_PROPS = {
+    "sys-device-name": "Garage",
+    "sys-device-mac": "AABBCCDDEEFF",
+    "sys-debug-mqtt-enable": True,
+    "udp-address": "",
+    "sys-ap-pass": "secret",
+    "sys-roam-interval": "60",
+}
+
+
+class TestNestedConfigFromProps:
+    def test_sent_nested(self):
+        """Dotted keys are sent nested in their sections, the shape SetConfig expects"""
+        assert Nested.config_from_props(NESTED_PROPS, NESTED_REPORTED) == {
+            "device": {"name": "Garage"},
+            "debug": {"mqtt": {"enable": True}, "udp": {"addr": None}},
+            "ap": {"pass": "secret"},
+            "roam": {"interval": 60},
+        }
+
+    def test_read_only_not_sent(self):
+        """A read-only value is never sent, even though the device reported it"""
+        config = Nested.config_from_props(NESTED_PROPS, NESTED_REPORTED)
+        assert "mac" not in config["device"]
+
+    def test_write_only_sent_unreported(self):
+        """A write-only value is sent although GetConfig never reports it"""
+        config = Nested.config_from_props(NESTED_PROPS, frozenset())
+        assert config == {"ap": {"pass": "secret"}}
+
+    @pytest.mark.parametrize("value", ["", None])
+    def test_blank_write_only_left_out(self, value):
+        """A blank write-only value is left out, because the dialog never shows the saved one"""
+        props = {**NESTED_PROPS, "sys-ap-pass": value}
+        assert "ap" not in Nested.config_from_props(props, NESTED_REPORTED)
+
+    def test_unreported_nested_key_not_sent(self):
+        """The reported-keys rule applies to each nested value, not to whole sections"""
+        reported = NESTED_REPORTED - {"debug.udp.addr"}
+        config = Nested.config_from_props(NESTED_PROPS, reported)
+        assert config["debug"] == {"mqtt": {"enable": True}}
 
 
 class TestConfigFromProps:
@@ -196,6 +318,39 @@ class TestPropsFromConfig:
     def test_no_fields_saves_nothing(self):
         """A component without a config_fields table saves no props"""
         assert Component.props_from_config({"name": "Porch"}) == {}
+
+
+class TestNestedPropsFromConfig:
+    def test_nested(self):
+        """Nested values are saved under their derived or explicit field ids"""
+        assert Nested.props_from_config(NESTED_CONFIG) == {
+            "sys-device-name": "Garage",
+            "sys-device-mac": "AABBCCDDEEFF",
+            "sys-debug-mqtt-enable": True,
+            "udp-address": "",
+            "sys-ap-pass": "",
+            "sys-roam-interval": "60",
+        }
+
+    def test_write_only_cleared(self):
+        """A write-only field is always saved blank, so a typed password isn't kept in the props"""
+        config = {**NESTED_CONFIG, "ap": {"pass": "leaked"}}
+        assert Nested.props_from_config(config)["sys-ap-pass"] == ""
+
+    def test_missing_section(self):
+        """Values in a section the device didn't report get blank defaults"""
+        props = Nested.props_from_config({})
+        assert props["sys-device-name"] == ""
+        assert props["sys-debug-mqtt-enable"] is False
+
+    def test_round_trip(self):
+        """Props read from a config build the same config back, so an unchanged write sends nothing"""
+        props = Nested.props_from_config(NESTED_CONFIG)
+        assert Nested.config_from_props(props, NESTED_REPORTED) == {
+            "device": {"name": "Garage"},
+            "debug": {"mqtt": {"enable": True}, "udp": {"addr": None}},
+            "roam": {"interval": 60},
+        }
 
 
 class TestChangedConfig:
