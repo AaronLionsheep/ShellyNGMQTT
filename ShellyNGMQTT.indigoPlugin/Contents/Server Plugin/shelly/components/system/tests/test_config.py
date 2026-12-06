@@ -142,13 +142,21 @@ class TestSystem:
         assert config["location"]["lon"] == 0
 
     def test_invalid_coordinates_sent_as_typed(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         config = System.config_from_props(
             {"system-location-lat": "north", "system-location-lon": " x "},
             SYS_REPORTED,
         )
         assert config["location"]["lat"] == "north"
         assert config["location"]["lon"] == "x"
+
+    def test_invalid_coordinates_refused(self):
+        """Coordinates that aren't numbers stop the write, since the device would ignore them"""
+        props = {
+            **System.props_from_config(SYS_CONFIG),
+            "system-location-lat": "north",
+        }
+        assert System.invalid_numbers(props, SYS_REPORTED) == ["location.lat"]
 
     def test_unreported_setting_not_sent(self):
         """A setting the firmware doesn't report, like websocket debug on older firmware, isn't sent"""
@@ -289,10 +297,21 @@ class TestWiFi:
         assert "roam" not in WiFi.config_from_props(props, WIFI_REPORTED)
 
     def test_invalid_roaming_sent_as_typed(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         props = {**WIFI_PROPS, "wifi-roaming-interval": "often"}
         config = WiFi.config_from_props(props, WIFI_REPORTED)
         assert config["roam"]["interval"] == "often"
+
+
+class TestWiFiInvalidNumbers:
+    def test_roaming_interval(self):
+        """A Plug US Gen4 answered success to roam.interval "abc" and ignored it, so it's refused here"""
+        props = {**WIFI_PROPS, "wifi-roaming-interval": "abc"}
+        assert WiFi.invalid_numbers(props, WIFI_REPORTED) == ["roam.interval"]
+
+    def test_read_values_valid(self):
+        """Numbers read from the device are stored as text that still passes the check"""
+        assert WiFi.invalid_numbers(WIFI_PROPS, WIFI_REPORTED) == []
 
 
 class TestWiFiChangedConfig:

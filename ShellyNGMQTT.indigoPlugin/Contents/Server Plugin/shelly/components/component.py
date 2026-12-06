@@ -86,7 +86,7 @@ class Component:
         This is the reverse of process_config, which saves a read config as props.
         Only keys in config_fields that the device reported are sent, so a setting the
         device doesn't have is never sent. Numbers go through number_from_prop, so text
-        that isn't a number is sent as typed and the device's error is logged. A blank
+        that isn't a number is kept as typed, for invalid_numbers to catch. A blank
         value is sent as None when the field is nullable, and otherwise a blank number
         is left out so the device keeps its value. Read-only fields are never sent, and
         write-only fields are sent only when they aren't blank, because the device
@@ -186,7 +186,9 @@ class Component:
         a restart even when the values are the same.
 
         Settings can't be sent until the device has reported which keys it has, so
-        a write before the first read asks for the config and sends nothing.
+        a write before the first read asks for the config and sends nothing. A number
+        field holding text that isn't a number stops the write, because the device
+        accepts it without an error and ignores it.
 
         :param values_dict: The settings dialog values.
         :return: None
@@ -198,6 +200,13 @@ class Component:
             self.get_config()
             return
 
+        invalid = self.invalid_numbers(values_dict, self.reported_config_keys)
+        if invalid:
+            self.logger.error(
+                f'"{self.device.name}" {", ".join(invalid)} must be a number; nothing was written'
+            )
+            return
+
         changed = self.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
             self.config_from_props(self.device.pluginProps, self.reported_config_keys),
@@ -207,6 +216,31 @@ class Component:
             return
         self.set_config(changed)
 
+    @classmethod
+    def invalid_numbers(cls, props, reported_config_keys) -> list[str]:
+        """
+        Find the number fields whose text isn't a number.
+
+        The device answers SetConfig with success for a number sent as text, then
+        ignores it, so these are caught before writing. Blank fields are fine, and
+        fields that wouldn't be sent (read-only or not reported) aren't checked.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: The config keys of the invalid fields, such as ["roam.interval"].
+        """
+        return [
+            key
+            for key, field in cls.config_fields.items()
+            if field.type is float
+            and not field.read_only
+            and key in reported_config_keys
+            and isinstance(
+                cls.number_from_prop(props.get(cls.config_prop(key, field), "")), str
+            )
+        ]
+
     @staticmethod
     def number_from_prop(value):
         """
@@ -214,8 +248,7 @@ class Component:
 
         :param value: The setting as typed.
         :return: None when blank, an int when whole, a float otherwise, or the text as
-            typed when it isn't a number, so the device rejects it and the error is
-            logged.
+            typed when it isn't a number, so invalid_numbers can refuse it.
         """
         text = str(value).strip()
         if text == "":
