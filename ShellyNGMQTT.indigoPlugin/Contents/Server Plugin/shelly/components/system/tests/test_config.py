@@ -368,3 +368,31 @@ class TestHTUI:
         assert HT_UI.config_from_props(props, {"temperature_unit"}) == {
             "temperature_unit": "F"
         }
+
+
+class TestWiFiInvalidPasswords:
+    def test_valid(self):
+        """Passwords of 8 and 63 characters are WPA2's limits, so both are accepted"""
+        config = {"ap": {"pass": "x" * 8}, "sta": {"pass": "x" * 63}}
+        assert WiFi.invalid_passwords(config) == []
+
+    def test_too_short(self):
+        """The device ignores a password under 8 characters without an error, so it's caught here"""
+        assert WiFi.invalid_passwords({"ap": {"pass": "abcd"}}) == ["Access Point"]
+
+    def test_too_long(self):
+        """A password over 63 characters isn't a valid WPA2 passphrase"""
+        assert WiFi.invalid_passwords({"sta1": {"pass": "x" * 64}}) == ["WiFi 2"]
+
+    def test_each_section_named(self):
+        """Every invalid password is named, in dialog order, so one write reports them all"""
+        config = {"sta1": {"pass": "a"}, "ap": {"pass": "b"}, "sta": {"pass": "c"}}
+        assert WiFi.invalid_passwords(config) == ["Access Point", "WiFi 1", "WiFi 2"]
+
+    def test_open_network_ignored(self):
+        """A null password from Open Network clears the password, so it isn't checked"""
+        assert WiFi.invalid_passwords({"sta": {"pass": None}}) == []
+
+    def test_no_passwords(self):
+        """A config without typed passwords has nothing to check"""
+        assert WiFi.invalid_passwords(WiFi.config_from_props({}, WIFI_REPORTED)) == []

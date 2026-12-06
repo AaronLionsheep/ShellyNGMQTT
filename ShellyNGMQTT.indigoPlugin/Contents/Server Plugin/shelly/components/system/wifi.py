@@ -91,6 +91,43 @@ class WiFi(Component):
                 changed[key]["ssid"] = new[key]["ssid"]
         return changed
 
+    @classmethod
+    def invalid_passwords(cls, config) -> list[str]:
+        """
+        Find the passwords in a config that the device would ignore.
+
+        WPA2 passwords are 8 to 63 characters. The device accepts a shorter one
+        without an error but doesn't save it, so the write would look like it worked.
+
+        :param config: The config built from the settings dialog.
+        :return: The dialog section names of the passwords that are too short or too
+            long, such as ["Access Point"].
+        """
+        sections = (("ap", "Access Point"), ("sta", "WiFi 1"), ("sta1", "WiFi 2"))
+        return [
+            name
+            for key, name in sections
+            if isinstance(password := config.get(key, {}).get("pass"), str)
+            and not 8 <= len(password) <= 63
+        ]
+
+    def write_config(self, values_dict):
+        """
+        Send the changed Wi-Fi settings, unless a typed password would be ignored.
+
+        :param values_dict: The settings dialog values.
+        :return: None
+        """
+        config = self.config_from_props(values_dict, self.reported_config_keys)
+        invalid = self.invalid_passwords(config)
+        if invalid:
+            self.logger.error(
+                f'"{self.device.name}" {", ".join(invalid)} password must be 8 to 63 characters; nothing was written'
+            )
+            return
+
+        super().write_config(values_dict)
+
     def get_config(self):
         """
         Get the configuration of the wifi.
