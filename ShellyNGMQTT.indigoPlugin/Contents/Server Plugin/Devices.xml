@@ -1219,7 +1219,7 @@
 				</List>
 			</Field>
 			<Field id="input-id-help" type="label" alignWithControl="true" fontColor="darkgray">
-				<Label>The Input which controls the Switch (Pro1 and Pro1PM devices only)</Label>
+				<Label>The Input which controls the Switch (Pro1, Pro1PM, and 1L Gen3 only)</Label>
 			</Field>
 
 			<Field id="switch-sep-1" type="separator"/>
