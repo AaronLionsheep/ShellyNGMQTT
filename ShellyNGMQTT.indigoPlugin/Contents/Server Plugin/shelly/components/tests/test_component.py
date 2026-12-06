@@ -214,7 +214,7 @@ class TestConfigFromProps:
         assert Fields.config_from_props({}, {"delay"}) == {}
 
     def test_invalid_number_is_sent_as_typed(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         props = {"delay": " soon ", "limit": "abc"}
         assert Fields.config_from_props(props, {"delay", "limit"}) == {
             "delay": "soon",
@@ -412,6 +412,103 @@ class TestChangedConfig:
         assert Component.changed_config(new, old) == {"ids": [1, 2, 3]}
 
 
+class ReadOnlyNumber(Component):
+    """A component with a read-only number, which is never sent"""
+
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "uptime": ConfigField(float, read_only=True),
+    }
+
+
+class TestInvalidNumbers:
+    def test_valid(self):
+        """Whole numbers, decimals, and negatives are all numbers"""
+        props = {"delay": "60", "limit": "-2.5", "report-threshold": " 1 "}
+        assert Fields.invalid_numbers(props, ALL) == []
+
+    def test_text(self):
+        """The device ignores a number sent as text without an error, so the field is caught here"""
+        assert Fields.invalid_numbers({"delay": "abc"}, ALL) == ["delay"]
+
+    def test_each_field_named(self):
+        """Every invalid field is named, in table order, so one write reports them all"""
+        props = {"report-threshold": "x", "delay": "soon", "limit": "lots"}
+        assert Fields.invalid_numbers(props, ALL) == ["delay", "limit", "threshold_C"]
+
+    def test_blank_allowed(self):
+        """A blank number is cleared or left out, not refused"""
+        assert Fields.invalid_numbers({"delay": "", "limit": " "}, ALL) == []
+
+    def test_missing_allowed(self):
+        """A number missing from the dialog values counts as blank"""
+        assert Fields.invalid_numbers({}, ALL) == []
+
+    def test_text_fields_ignored(self):
+        """Only number fields are checked, so text like a name is never refused"""
+        assert Fields.invalid_numbers({"name": "abc", "mode": "x"}, ALL) == []
+
+    def test_unreported_ignored(self):
+        """A field the device didn't report isn't sent, so it doesn't stop the write"""
+        assert Fields.invalid_numbers({"delay": "abc"}, {"limit"}) == []
+
+    def test_read_only_ignored(self):
+        """A read-only number is never sent, so it doesn't stop the write"""
+        assert ReadOnlyNumber.invalid_numbers({"uptime": "abc"}, {"uptime"}) == []
+
+    def test_nested(self):
+        """Nested fields are named by their dotted key and read from their derived prop"""
+        props = {"sys-roam-interval": "often"}
+        assert Nested.invalid_numbers(props, NESTED_REPORTED) == ["roam.interval"]
+
+
+class TestConfigErrors:
+    def test_invalid_numbers(self):
+        """Each number field that isn't a number gets a message, keyed by config key"""
+        assert Fields.config_errors({"delay": "soon", "limit": "1"}, ALL) == {
+            "delay": "must be a number"
+        }
+
+    def test_none(self):
+        """Valid settings have no errors, so the write goes ahead"""
+        assert Fields.config_errors({"delay": "60"}, ALL) == {}
+
+
+class TestDescribeConfig:
+    def test_values_as_sent(self):
+        """Each setting is shown by dotted key with its value as JSON, as the device receives it"""
+        config = {
+            "device": {"name": "Garage"},
+            "debug": {"mqtt": {"enable": False}, "udp": {"addr": None}},
+            "roam": {"interval": 30},
+        }
+        assert Nested.describe_config(config) == (
+            'device.name = "Garage", debug.mqtt.enable = false, '
+            "debug.udp.addr = null, roam.interval = 30"
+        )
+
+    def test_password_hidden(self):
+        """A write-only value like a password is never logged"""
+        assert (
+            Nested.describe_config({"ap": {"pass": "secret"}}) == "ap.pass = (hidden)"
+        )
+
+    def test_removed_password_shown(self):
+        """An empty write-only value means the password was removed, which isn't secret"""
+        assert Nested.describe_config({"ap": {"pass": ""}}) == 'ap.pass = ""'
+
+    def test_key_without_field(self):
+        """A key with no field (like an SSID added alongside a password) is shown as sent"""
+        assert Nested.describe_config({"ap": {"ssid": "Home"}}) == 'ap.ssid = "Home"'
+
+    def test_unicode_kept(self):
+        """Names are shown as typed instead of as escape codes"""
+        assert Fields.describe_config({"name": "Café"}) == 'name = "Café"'
+
+    def test_empty(self):
+        """An empty config describes as nothing"""
+        assert Fields.describe_config({}) == ""
+
+
 class TestNumberFromProp:
     @pytest.mark.parametrize(
         ("value", "number"),
@@ -429,5 +526,5 @@ class TestNumberFromProp:
         assert Component.number_from_prop(value) is None
 
     def test_not_a_number(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         assert Component.number_from_prop(" abc ") == "abc"

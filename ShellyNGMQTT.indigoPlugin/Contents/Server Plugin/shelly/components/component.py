@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -86,7 +87,7 @@ class Component:
         This is the reverse of process_config, which saves a read config as props.
         Only keys in config_fields that the device reported are sent, so a setting the
         device doesn't have is never sent. Numbers go through number_from_prop, so text
-        that isn't a number is sent as typed and the device's error is logged. A blank
+        that isn't a number is kept as typed, for invalid_numbers to catch. A blank
         value is sent as None when the field is nullable, and otherwise a blank number
         is left out so the device keeps its value. Read-only fields are never sent, and
         write-only fields are sent only when they aren't blank, because the device
@@ -186,17 +187,29 @@ class Component:
         a restart even when the values are the same.
 
         Settings can't be sent until the device has reported which keys it has, so
-        a write before the first read asks for the config and sends nothing.
+        a write before the first read asks for the config and sends nothing. A number
+        field holding text that isn't a number stops the write, because the device
+        accepts it without an error and ignores it.
 
         :param values_dict: The settings dialog values.
-        :return: None
+        :return: Errors for the dialog, keyed by field id so the fields are highlighted,
+            or showAlertText when the config hasn't been read and there's no field to
+            highlight. Empty when the write was sent or had nothing to send.
         """
         if not self.reported_config_keys:
-            self.logger.warning(
-                f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
-            )
+            message = f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
+            self.logger.warning(message)
             self.get_config()
-            return
+            return {"showAlertText": message}
+
+        errors = self.config_errors(values_dict, self.reported_config_keys)
+        if errors:
+            details = "; ".join(f"{key} {message}" for key, message in errors.items())
+            self.logger.error(f'"{self.device.name}" {details}; nothing was written')
+            return {
+                self.config_prop(key, self.config_fields[key]): f"{key} {message}"
+                for key, message in errors.items()
+            }
 
         changed = self.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
@@ -204,8 +217,75 @@ class Component:
         )
         if not changed:
             self.logger.info(f'"{self.device.name}" has no changes to write')
-            return
+            return {}
+        # The reply doesn't say what was written, so process_set_config logs this
+        self.written_config = changed
         self.set_config(changed)
+        return {}
+
+    @classmethod
+    def config_errors(cls, props, reported_config_keys) -> dict[str, str]:
+        """
+        Find the settings that can't be written, so the write can be stopped and the
+        fields highlighted in the dialog.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: A message for each invalid setting, keyed by config key, such as
+            {"roam.interval": "must be a number"}.
+        """
+        return {
+            key: "must be a number"
+            for key in cls.invalid_numbers(props, reported_config_keys)
+        }
+
+    @classmethod
+    def invalid_numbers(cls, props, reported_config_keys) -> list[str]:
+        """
+        Find the number fields whose text isn't a number.
+
+        The device answers SetConfig with success for a number sent as text, then
+        ignores it, so these are caught before writing. Blank fields are fine, and
+        fields that wouldn't be sent (read-only or not reported) aren't checked.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: The config keys of the invalid fields, such as ["roam.interval"].
+        """
+        return [
+            key
+            for key, field in cls.config_fields.items()
+            if field.type is float
+            and not field.read_only
+            and key in reported_config_keys
+            and isinstance(
+                cls.number_from_prop(props.get(cls.config_prop(key, field), "")), str
+            )
+        ]
+
+    @classmethod
+    def describe_config(cls, config) -> str:
+        """
+        Describe a config for the log, with each value as the device receives it.
+
+        Write-only values (passwords) are hidden, unless empty, since an empty one
+        means the password was removed.
+
+        :param config: A config sent with SetConfig.
+        :return: The settings as "key = value" pairs, such as
+            'roam.interval = 30, device.name = "Garage"'.
+        """
+        parts = []
+        for key, value in cls.flatten_config(config).items():
+            field = cls.config_fields.get(key)
+            if field and field.write_only and value:
+                text = "(hidden)"
+            else:
+                text = json.dumps(value, ensure_ascii=False)
+            parts.append(f"{key} = {text}")
+        return ", ".join(parts)
 
     @staticmethod
     def number_from_prop(value):
@@ -214,8 +294,7 @@ class Component:
 
         :param value: The setting as typed.
         :return: None when blank, an int when whole, a float otherwise, or the text as
-            typed when it isn't a number, so the device rejects it and the error is
-            logged.
+            typed when it isn't a number, so invalid_numbers can refuse it.
         """
         text = str(value).strip()
         if text == "":
@@ -246,6 +325,8 @@ class Component:
         # The dotted paths of the GetConfig response's values, which config_from_props
         # uses to only send keys the device has
         self.reported_config_keys = frozenset()
+        # The settings last sent by write_config, for process_set_config to log
+        self.written_config = {}
 
     @property
     def device(self):
@@ -427,10 +508,23 @@ class Component:
 
     def process_set_config(self, status, error=None):
         """
+        Log the result of a SetConfig write, so a Write button always gives feedback.
 
-        :param status:
-        :param error:
-        :return:
+        The plugin never restarts the device, so a write that needs a restart says so.
+
+        :param status: The SetConfig result, which may hold restart_required.
+        :param error: The RPC error, if the write failed.
+        :return: None
         """
 
-        raise NotImplementedError("No default implementation for process_set_config")
+        if error:
+            self.log_rpc_error("write configuration", error)
+            return
+
+        written = self.describe_config(self.written_config)
+        if status.get("restart_required", False):
+            self.logger.warning(
+                f'"{self.device.name}" configuration written: {written}; restart the device from its web UI to apply it'
+            )
+        else:
+            self.logger.info(f'"{self.device.name}" configuration written: {written}')

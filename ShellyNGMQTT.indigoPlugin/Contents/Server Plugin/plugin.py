@@ -1002,14 +1002,18 @@ class Plugin(indigo.PluginBase):
         :param type_id: The device type.
         :param dev_id: The device the dialog is for.
         :param component_type: The type of the component on the device to write.
-        :return: None
+        :return: The dialog values and errors, so settings that can't be written are
+            highlighted in the dialog, or None when there are none.
         """
 
         component = self.get_component(dev_id, component_type)
         if component is None:
-            return
+            return None
 
-        component.write_config(values_dict)
+        errors = component.write_config(values_dict)
+        if errors:
+            return values_dict, indigo.Dict(errors)
+        return None
 
     write_system_configuration = partialmethod(
         write_component_configuration, component_type="sys"

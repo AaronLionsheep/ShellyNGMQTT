@@ -85,7 +85,7 @@ def test_empty_delay_is_omitted():
 
 
 def test_invalid_number_is_sent_as_is():
-    """Text that isn't a number is sent unchanged so the device rejects it and the error is logged"""
+    """Text that isn't a number is kept unchanged, so invalid_numbers can stop the write"""
     config = build(
         {"power-limit": "abc", "auto-on-delay": " x ", "input-id": "y"},
         METERED | {"input_id"},

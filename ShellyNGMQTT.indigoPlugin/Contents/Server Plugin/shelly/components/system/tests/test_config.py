@@ -142,13 +142,21 @@ class TestSystem:
         assert config["location"]["lon"] == 0
 
     def test_invalid_coordinates_sent_as_typed(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         config = System.config_from_props(
             {"system-location-lat": "north", "system-location-lon": " x "},
             SYS_REPORTED,
         )
         assert config["location"]["lat"] == "north"
         assert config["location"]["lon"] == "x"
+
+    def test_invalid_coordinates_refused(self):
+        """Coordinates that aren't numbers stop the write, since the device would ignore them"""
+        props = {
+            **System.props_from_config(SYS_CONFIG),
+            "system-location-lat": "north",
+        }
+        assert System.invalid_numbers(props, SYS_REPORTED) == ["location.lat"]
 
     def test_unreported_setting_not_sent(self):
         """A setting the firmware doesn't report, like websocket debug on older firmware, isn't sent"""
@@ -289,10 +297,57 @@ class TestWiFi:
         assert "roam" not in WiFi.config_from_props(props, WIFI_REPORTED)
 
     def test_invalid_roaming_sent_as_typed(self):
-        """Text that isn't a number is sent as typed so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         props = {**WIFI_PROPS, "wifi-roaming-interval": "often"}
         config = WiFi.config_from_props(props, WIFI_REPORTED)
         assert config["roam"]["interval"] == "often"
+
+
+class TestWiFiInvalidNumbers:
+    def test_roaming_interval(self):
+        """A Plug US Gen4 answered success to roam.interval "abc" and ignored it, so it's refused here"""
+        props = {**WIFI_PROPS, "wifi-roaming-interval": "abc"}
+        assert WiFi.invalid_numbers(props, WIFI_REPORTED) == ["roam.interval"]
+
+    def test_read_values_valid(self):
+        """Numbers read from the device are stored as text that still passes the check"""
+        assert WiFi.invalid_numbers(WIFI_PROPS, WIFI_REPORTED) == []
+
+
+class TestWiFiConfigErrors:
+    def test_numbers_and_passwords(self):
+        """Number and password errors are reported together, so one write highlights every bad field"""
+        props = {
+            **WIFI_PROPS,
+            "wifi-roaming-interval": "abc",
+            "wifi-ap-password": "abcd",
+        }
+        assert WiFi.config_errors(props, WIFI_REPORTED) == {
+            "roam.interval": "must be a number",
+            "ap.pass": "must be 8 to 63 characters from a standard US keyboard",
+        }
+
+    def test_valid(self):
+        """Valid settings have no errors, so the write goes ahead"""
+        assert WiFi.config_errors(WIFI_PROPS, WIFI_REPORTED) == {}
+
+    def test_keys_have_fields(self):
+        """Every error key is in config_fields, so write_config can find the dialog field to highlight"""
+        props = {
+            **WIFI_PROPS,
+            "wifi-roaming-rssi-threshold": "x",
+            "wifi-1-password": "a",
+            "wifi-2-ssid": "Backup",
+            "wifi-2-open-network": False,
+            "wifi-2-password": "b",
+        }
+        errors = WiFi.config_errors(props, WIFI_REPORTED)
+        assert set(errors) <= set(WiFi.config_fields)
+        assert [WiFi.config_prop(key, WiFi.config_fields[key]) for key in errors] == [
+            "wifi-roaming-rssi-threshold",
+            "wifi-1-password",
+            "wifi-2-password",
+        ]
 
 
 class TestWiFiChangedConfig:
@@ -472,21 +527,21 @@ class TestWiFiInvalidPasswords:
 
     def test_too_short(self):
         """The device ignores a password under 8 characters without an error, so it's caught here"""
-        assert WiFi.invalid_passwords({"ap": {"pass": "abcd"}}) == ["Access Point"]
+        assert WiFi.invalid_passwords({"ap": {"pass": "abcd"}}) == ["ap.pass"]
 
     def test_too_long(self):
         """A password over 63 characters isn't a valid WPA2 passphrase"""
-        assert WiFi.invalid_passwords({"sta1": {"pass": "x" * 64}}) == ["WiFi 2"]
+        assert WiFi.invalid_passwords({"sta1": {"pass": "x" * 64}}) == ["sta1.pass"]
 
     def test_each_section_named(self):
-        """Every invalid password is named, in dialog order, so one write reports them all"""
+        """Every invalid password is named by its config key, in dialog order, so one write reports them all"""
         config = {"sta1": {"pass": "a"}, "ap": {"pass": "b"}, "sta": {"pass": "c"}}
-        assert WiFi.invalid_passwords(config) == ["Access Point", "WiFi 1", "WiFi 2"]
+        assert WiFi.invalid_passwords(config) == ["ap.pass", "sta.pass", "sta1.pass"]
 
     def test_not_ascii(self):
         """WPA2 passwords are printable ASCII, so other characters are refused"""
-        assert WiFi.invalid_passwords({"sta": {"pass": "pässwörd"}}) == ["WiFi 1"]
-        assert WiFi.invalid_passwords({"sta": {"pass": "tab\there!"}}) == ["WiFi 1"]
+        assert WiFi.invalid_passwords({"sta": {"pass": "pässwörd"}}) == ["sta.pass"]
+        assert WiFi.invalid_passwords({"sta": {"pass": "tab\there!"}}) == ["sta.pass"]
 
     def test_space_and_symbols_allowed(self):
         """Spaces and keyboard symbols are valid WPA2 characters"""
@@ -495,14 +550,14 @@ class TestWiFiInvalidPasswords:
     def test_placeholder_is_invalid(self):
         """The placeholder can never be a real password, so it can't clash with one"""
         config = {"ap": {"pass": WiFi.password_placeholder}}
-        assert WiFi.invalid_passwords(config) == ["Access Point"]
+        assert WiFi.invalid_passwords(config) == ["ap.pass"]
 
     def test_edited_placeholder(self):
         """Typing into the middle of the placeholder leaves dots in it, so it's refused instead of sent"""
         password = (
             WiFi.password_placeholder[:4] + "abcd" + WiFi.password_placeholder[4:]
         )
-        assert WiFi.invalid_passwords({"sta": {"pass": password}}) == ["WiFi 1"]
+        assert WiFi.invalid_passwords({"sta": {"pass": password}}) == ["sta.pass"]
 
     def test_kept_placeholder_not_checked(self):
         """An untouched placeholder isn't in the config, so the check doesn't refuse an ordinary write"""

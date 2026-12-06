@@ -89,7 +89,7 @@ class TestLight:
         assert config["auto_off_delay"] == 2.5
 
     def test_invalid_number_is_sent_as_is(self):
-        """Text that isn't a number is sent unchanged so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept unchanged, so invalid_numbers can stop the write"""
         props = {**LIGHT_PROPS, "power-limit": "abc", "auto-on-delay": " x "}
         config = Light.config_from_props(props, METERED_LIGHT_REPORTED)
 
@@ -143,7 +143,7 @@ class TestTemperature:
         assert "report_thr_C" not in config
 
     def test_invalid_threshold_is_sent_as_is(self):
-        """Text that isn't a number is sent unchanged so the device rejects it and the error is logged"""
+        """Text that isn't a number is kept unchanged, so invalid_numbers can stop the write"""
         config = Temperature.config_from_props(
             {"report-threshold": "warm"}, TEMPERATURE_REPORTED
         )

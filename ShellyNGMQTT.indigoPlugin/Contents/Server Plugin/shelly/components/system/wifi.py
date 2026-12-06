@@ -136,13 +136,11 @@ class WiFi(Component):
         placeholder.
 
         :param config: The config built from the settings dialog.
-        :return: The dialog section names of the invalid passwords, such as
-            ["Access Point"].
+        :return: The config keys of the invalid passwords, such as ["ap.pass"].
         """
-        sections = (("ap", "Access Point"), ("sta", "WiFi 1"), ("sta1", "WiFi 2"))
         return [
-            name
-            for key, name in sections
+            f"{key}.pass"
+            for key in ("ap", "sta", "sta1")
             # An empty password is Open Network removing the saved one
             if isinstance(password := config.get(key, {}).get("pass"), str)
             and password
@@ -151,22 +149,22 @@ class WiFi(Component):
             )
         ]
 
-    def write_config(self, values_dict):
+    @classmethod
+    def config_errors(cls, props, reported_config_keys) -> dict[str, str]:
         """
-        Send the changed Wi-Fi settings, unless a typed password would be ignored.
+        Find the settings that can't be written, adding typed passwords the device
+        would ignore to the number fields that aren't numbers.
 
-        :param values_dict: The settings dialog values.
-        :return: None
+        :param props: The settings dialog values.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: A message for each invalid setting, keyed by config key.
         """
-        config = self.config_from_props(values_dict, self.reported_config_keys)
-        invalid = self.invalid_passwords(config)
-        if invalid:
-            self.logger.error(
-                f'"{self.device.name}" {", ".join(invalid)} password must be 8 to 63 characters from a standard US keyboard; nothing was written'
-            )
-            return
-
-        super().write_config(values_dict)
+        errors = super().config_errors(props, reported_config_keys)
+        config = cls.config_from_props(props, reported_config_keys)
+        for key in cls.invalid_passwords(config):
+            errors[key] = "must be 8 to 63 characters from a standard US keyboard"
+        return errors
 
     def get_config(self):
         """
@@ -188,22 +186,6 @@ class WiFi(Component):
         self.shelly.publish_rpc(
             "Wifi.SetConfig", {"config": config}, callback=self.process_set_config
         )
-
-    def process_set_config(self, status, error=None):
-        """
-        A method that processes the response from setting the config.
-
-        :param status: The status.
-        :param error: The error.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("write configuration", error)
-            return
-
-        if status.get("restart_required", False):
-            self.log_command_received("rebooting...")
 
     def get_status(self):
         """
