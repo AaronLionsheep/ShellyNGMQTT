@@ -1159,22 +1159,7 @@ class Plugin(indigo.PluginBase):
 
         switch = self.get_component(indigo.devices[dev_id])
 
-        config = {
-            "name": values_dict.get("name", ""),
-            "in_mode": values_dict.get("in-mode", ""),
-            "initial_state": values_dict.get("initial-state", ""),
-            "auto_on": values_dict.get("auto-on", False),
-            "auto_on_delay": values_dict.get("auto-on-delay", ""),
-            "auto_off": values_dict.get("auto-off", False),
-            "auto_off_delay": values_dict.get("auto-off-delay", ""),
-            "input_id": values_dict.get("input-id", ""),
-            "power_limit": values_dict.get("power-limit", ""),
-            "voltage_limit": values_dict.get("voltage-limit", ""),
-            "current_limit": values_dict.get("current-limit", ""),
-        }
-
-        if len(config["name"]) == 0:
-            config["name"] = None
+        config = switch.build_set_config(values_dict, switch.reported_config_keys)
 
         switch.set_config(config)
 
