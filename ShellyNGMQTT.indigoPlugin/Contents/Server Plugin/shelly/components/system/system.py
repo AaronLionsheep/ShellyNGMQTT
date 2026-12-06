@@ -47,7 +47,7 @@ class System(Component):
             },
             "debug": {
                 "mqtt": {"enable": props.get("system-debug-mqtt")},
-                "websocket": {"enable": props.get("system-debug-mqtt")},
+                "websocket": {"enable": props.get("system-debug-websocket")},
                 "udp": {"addr": props.get("system-debug-udp-address") or None},
             },
         }
