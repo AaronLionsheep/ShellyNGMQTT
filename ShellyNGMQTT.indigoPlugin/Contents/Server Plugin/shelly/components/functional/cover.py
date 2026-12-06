@@ -159,10 +159,6 @@ class Cover(Component):
             callback=self.process_set_config,
         )
 
-    def process_set_config(self, status, error=None):
-        if error:
-            self.log_rpc_error("write configuration", error)
-
     def open(self):
         self.shelly.publish_rpc(
             "Cover.Open", {"id": self.comp_id}, callback=self.command_callback("open")

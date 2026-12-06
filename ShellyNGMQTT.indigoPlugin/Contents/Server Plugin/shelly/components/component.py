@@ -427,10 +427,22 @@ class Component:
 
     def process_set_config(self, status, error=None):
         """
+        Log the result of a SetConfig write, so a Write button always gives feedback.
 
-        :param status:
-        :param error:
-        :return:
+        The plugin never restarts the device, so a write that needs a restart says so.
+
+        :param status: The SetConfig result, which may hold restart_required.
+        :param error: The RPC error, if the write failed.
+        :return: None
         """
 
-        raise NotImplementedError("No default implementation for process_set_config")
+        if error:
+            self.log_rpc_error("write configuration", error)
+            return
+
+        if status.get("restart_required", False):
+            self.logger.warning(
+                f'"{self.device.name}" configuration written; restart the device from its web UI to apply it'
+            )
+        else:
+            self.logger.info(f'"{self.device.name}" configuration written')

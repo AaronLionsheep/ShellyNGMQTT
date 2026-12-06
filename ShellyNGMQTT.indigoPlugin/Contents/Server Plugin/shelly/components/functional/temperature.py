@@ -116,22 +116,6 @@ class Temperature(Component):
             callback=self.process_set_config,
         )
 
-    def process_set_config(self, status, error=None):
-        """
-        A method that processes the response from setting the config.
-
-        :param status: The status.
-        :param error: The error.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("write configuration", error)
-            return
-
-        if status.get("restart_required", False):
-            self.log_command_received("rebooting...")
-
     def get_status(self):
         """
         The status of the Input component contains information about the state
