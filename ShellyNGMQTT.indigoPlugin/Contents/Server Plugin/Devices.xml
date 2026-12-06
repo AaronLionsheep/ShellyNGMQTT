@@ -46,6 +46,7 @@
 					<Option value="shelly-dimmer-gen3">Shelly Dimmer Gen3</Option>
 					<Option value="shelly-dimmer-0110v-pm-gen3">Shelly Dimmer 0/1-10V PM Gen3</Option>
 					<Option value="shelly-i4-gen3">Shelly I4 Gen3</Option>
+					<Option value="shelly-ht-gen3">Shelly H&amp;T Gen3</Option>
 					
 					<!-- Gen 4 -->
 					<Option value="-1">%%disabled: %%</Option>
@@ -1298,6 +1299,54 @@
 
 	<Device type="custom" id="shelly-plus-ht">
 		<Name>Shelly Plus H&amp;T</Name>
+		<ConfigUI>
+			<Field id="settings-section" type="menu" defaultValue="indigo">
+				<Label>Configuration Section:</Label>
+				<List>
+					<Option value="indigo">Indigo</Option>
+					<Option value="system">System</Option>
+					<Option value="wifi">WiFi</Option>
+					<Option value="ble">BLE</Option>
+					<Option value="ht-ui">UI</Option>
+				</List>
+			</Field>
+
+			<!-- Indigo -->
+
+			<Field id="indigo-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="indigo"/>
+
+			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>MQTT Broker:</Label>
+				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+			</Field>
+
+			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Base MQTT Topic:</Label>
+			</Field>
+
+			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+				<Label>Message Type:</Label>
+			</Field>
+
+			<!-- System -->
+			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
+
+			<!-- WiFi -->
+			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+
+			<!-- BLE -->
+			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+			<!-- HT_UI -->
+			<Template file="ConfigTemplates/ConfigureHTUI.xml"/>
+
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
+	<Device type="custom" id="shelly-ht-gen3">
+		<Name>Shelly H&amp;T Gen3</Name>
 		<ConfigUI>
 			<Field id="settings-section" type="menu" defaultValue="indigo">
 				<Label>Configuration Section:</Label>
