@@ -11,6 +11,7 @@ class HT_UI(Component):
     component_type = "ht_ui"
     device_type_id = ""
     config_prop_prefix = "ht-ui-"
+    config_section_name = "UI"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "temperature_unit": ConfigField(),
     }

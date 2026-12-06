@@ -12,6 +12,7 @@ class System(Component):
     component_type = "sys"
     device_type_id = ""
     config_prop_prefix = "system-"
+    config_section_name = "System"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "device.name": ConfigField(nullable=True),
         "device.eco_mode": ConfigField(bool),

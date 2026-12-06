@@ -11,6 +11,7 @@ class BLE(Component):
     component_type = "ble"
     device_type_id = ""
     config_prop_prefix = "ble-"
+    config_section_name = "BLE"
     # Firmware 2.0+ removed the top-level enable and keeps bluetooth on, so enable
     # is only sent to older firmware, which reports it
     config_fields: ClassVar[dict[str, ConfigField]] = {

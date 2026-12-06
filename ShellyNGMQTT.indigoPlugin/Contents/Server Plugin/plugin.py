@@ -41,6 +41,10 @@ class Plugin(indigo.PluginBase):
         self.blu_address_devices: defaultdict[str, set[int]] = defaultdict(set)
         """A mapping of MAC address to associated device IDs"""
 
+        self.unwritten_warnings: dict[int, dict] = {}
+        """The unwritten settings and values each open dialog was last warned about
+        on Save"""
+
     def startup(self):
         """
 
@@ -567,18 +571,55 @@ class Plugin(indigo.PluginBase):
 
     def validateDeviceConfigUi(self, values_dict, type_id, dev_id):
         """
-        Validate the device settings with the model class so invalid values aren't saved.
+        Validate the device settings with the model class so invalid values aren't
+        saved, and warn once about device settings that weren't written.
 
-        :param values_dict:
-        :param type_id:
-        :param dev_id:
-        :return:
+        Saving doesn't send device settings, and closedDeviceConfigUi replaces
+        unwritten ones with the device's values, so the first Save with unwritten
+        settings is refused with an alert listing them. Saving again with the same
+        unwritten settings and values discards them; a changed value warns again.
+
+        :param values_dict: The settings dialog values.
+        :param type_id: The device type.
+        :param dev_id: The device the dialog is for.
+        :return: Whether to save, the values, and the errors to show.
         """
         # Component devices don't have a model class and are saved as entered
         model_class = self.device_registry.for_type_id(type_id)
         errors = model_class.validate_config_ui(values_dict) if model_class else {}
+        if errors:
+            return False, values_dict, indigo.Dict(errors)
 
-        return len(errors) == 0, values_dict, indigo.Dict(errors)
+        unwritten = self.unwritten_settings(values_dict, dev_id)
+        if unwritten and self.unwritten_warnings.get(dev_id) != unwritten:
+            self.unwritten_warnings[dev_id] = unwritten
+            alert = (
+                "These settings haven't been written to the device, and will be "
+                "replaced with its values when this dialog closes:\n\n"
+                + "\n".join(unwritten)
+                + "\n\nPress Write Configuration to send them, or Save again to "
+                "discard them."
+            )
+            return False, values_dict, indigo.Dict({"showAlertText": alert})
+
+        return True, values_dict, indigo.Dict()
+
+    def unwritten_settings(self, values_dict, dev_id):
+        """
+        Find the settings in a device's dialog that haven't been written.
+
+        :param values_dict: The settings dialog values.
+        :param dev_id: The device the dialog is for.
+        :return: The value of each unwritten setting, keyed by config key with the
+            dialog section on a Shelly's own device, such as
+            {"WiFi: roam.interval": 45}.
+        """
+        unwritten = {}
+        for component in self.device_components(dev_id):
+            section = component.config_section_name
+            for key, value in component.unwritten_changes(values_dict).items():
+                unwritten[f"{section}: {key}" if section else key] = value
+        return unwritten
 
     def closedDeviceConfigUi(self, values_dict, user_cancelled, type_id, dev_id):
         """
@@ -597,12 +638,25 @@ class Plugin(indigo.PluginBase):
         :return: None
         """
 
-        for shelly in self.shellies.values():
-            if not isinstance(shelly, Shelly):
-                continue
-            for component in shelly.components:
-                if component.device_id == dev_id:
-                    component.get_config()
+        self.unwritten_warnings.pop(dev_id, None)
+        for component in self.device_components(dev_id):
+            component.get_config()
+
+    def device_components(self, dev_id):
+        """
+        Find the components whose settings are in a device's dialog.
+
+        :param dev_id: The Indigo device.
+        :return: The components on that device: the component a component device was
+            created for, or the system components for a Shelly's own device.
+        """
+        return [
+            component
+            for shelly in self.shellies.values()
+            if isinstance(shelly, Shelly)
+            for component in shelly.components
+            if component.device_id == dev_id
+        ]
 
     def validate_event_config_ui(self, values_dict: dict, type_id: str, event_id: int):
         """
