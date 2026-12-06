@@ -191,8 +191,9 @@ class Component:
         accepts it without an error and ignores it.
 
         :param values_dict: The settings dialog values.
-        :return: Errors for the dialog, keyed by field id, with showAlertText for an
-            alert, or an empty dict when the write was sent or had nothing to send.
+        :return: Errors for the dialog, keyed by field id so the fields are highlighted,
+            or showAlertText when the config hasn't been read and there's no field to
+            highlight. Empty when the write was sent or had nothing to send.
         """
         if not self.reported_config_keys:
             message = f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
@@ -204,12 +205,10 @@ class Component:
         if errors:
             details = "; ".join(f"{key} {message}" for key, message in errors.items())
             self.logger.error(f'"{self.device.name}" {details}; nothing was written')
-            dialog_errors = {
+            return {
                 self.config_prop(key, self.config_fields[key]): f"{key} {message}"
                 for key, message in errors.items()
             }
-            dialog_errors["showAlertText"] = f"Nothing was written: {details}."
-            return dialog_errors
 
         changed = self.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
