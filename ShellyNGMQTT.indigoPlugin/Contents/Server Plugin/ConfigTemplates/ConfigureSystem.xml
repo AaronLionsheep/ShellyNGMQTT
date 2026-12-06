@@ -10,7 +10,7 @@
 		<Label>Device Name:</Label>
 	</Field>
 
-	<Field type="checkbox" id="device-eco-mode" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="system">
+	<Field type="checkbox" id="system-device-eco-mode" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="system">
 		<Label>Eco Mode:</Label>
 		<Description>Decrease power consumption</Description>
 	</Field>

@@ -52,7 +52,7 @@ class HT_UI(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        config_props = {"temperature-unit": config.get("temperature_unit", "C")}
+        config_props = {"ht-ui-temperature-unit": config.get("temperature_unit", "C")}
 
         props = self.shelly.device.pluginProps
         props.update(config_props)

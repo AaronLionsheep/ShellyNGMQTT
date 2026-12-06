@@ -15,6 +15,11 @@
 		<Label>Ignored on firmware 2.0+, which enables bluetooth automatically.</Label>
 	</Field>
 
+    <Field type="checkbox" id="ble-rpc-enable" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="ble">
+		<Label>RPC:</Label>
+		<Description>if the device accepts commands over bluetooth</Description>
+	</Field>
+
 	<Field id="ble-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="ble"/>
 
 	<Field id="ble-config-write-help" type="label" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="ble">
