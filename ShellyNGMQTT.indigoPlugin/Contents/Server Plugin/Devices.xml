@@ -1705,8 +1705,14 @@
 			<Field id="in-mode-flip-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Flip: change of the state of the input causes change of the state of the switch (e.g. when input is toggled the switch is also)</Label>
 			</Field>
+			<Field id="in-mode-activate-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Activate: each input trigger turns the light on, and restarts the auto-off timer if one is set (designed for PIR sensors)</Label>
+			</Field>
 			<Field id="in-mode-detached-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Detached: the state of the input doesn't affect the state of the switch (fully independent)</Label>
+			</Field>
+			<Field id="in-mode-dim-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Dim: short press toggles the light, long press dims it, alternating between up and down with each long press; available only when the input is button type</Label>
 			</Field>
 			<Field id="in-mode-dual-dim-help" type="label" alignWithControl="true" fontColor="darkgray">
 				<Label>Dual Dim: short press toggles the light, long press dims up or down depending on which button is pressed; available only when the inputs are button type</Label>
