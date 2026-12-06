@@ -41,6 +41,7 @@ class TestSystem:
             "system-location-lat": "40.7",
             "system-location-lon": "-74.0",
             "system-debug-mqtt": True,
+            "system-debug-websocket": False,
             "system-debug-udp-address": "192.168.1.10:514",
         }
         assert System.config_from_props(props, set()) == {
@@ -48,7 +49,7 @@ class TestSystem:
             "location": {"tz": "America/New_York", "lat": 40.7, "lon": -74},
             "debug": {
                 "mqtt": {"enable": True},
-                "websocket": {"enable": True},
+                "websocket": {"enable": False},
                 "udp": {"addr": "192.168.1.10:514"},
             },
         }
@@ -199,9 +200,19 @@ class TestWiFiChangedConfig:
         assert WiFi.changed_config(new, old) == {"roam": {"interval": 60}}
 
 
-def test_ble():
-    """The BLE enable setting is sent as the only SetConfig key"""
-    assert BLE.config_from_props({"ble-enable": True}, set()) == {"enable": True}
+class TestBLE:
+    def test_rpc_enable(self):
+        """Firmware 2.0+ only has rpc.enable, so the removed top-level enable isn't sent"""
+        props = {"ble-enable": True, "ble-rpc-enable": False}
+        assert BLE.config_from_props(props, {"rpc"}) == {"rpc": {"enable": False}}
+
+    def test_enable_before_2_0(self):
+        """Older firmware still reports enable, which turns bluetooth on for BLU relay"""
+        props = {"ble-enable": True, "ble-rpc-enable": False}
+        assert BLE.config_from_props(props, {"enable", "rpc"}) == {
+            "enable": True,
+            "rpc": {"enable": False},
+        }
 
 
 def test_ht_ui():

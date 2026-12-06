@@ -23,12 +23,18 @@ class BLE(Component):
         """
         Build the BLE config from the device's settings.
 
+        Firmware 2.0+ removed the top-level enable key and keeps bluetooth on, so
+        enable is only sent to a device that reported it.
+
         :param props: The settings dialog values.
-        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
+        :param reported_config_keys: The config keys the device returned from GetConfig.
         :return: The config for BLE.SetConfig.
         """
 
-        return {"enable": props.get("ble-enable")}
+        config = {"rpc": {"enable": props.get("ble-rpc-enable")}}
+        if "enable" in reported_config_keys:
+            config["enable"] = props.get("ble-enable")
+        return config
 
     def get_config(self):
         """
@@ -52,7 +58,11 @@ class BLE(Component):
             self.log_rpc_error("read configuration", error)
             return
 
-        config_props = {"ble-enable": config.get("enable", False)}
+        self.reported_config_keys = frozenset(config)
+        config_props = {
+            "ble-enable": config.get("enable", False),
+            "ble-rpc-enable": config.get("rpc", {}).get("enable", False),
+        }
 
         props = self.shelly.device.pluginProps
         props.update(config_props)
