@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
+from typing import ClassVar
 
-from ..component import Component
+from ..component import Component, ConfigField
 
 
 class System(Component):
@@ -10,6 +11,19 @@ class System(Component):
 
     component_type = "sys"
     device_type_id = ""
+    config_prop_prefix = "system-"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "device.name": ConfigField(nullable=True),
+        "device.eco_mode": ConfigField(bool),
+        "device.mac": ConfigField(read_only=True, prop="system-device-mac-address"),
+        "device.fw_id": ConfigField(read_only=True, prop="system-device-firmware"),
+        "location.tz": ConfigField(nullable=True, prop="system-location-timezone"),
+        "location.lat": ConfigField(float, nullable=True),
+        "location.lon": ConfigField(float, nullable=True),
+        "debug.mqtt.enable": ConfigField(bool, prop="system-debug-mqtt"),
+        "debug.websocket.enable": ConfigField(bool, prop="system-debug-websocket"),
+        "debug.udp.addr": ConfigField(nullable=True, prop="system-debug-udp-address"),
+    }
 
     def __init__(self, shelly):
         """
@@ -23,34 +37,17 @@ class System(Component):
         self._last_ntp_sync_ts: float = None
 
     @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
+    def props_from_config(cls, config) -> dict:
         """
-        Build the system config from the device's settings.
+        Build the device's props from a GetConfig response, adding the firmware
+        version that Indigo shows for the device.
 
-        Blank text fields are sent as None to clear them on the device. The latitude
-        and longitude are sent as numbers, or None when blank.
-
-        :param props: The settings dialog values.
-        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
-        :return: The config for Sys.SetConfig.
+        :param config: The config the device returned from GetConfig.
+        :return: The props to save on the device.
         """
-
-        return {
-            "device": {
-                "name": props.get("system-device-name") or None,
-                "eco_mode": props.get("system-device-eco-mode"),
-            },
-            "location": {
-                "tz": props.get("system-location-timezone") or None,
-                "lat": cls.number_from_prop(props.get("system-location-lat", "")),
-                "lon": cls.number_from_prop(props.get("system-location-lon", "")),
-            },
-            "debug": {
-                "mqtt": {"enable": props.get("system-debug-mqtt")},
-                "websocket": {"enable": props.get("system-debug-websocket")},
-                "udp": {"addr": props.get("system-debug-udp-address") or None},
-            },
-        }
+        props = super().props_from_config(config)
+        props["version"] = config.get("device", {}).get("fw_id", "").split("/")[-1]
+        return props
 
     def get_config(self):
         """
@@ -63,47 +60,18 @@ class System(Component):
 
     def process_config(self, config, error=None):
         """
-        A method that processes the configuration message.
+        Save a GetConfig response as the device's props, and its firmware as a state.
 
-        :param config: The returned configuration data.
-        :param error: Any errors.
+        :param config: The config the device returned from GetConfig.
+        :param error: The RPC error, if the read failed.
         :return: None
         """
 
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        lat = config.get("location", {}).get("lat")
-        lon = config.get("location", {}).get("lon")
-        config_props = {
-            "system-device-name": config.get("device", {}).get("name", ""),
-            "system-device-eco-mode": config.get("device", {}).get("eco_mode", ""),
-            "system-device-mac-address": config.get("device", {}).get("mac", ""),
-            "system-device-firmware": config.get("device", {}).get("fw_id", ""),
-            "system-location-timezone": config.get("location", {}).get("tz", ""),
-            # Numbers are saved as text, because Indigo stores number props at
-            # 32-bit precision and the location would be written back changed
-            "system-location-lat": "" if lat is None else str(lat),
-            "system-location-lon": "" if lon is None else str(lon),
-            "system-debug-mqtt": config.get("debug", {})
-            .get("mqtt", {})
-            .get("enable", ""),
-            "system-debug-websocket": config.get("debug", {})
-            .get("websocket", {})
-            .get("enable", ""),
-            "system-debug-udp-address": config.get("debug", {})
-            .get("udp", {})
-            .get("addr", ""),
-            "version": config.get("device", {}).get("fw_id", "").split("/")[-1],
-        }
-
-        props = self.shelly.device.pluginProps
-        props.update(config_props)
-        self.shelly.device.replacePluginPropsOnServer(props)
-        self.shelly.device.updateStateOnServer(
-            "current-firmware", config.get("device", {}).get("fw_id", "")
-        )
+        super().process_config(config, error)
+        if not error:
+            self.device.updateStateOnServer(
+                "current-firmware", config.get("device", {}).get("fw_id", "")
+            )
 
     def set_config(self, config):
         """

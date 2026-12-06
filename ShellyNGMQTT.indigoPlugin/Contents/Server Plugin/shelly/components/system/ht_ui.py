@@ -1,4 +1,6 @@
-from ..component import Component
+from typing import ClassVar
+
+from ..component import Component, ConfigField
 
 
 class HT_UI(Component):
@@ -8,6 +10,10 @@ class HT_UI(Component):
 
     component_type = "ht_ui"
     device_type_id = ""
+    config_prop_prefix = "ht-ui-"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "temperature_unit": ConfigField(),
+    }
 
     def __init__(self, shelly):
         """
@@ -18,18 +24,6 @@ class HT_UI(Component):
 
         super().__init__(shelly)
 
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the H&T display config from the device's settings.
-
-        :param props: The settings dialog values.
-        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
-        :return: The config for HT_UI.SetConfig.
-        """
-
-        return {"temperature_unit": props.get("ht-ui-temperature-unit")}
-
     def get_config(self):
         """
         Get the configuration of the HT_UI.
@@ -38,25 +32,6 @@ class HT_UI(Component):
         """
 
         self.shelly.publish_rpc("HT_UI.GetConfig", {}, callback=self.process_config)
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        config_props = {"ht-ui-temperature-unit": config.get("temperature_unit", "C")}
-
-        props = self.shelly.device.pluginProps
-        props.update(config_props)
-        self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """
