@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.5.2](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.1...v1.5.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* add Activate and Dim help to the light Input Mode ([#317](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/317)) ([21f4555](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/21f4555b1a0d45e61811196540030bc5d4febdb9))
+* add cycle and activate to switch In Mode menu ([#295](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/295)) ([2e13f16](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2e13f16d798991091e7a975595f6fe5a59fc8880))
+* add dual_dim and toggle to light config menus ([#296](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/296)) ([d3b0aa8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/d3b0aa85cf76de6641de12d155c3279044c159dd))
+* add write configuration handlers for light, temperature, and humidity ([#308](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/308)) ([3381087](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/33810877da9fa1c98b2acb4e98a4bd3100b768fc))
+* clear a Wi-Fi station's password when Open Network is ticked or its SSID is cleared ([#320](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/320)) ([3768c33](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3768c33a272c95792face513929a5c328996604e))
+* correct the switch Input ID help text ([#292](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/292)) ([bd3b29b](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/bd3b29b1cd6c7e54d97e3a3669ed836ce76191cc))
+* don't send cover in_mode when no input is linked ([#293](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/293)) ([9a66fa8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/9a66fa8e3b674984f0dd5686a256c5d28f34f787))
+* highlight settings that can't be written in the settings dialog ([#323](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/323)) ([696fa47](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/696fa47614278122ba8894d1b994c072eea44b03))
+* log when a configuration write succeeds or needs a restart, with the settings sent ([#323](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/323)) ([696fa47](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/696fa47614278122ba8894d1b994c072eea44b03))
+* only send switch config keys the device reports ([#291](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/291)) ([5b95efe](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/5b95efee251a0fe60528a39c6f196de47ceb47b3))
+* read and write the right keys in the System, H&T UI, and BLE dialogs ([#315](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/315)) ([fde4776](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/fde4776d4f6a968e53b6182a1665287adb285216))
+* refuse number settings that aren't numbers instead of reporting them as written ([#323](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/323)) ([696fa47](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/696fa47614278122ba8894d1b994c072eea44b03))
+* refuse Wi-Fi passwords the device would ignore ([#320](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/320)) ([3768c33](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3768c33a272c95792face513929a5c328996604e))
+* show dots in Wi-Fi password fields when the device has a password saved ([#320](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/320)) ([3768c33](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3768c33a272c95792face513929a5c328996604e))
+* use a valid default for switch and light Initial State ([#297](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/297)) ([6df5b63](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df5b6322cdeae451300694ed770d42e78353fe5))
+* warn when settings are written before the config has been read ([#316](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/316)) ([84fa6a3](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/84fa6a3ef4da62f71201a013d7318a0f65c1bbe8))
+
+
+### Miscellaneous Chores
+
+* add device roadmap workflow ([#300](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/300)) ([e2752bf](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/e2752bf0362439d24280e2f4b024b685a5e2082a))
+* **deps:** update astral-sh/setup-uv action to v10.4.2 ([#289](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/289)) ([5da583a](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/5da583a43782a3619ec8d77e74c0bd6bb10bbc5f))
+* use config_fields tables for the system components ([#318](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/318)) ([7eeb807](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/7eeb807c81f259d46ceb063c07160346e478f509))
+
 ## [1.5.1](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.0...v1.5.1) (2026-12-03)
 
 
