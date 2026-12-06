@@ -638,6 +638,14 @@ class Plugin(indigo.PluginBase):
             show when settings are invalid or unwritten.
         """
         unwritten = self.unwritten_settings(values_dict, dev_id)
+        # TEMP DEBUG (issue-326): remove once the section callback is understood
+        self.logger.info(
+            f"settings_section_changed: section={values_dict.get('settings-section')!r} "
+            f"previous={self.dialog_sections.get(dev_id)!r} "
+            f"dialog roam={values_dict.get('wifi-roaming-interval')!r} "
+            f"device roam={getattr(indigo.devices.get(dev_id), 'pluginProps', {}).get('wifi-roaming-interval')!r} "
+            f"unwritten={unwritten} warned={self.unwritten_warnings.get(dev_id)}"
+        )
         if not unwritten or self.unwritten_warnings.get(dev_id) == unwritten:
             self.dialog_sections[dev_id] = values_dict["settings-section"]
             return values_dict
