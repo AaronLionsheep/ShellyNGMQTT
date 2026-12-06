@@ -337,6 +337,7 @@ class TestWiFiConfigErrors:
             **WIFI_PROPS,
             "wifi-roaming-rssi-threshold": "x",
             "wifi-1-password": "a",
+            "wifi-2-ssid": "Backup",
             "wifi-2-open-network": False,
             "wifi-2-password": "b",
         }
