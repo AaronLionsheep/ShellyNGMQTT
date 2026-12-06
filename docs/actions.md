@@ -51,5 +51,5 @@ For example, a weekly schedule could run Check for Device Updates on each device
 
 ## Not Supported
 
-- **Resetting energy totals.** Indigo's energy reset action doesn't reset the energy counter on the Shelly. <!-- TODO: confirm, no EnergyReset handling found -->
+- **Resetting energy totals.** Indigo's energy reset action has no effect. The energy total always comes from the Shelly's own counter, which the plugin doesn't reset.
 - **Updating BLU firmware.** BLU devices are updated with the Shelly app.
