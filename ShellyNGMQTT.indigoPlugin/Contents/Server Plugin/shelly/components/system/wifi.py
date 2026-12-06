@@ -1,4 +1,6 @@
-from ..component import Component
+from typing import ClassVar
+
+from ..component import Component, ConfigField
 
 
 class WiFi(Component):
@@ -8,6 +10,33 @@ class WiFi(Component):
 
     component_type = "wifi"
     device_type_id = ""
+    config_prop_prefix = "wifi-"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "ap.ssid": ConfigField(nullable=True),
+        "ap.pass": ConfigField(write_only=True, prop="wifi-ap-password"),
+        "ap.is_open": ConfigField(bool, prop="wifi-ap-open-network"),
+        "ap.enable": ConfigField(bool),
+        "sta.ssid": ConfigField(nullable=True, prop="wifi-1-ssid"),
+        "sta.pass": ConfigField(write_only=True, prop="wifi-1-password"),
+        "sta.is_open": ConfigField(bool, read_only=True, prop="wifi-1-open-network"),
+        "sta.enable": ConfigField(bool, prop="wifi-1-enable"),
+        "sta.ipv4mode": ConfigField(prop="wifi-1-ipv4-mode"),
+        "sta.ip": ConfigField(nullable=True, prop="wifi-1-ip-address"),
+        "sta.netmask": ConfigField(nullable=True, prop="wifi-1-network-mask"),
+        "sta.gw": ConfigField(nullable=True, prop="wifi-1-gateway"),
+        "sta.nameserver": ConfigField(nullable=True, prop="wifi-1-nameserver"),
+        "sta1.ssid": ConfigField(nullable=True, prop="wifi-2-ssid"),
+        "sta1.pass": ConfigField(write_only=True, prop="wifi-2-password"),
+        "sta1.is_open": ConfigField(bool, read_only=True, prop="wifi-2-open-network"),
+        "sta1.enable": ConfigField(bool, prop="wifi-2-enable"),
+        "sta1.ipv4mode": ConfigField(prop="wifi-2-ipv4-mode"),
+        "sta1.ip": ConfigField(nullable=True, prop="wifi-2-ip-address"),
+        "sta1.netmask": ConfigField(nullable=True, prop="wifi-2-network-mask"),
+        "sta1.gw": ConfigField(nullable=True, prop="wifi-2-gateway"),
+        "sta1.nameserver": ConfigField(nullable=True, prop="wifi-2-nameserver"),
+        "roam.rssi_thr": ConfigField(float, prop="wifi-roaming-rssi-threshold"),
+        "roam.interval": ConfigField(float, prop="wifi-roaming-interval"),
+    }
 
     def __init__(self, shelly):
         """
@@ -17,56 +46,6 @@ class WiFi(Component):
         """
 
         super().__init__(shelly)
-
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the wifi config from the device's settings.
-
-        A blank password is left out, because reading the config never fills in the
-        password, so sending it would clear the saved one. Blank station SSIDs and
-        addresses are sent as None to clear them on the device. The roaming threshold
-        and interval are sent as numbers, and left out when blank.
-
-        :param props: The settings dialog values.
-        :param reported_config_keys: Unused; every system setting in the dialog is always sent.
-        :return: The config for WiFi.SetConfig.
-        """
-
-        config = {
-            "ap": {
-                "ssid": props.get("wifi-ap-ssid"),
-                "pass": props.get("wifi-ap-password"),
-                "is_open": props.get("wifi-ap-open-network"),
-                "enable": props.get("wifi-ap-enable"),
-            },
-            "roam": {},
-        }
-        for key, prop in (
-            ("rssi_thr", "wifi-roaming-rssi-threshold"),
-            ("interval", "wifi-roaming-interval"),
-        ):
-            value = cls.number_from_prop(props.get(prop, ""))
-            if value is not None:
-                config["roam"][key] = value
-        for key, prefix in (("sta", "wifi-1"), ("sta1", "wifi-2")):
-            config[key] = {
-                "ssid": props.get(f"{prefix}-ssid") or None,
-                "pass": props.get(f"{prefix}-password"),
-                "is_open": props.get(f"{prefix}-open-network"),
-                "enable": props.get(f"{prefix}-enable"),
-                "ipv4mode": props.get(f"{prefix}-ipv4-mode"),
-                "ip": props.get(f"{prefix}-ip-address") or None,
-                "netmask": props.get(f"{prefix}-network-mask") or None,
-                "gw": props.get(f"{prefix}-gateway") or None,
-                "nameserver": props.get(f"{prefix}-nameserver") or None,
-            }
-
-        for key in ("ap", "sta", "sta1"):
-            if not config[key]["pass"]:
-                del config[key]["pass"]
-
-        return config
 
     @classmethod
     def changed_config(cls, new, old) -> dict:
@@ -83,7 +62,7 @@ class WiFi(Component):
         """
         changed = super().changed_config(new, old)
         for key in ("ap", "sta", "sta1"):
-            if "pass" in changed.get(key, {}):
+            if "pass" in changed.get(key, {}) and "ssid" in new[key]:
                 changed[key]["ssid"] = new[key]["ssid"]
         return changed
 
@@ -95,58 +74,6 @@ class WiFi(Component):
         """
 
         self.shelly.publish_rpc("WiFi.GetConfig", {}, callback=self.process_config)
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        rssi_thr = config.get("roam", {}).get("rssi_thr")
-        interval = config.get("roam", {}).get("interval")
-        config_props = {
-            # AP
-            "wifi-ap-ssid": config.get("ap", {}).get("ssid", ""),
-            "wifi-ap-password": "",  # Never save the password
-            "wifi-ap-open-network": config.get("ap", {}).get("is_open", False),
-            "wifi-ap-enable": config.get("ap", {}).get("enable", ""),
-            # WiFi 1
-            "wifi-1-ssid": config.get("sta", {}).get("ssid", ""),
-            "wifi-1-password": "",  # Never save the password
-            "wifi-1-open-network": config.get("sta", {}).get("is_open", False),
-            "wifi-1-enable": config.get("sta", {}).get("enable", ""),
-            "wifi-1-ipv4-mode": config.get("sta", {}).get("ipv4mode", ""),
-            "wifi-1-ip-address": config.get("sta", {}).get("ip", ""),
-            "wifi-1-network-mask": config.get("sta", {}).get("netmask", ""),
-            "wifi-1-gateway": config.get("sta", {}).get("gw", ""),
-            "wifi-1-nameserver": config.get("sta", {}).get("nameserver", ""),
-            # WiFi 2
-            "wifi-2-ssid": config.get("sta1", {}).get("ssid", ""),
-            "wifi-2-password": "",  # Never save the password
-            "wifi-2-open-network": config.get("sta1", {}).get("is_open", False),
-            "wifi-2-enable": config.get("sta1", {}).get("enable", ""),
-            "wifi-2-ipv4-mode": config.get("sta1", {}).get("ipv4mode", ""),
-            "wifi-2-ip-address": config.get("sta1", {}).get("ip", ""),
-            "wifi-2-network-mask": config.get("sta1", {}).get("netmask", ""),
-            "wifi-2-gateway": config.get("sta1", {}).get("gw", ""),
-            "wifi-2-nameserver": config.get("sta1", {}).get("nameserver", ""),
-            # Roaming
-            # Numbers are saved as text, because Indigo stores number props at
-            # 32-bit precision
-            "wifi-roaming-rssi-threshold": "" if rssi_thr is None else str(rssi_thr),
-            "wifi-roaming-interval": "" if interval is None else str(interval),
-        }
-
-        props = self.shelly.device.pluginProps
-        props.update(config_props)
-        self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """

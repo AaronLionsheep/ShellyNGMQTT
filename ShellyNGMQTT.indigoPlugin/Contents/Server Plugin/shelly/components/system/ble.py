@@ -1,4 +1,6 @@
-from ..component import Component
+from typing import ClassVar
+
+from ..component import Component, ConfigField
 
 
 class BLE(Component):
@@ -8,6 +10,13 @@ class BLE(Component):
 
     component_type = "ble"
     device_type_id = ""
+    config_prop_prefix = "ble-"
+    # Firmware 2.0+ removed the top-level enable and keeps bluetooth on, so enable
+    # is only sent to older firmware, which reports it
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "enable": ConfigField(bool),
+        "rpc.enable": ConfigField(bool),
+    }
 
     def __init__(self, shelly):
         """
@@ -18,24 +27,6 @@ class BLE(Component):
 
         super().__init__(shelly)
 
-    @classmethod
-    def config_from_props(cls, props, reported_config_keys) -> dict:
-        """
-        Build the BLE config from the device's settings.
-
-        Firmware 2.0+ removed the top-level enable key and keeps bluetooth on, so
-        enable is only sent to a device that reported it.
-
-        :param props: The settings dialog values.
-        :param reported_config_keys: The config keys the device returned from GetConfig.
-        :return: The config for BLE.SetConfig.
-        """
-
-        config = {"rpc": {"enable": props.get("ble-rpc-enable")}}
-        if "enable" in reported_config_keys:
-            config["enable"] = props.get("ble-enable")
-        return config
-
     def get_config(self):
         """
         Get the configuration of the BLE.
@@ -44,29 +35,6 @@ class BLE(Component):
         """
 
         self.shelly.publish_rpc("BLE.GetConfig", {}, callback=self.process_config)
-
-    def process_config(self, config, error=None):
-        """
-        A method that processes the configuration message.
-
-        :param config: The returned configuration data.
-        :param error: Any errors.
-        :return: None
-        """
-
-        if error:
-            self.log_rpc_error("read configuration", error)
-            return
-
-        self.reported_config_keys = frozenset(config)
-        config_props = {
-            "ble-enable": config.get("enable", False),
-            "ble-rpc-enable": config.get("rpc", {}).get("enable", False),
-        }
-
-        props = self.shelly.device.pluginProps
-        props.update(config_props)
-        self.shelly.device.replacePluginPropsOnServer(props)
 
     def set_config(self, config):
         """

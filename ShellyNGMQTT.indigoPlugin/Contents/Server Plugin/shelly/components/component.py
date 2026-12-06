@@ -13,7 +13,12 @@ class ConfigField:
     nullable: bool = False
     """Send a blank value as None instead of leaving the key out"""
     prop: str | None = None
-    """The dialog field id, when it isn't the key with "_" replaced by "-" """
+    """The full dialog field id, when it isn't the one config_prop derives from the key"""
+    read_only: bool = False
+    """Shown in the dialog but never sent"""
+    write_only: bool = False
+    """Never returned by GetConfig, so the dialog field is always left blank, and the
+    value is sent only when it isn't blank"""
 
 
 class Component:
@@ -24,7 +29,11 @@ class Component:
     component_type = None
     device_type_id = None
     config_fields: ClassVar[dict[str, ConfigField]] = {}
-    """The SetConfig keys that config_from_props can send, and how to send them"""
+    """The SetConfig keys that config_from_props can send, and how to send them. A
+    dotted key like "device.name" is a key nested in a section of the config."""
+    config_prop_prefix: ClassVar[str] = ""
+    """Put before every derived dialog field id, for components that share the props
+    of another device"""
 
     @classmethod
     def plugin_props(cls) -> dict:
@@ -38,6 +47,38 @@ class Component:
         return {"SupportsStatusRequest": True}
 
     @classmethod
+    def config_prop(cls, key, field) -> str:
+        """
+        Find the dialog field id for a config field.
+
+        :param key: The field's key in config_fields, such as "device.eco_mode".
+        :param field: The field's ConfigField.
+        :return: The field's prop, or else the prefix and the key with "_" and "."
+            replaced by "-", such as "system-device-eco-mode".
+        """
+        if field.prop:
+            return field.prop
+        return cls.config_prop_prefix + key.replace("_", "-").replace(".", "-")
+
+    @staticmethod
+    def flatten_config(config, prefix="") -> dict:
+        """
+        Flatten a nested config into the dotted path of each value.
+
+        :param config: A config as GetConfig returns it.
+        :param prefix: The path of the section being flattened, ending in ".".
+        :return: The values keyed by dotted path, such as {"debug.mqtt.enable": True}.
+            Lists and None are values, and empty sections are left out.
+        """
+        flat = {}
+        for key, value in config.items():
+            if isinstance(value, dict):
+                flat.update(Component.flatten_config(value, f"{prefix}{key}."))
+            else:
+                flat[f"{prefix}{key}"] = value
+        return flat
+
+    @classmethod
     def config_from_props(cls, props, reported_config_keys) -> dict:
         """
         Build the config to send with SetConfig from the device's settings.
@@ -47,25 +88,37 @@ class Component:
         device doesn't have is never sent. Numbers go through number_from_prop, so text
         that isn't a number is sent as typed and the device's error is logged. A blank
         value is sent as None when the field is nullable, and otherwise a blank number
-        is left out so the device keeps its value.
+        is left out so the device keeps its value. Read-only fields are never sent, and
+        write-only fields are sent only when they aren't blank, because the device
+        never reports them. Dotted keys are sent nested in their sections.
 
         :param props: The settings dialog values (or pluginProps).
-        :param reported_config_keys: The config keys the device returned from GetConfig.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
         :return: The config for the component's SetConfig RPC.
         """
         config = {}
         for key, field in cls.config_fields.items():
-            if key not in reported_config_keys:
+            if field.read_only:
                 continue
             default = False if field.type is bool else ""
-            value = props.get(field.prop or key.replace("_", "-"), default)
+            value = props.get(cls.config_prop(key, field), default)
+            if field.write_only:
+                if value in ("", None):
+                    continue
+            elif key not in reported_config_keys:
+                continue
             if field.type is float:
                 value = cls.number_from_prop(value)
                 if value is None and not field.nullable:
                     continue
             elif field.nullable and value in ("", None):
                 value = None
-            config[key] = value
+            *sections, name = key.split(".")
+            section = config
+            for section_key in sections:
+                section = section.setdefault(section_key, {})
+            section[name] = value
         return config
 
     @classmethod
@@ -78,20 +131,25 @@ class Component:
         precision and a value like 38.4732 would come back as 38.47320175170898 and
         reach the device changed. A key the device didn't report gets a blank value
         (False for a bool), and a null on a nullable field is saved as "" so the
-        dialog shows a blank field.
+        dialog shows a blank field. Write-only fields are always saved blank, so a
+        typed password isn't kept. Dotted keys are read from their sections.
 
         :param config: The config the device returned from GetConfig.
         :return: The props to save on the device.
         """
+        flat = cls.flatten_config(config)
         props = {}
         for key, field in cls.config_fields.items():
+            if field.write_only:
+                props[cls.config_prop(key, field)] = ""
+                continue
             default = False if field.type is bool else ""
-            value = config.get(key, default)
+            value = flat.get(key, default)
             if value is None and field.nullable:
                 value = ""
             elif field.type is float and isinstance(value, (int, float)):
                 value = str(value)
-            props[field.prop or key.replace("_", "-")] = value
+            props[cls.config_prop(key, field)] = value
         return props
 
     @classmethod
@@ -132,7 +190,7 @@ class Component:
         :param values_dict: The settings dialog values.
         :return: None
         """
-        if self.config_fields and not self.reported_config_keys:
+        if not self.reported_config_keys:
             self.logger.warning(
                 f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
             )
@@ -184,8 +242,8 @@ class Component:
         self.shelly = shelly
         self.device_id = device_id if device_id is not None else shelly.device_id
         self.logger = shelly.logger
-        # The keys of the GetConfig response, which config_from_props uses to only
-        # send keys the device has
+        # The dotted paths of the GetConfig response's values, which config_from_props
+        # uses to only send keys the device has
         self.reported_config_keys = frozenset()
 
     @property
@@ -352,7 +410,7 @@ class Component:
             self.log_rpc_error("read configuration", error)
             return
 
-        self.reported_config_keys = frozenset(config)
+        self.reported_config_keys = frozenset(self.flatten_config(config))
         props = self.device.pluginProps
         props.update(self.props_from_config(config))
         self.device.replacePluginPropsOnServer(props)
