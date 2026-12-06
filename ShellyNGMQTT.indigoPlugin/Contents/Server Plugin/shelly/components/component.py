@@ -33,11 +33,11 @@ class Component:
     """The SetConfig keys that config_from_props can send, and how to send them. A
     dotted key like "device.name" is a key nested in a section of the config."""
     config_prop_prefix: ClassVar[str] = ""
+    """Put before every derived dialog field id, for components that share the props
+    of another device"""
     config_section_name: ClassVar[str | None] = None
     """The settings dialog section holding the component's fields, to name them in
     messages, or None for a component with its own dialog"""
-    """Put before every derived dialog field id, for components that share the props
-    of another device"""
 
     @classmethod
     def plugin_props(cls) -> dict:

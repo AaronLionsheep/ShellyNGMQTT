@@ -904,6 +904,84 @@ class TestUnwrittenChanges:
         assert SHELLY_DEVICE_ID not in plugin.unwritten_warnings
 
 
+class TestSettingsSectionChanged:
+    def choose(self, plugin, section, **values):
+        """Choose a section in the Shelly's Configuration Section menu"""
+        return plugin.settings_section_changed(
+            indigo.Dict({"settings-section": section, **values}),
+            "shelly-plus-1",
+            SHELLY_DEVICE_ID,
+        )
+
+    def test_nothing_unwritten(self, plugin, shelly):
+        """With every setting written, the dialog switches to the chosen section"""
+        values = self.choose(plugin, "ble")
+
+        assert values["settings-section"] == "ble"
+        assert plugin.dialog_sections[SHELLY_DEVICE_ID] == "ble"
+
+    def test_unwritten_stays(self, plugin, shelly):
+        """Unwritten settings keep the dialog on the section they're in, since Indigo drops edits in a hidden section"""
+        self.choose(plugin, "wifi")
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+
+        values, errors = self.choose(plugin, "system")
+
+        assert values["settings-section"] == "wifi"
+        assert "WiFi: roam.interval" in errors["showAlertText"]
+        assert list(errors) == ["showAlertText"]
+
+    def test_invalid_highlighted(self, plugin, shelly):
+        """Settings Write would refuse are highlighted in the section that's put back, as Write highlights them"""
+        self.choose(plugin, "wifi")
+        wifi = shelly.system_components["wifi"]
+        wifi.reported_config_keys = frozenset({"roam.interval"})
+        wifi.unwritten = ["roam.interval"]
+
+        values, errors = self.choose(
+            plugin, "system", **{"wifi-roaming-interval": "soon"}
+        )
+
+        assert values["settings-section"] == "wifi"
+        assert errors["wifi-roaming-interval"] == "roam.interval must be a number"
+        assert "WiFi: roam.interval" in errors["showAlertText"]
+
+    def test_choose_again_discards(self, plugin, shelly):
+        """Choosing another section again with the same unwritten settings switches, discarding them"""
+        self.choose(plugin, "wifi")
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        self.choose(plugin, "system")
+
+        values = self.choose(plugin, "system")
+
+        assert values["settings-section"] == "system"
+
+    def test_opened_section(self, plugin, shelly):
+        """Before any switch, the dialog goes back to the section it opened on, which was saved with the device"""
+        props = indigo.Dict({"settings-section": "ble"})
+        values, errors = plugin.getDeviceConfigUiValues(
+            props, "shelly-plus-1", SHELLY_DEVICE_ID
+        )
+        assert values is props
+        assert len(errors) == 0
+        shelly.system_components["ble"].unwritten = ["rpc.enable"]
+
+        values, _ = self.choose(plugin, "wifi")
+
+        assert values["settings-section"] == "ble"
+
+    def test_close_forgets_section(self, plugin, shelly):
+        """Closing the dialog forgets its section and warning, so the next dialog starts fresh"""
+        self.choose(plugin, "wifi")
+        shelly.system_components["wifi"].unwritten = ["roam.interval"]
+        self.choose(plugin, "system")
+
+        plugin.closedDeviceConfigUi({}, True, "shelly-plus-1", SHELLY_DEVICE_ID)
+
+        assert SHELLY_DEVICE_ID not in plugin.dialog_sections
+        assert SHELLY_DEVICE_ID not in plugin.unwritten_warnings
+
+
 class TestClosedDeviceConfigUi:
     @pytest.mark.parametrize("cancelled", [True, False])
     def test_component_device(self, plugin, shelly, cancelled):

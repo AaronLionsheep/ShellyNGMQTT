@@ -42,7 +42,11 @@ class Plugin(indigo.PluginBase):
         """A mapping of MAC address to associated device IDs"""
 
         self.unwritten_warnings: dict[int, list[str]] = {}
-        """The unwritten settings each open dialog was last warned about on Save"""
+        """The unwritten settings each open dialog was last warned about on Save or
+        on changing sections"""
+
+        self.dialog_sections: dict[int, str] = {}
+        """The Configuration Section each open dialog shows, to go back to it"""
 
     def startup(self):
         """
@@ -589,11 +593,7 @@ class Plugin(indigo.PluginBase):
         if errors:
             return False, values_dict, indigo.Dict(errors)
 
-        unwritten = []
-        for component in self.device_components(dev_id):
-            section = component.config_section_name
-            for key in component.unwritten_changes(values_dict):
-                unwritten.append(f"{section}: {key}" if section else key)
+        unwritten = self.unwritten_settings(values_dict, dev_id)
         if unwritten and self.unwritten_warnings.get(dev_id) != unwritten:
             self.unwritten_warnings[dev_id] = unwritten
             alert = (
@@ -606,6 +606,79 @@ class Plugin(indigo.PluginBase):
             return False, values_dict, indigo.Dict({"showAlertText": alert})
 
         return True, values_dict, indigo.Dict()
+
+    def getDeviceConfigUiValues(self, plugin_props, type_id, dev_id):
+        """
+        Remember the section a device's settings dialog opens on, so
+        settings_section_changed can go back to it.
+
+        :param plugin_props: The device's props, which the dialog starts with.
+        :param type_id: The device type.
+        :param dev_id: The device the dialog is for.
+        :return: The props as the dialog values, and no errors.
+        """
+        self.dialog_sections[dev_id] = plugin_props.get("settings-section", "indigo")
+        return plugin_props, indigo.Dict()
+
+    def settings_section_changed(self, values_dict, type_id, dev_id):
+        """
+        Keep the dialog on its section when the Configuration Section menu changes
+        while settings are invalid or unwritten.
+
+        Indigo doesn't keep edits in a section that's hidden, so switching away would
+        lose them. The previous section is put back, with the settings that can't be
+        written highlighted, as Write highlights them, and an alert listing the
+        unwritten ones. Like Save, choosing another section again with the same
+        unwritten settings switches and discards them.
+
+        :param values_dict: The settings dialog values, with the newly chosen section.
+        :param type_id: The device type.
+        :param dev_id: The device the dialog is for.
+        :return: The values, with the previous section put back and the errors to
+            show when settings are invalid or unwritten.
+        """
+        unwritten = self.unwritten_settings(values_dict, dev_id)
+        if not unwritten or self.unwritten_warnings.get(dev_id) == unwritten:
+            self.dialog_sections[dev_id] = values_dict["settings-section"]
+            return values_dict
+
+        self.unwritten_warnings[dev_id] = unwritten
+        values_dict["settings-section"] = self.dialog_sections.get(dev_id, "indigo")
+        errors = indigo.Dict()
+        for component in self.device_components(dev_id):
+            if not component.reported_config_keys:
+                continue
+            invalid = component.config_errors(
+                values_dict, component.reported_config_keys
+            )
+            for key, message in invalid.items():
+                errors[component.config_prop(key, component.config_fields[key])] = (
+                    f"{key} {message}"
+                )
+        errors["showAlertText"] = (
+            "These settings haven't been written to the device, and will be lost when "
+            "you leave this section:\n\n"
+            + "\n".join(unwritten)
+            + "\n\nPress Write Configuration to send them, or choose another section "
+            "again to discard them."
+        )
+        return values_dict, errors
+
+    def unwritten_settings(self, values_dict, dev_id):
+        """
+        Find the settings in a device's dialog that haven't been written.
+
+        :param values_dict: The settings dialog values.
+        :param dev_id: The device the dialog is for.
+        :return: The config keys, with the dialog section on a Shelly's own device,
+            such as ["WiFi: roam.interval"].
+        """
+        unwritten = []
+        for component in self.device_components(dev_id):
+            section = component.config_section_name
+            for key in component.unwritten_changes(values_dict):
+                unwritten.append(f"{section}: {key}" if section else key)
+        return unwritten
 
     def closedDeviceConfigUi(self, values_dict, user_cancelled, type_id, dev_id):
         """
@@ -625,6 +698,7 @@ class Plugin(indigo.PluginBase):
         """
 
         self.unwritten_warnings.pop(dev_id, None)
+        self.dialog_sections.pop(dev_id, None)
         for component in self.device_components(dev_id):
             component.get_config()
 
