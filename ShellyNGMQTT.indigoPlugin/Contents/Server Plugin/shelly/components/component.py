@@ -191,21 +191,25 @@ class Component:
         accepts it without an error and ignores it.
 
         :param values_dict: The settings dialog values.
-        :return: None
+        :return: Errors for the dialog, keyed by field id, with showAlertText for an
+            alert, or an empty dict when the write was sent or had nothing to send.
         """
         if not self.reported_config_keys:
-            self.logger.warning(
-                f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
-            )
+            message = f'"{self.device.name}" can\'t write settings until its configuration has been read; try again shortly'
+            self.logger.warning(message)
             self.get_config()
-            return
+            return {"showAlertText": message}
 
-        invalid = self.invalid_numbers(values_dict, self.reported_config_keys)
-        if invalid:
-            self.logger.error(
-                f'"{self.device.name}" {", ".join(invalid)} must be a number; nothing was written'
-            )
-            return
+        errors = self.config_errors(values_dict, self.reported_config_keys)
+        if errors:
+            details = "; ".join(f"{key} {message}" for key, message in errors.items())
+            self.logger.error(f'"{self.device.name}" {details}; nothing was written')
+            dialog_errors = {
+                self.config_prop(key, self.config_fields[key]): f"{key} {message}"
+                for key, message in errors.items()
+            }
+            dialog_errors["showAlertText"] = f"Nothing was written: {details}."
+            return dialog_errors
 
         changed = self.changed_config(
             self.config_from_props(values_dict, self.reported_config_keys),
@@ -213,8 +217,26 @@ class Component:
         )
         if not changed:
             self.logger.info(f'"{self.device.name}" has no changes to write')
-            return
+            return {}
         self.set_config(changed)
+        return {}
+
+    @classmethod
+    def config_errors(cls, props, reported_config_keys) -> dict[str, str]:
+        """
+        Find the settings that can't be written, so the write can be stopped and the
+        fields highlighted in the dialog.
+
+        :param props: The settings dialog values.
+        :param reported_config_keys: The dotted paths of the config values the device
+            returned from GetConfig.
+        :return: A message for each invalid setting, keyed by config key, such as
+            {"roam.interval": "must be a number"}.
+        """
+        return {
+            key: "must be a number"
+            for key in cls.invalid_numbers(props, reported_config_keys)
+        }
 
     @classmethod
     def invalid_numbers(cls, props, reported_config_keys) -> list[str]:

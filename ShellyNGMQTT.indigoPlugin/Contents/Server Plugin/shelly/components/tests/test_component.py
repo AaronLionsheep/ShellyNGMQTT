@@ -461,6 +461,18 @@ class TestInvalidNumbers:
         assert Nested.invalid_numbers(props, NESTED_REPORTED) == ["roam.interval"]
 
 
+class TestConfigErrors:
+    def test_invalid_numbers(self):
+        """Each number field that isn't a number gets a message, keyed by config key"""
+        assert Fields.config_errors({"delay": "soon", "limit": "1"}, ALL) == {
+            "delay": "must be a number"
+        }
+
+    def test_none(self):
+        """Valid settings have no errors, so the write goes ahead"""
+        assert Fields.config_errors({"delay": "60"}, ALL) == {}
+
+
 class TestNumberFromProp:
     @pytest.mark.parametrize(
         ("value", "number"),

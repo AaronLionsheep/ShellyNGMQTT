@@ -1,4 +1,5 @@
 import logging
+from typing import ClassVar
 
 import indigo  # pyright: ignore[reportMissingModuleSource]
 import plugin as plugin_module
@@ -695,8 +696,11 @@ class TestMessageHandler:
 class RecordingSwitch(Switch):
     """A switch that records the dialog values it was asked to write and its config reads."""
 
+    errors: ClassVar[dict] = {}
+
     def write_config(self, values_dict):
         self.written = values_dict
+        return self.errors
 
     def get_config(self):
         self.read = True
@@ -766,6 +770,28 @@ class TestWriteComponentConfiguration:
 
         assert not hasattr(shelly.system_components["wifi"], "written")
         assert not hasattr(shelly.system_components["ble"], "written")
+
+    def test_errors_shown_in_dialog(self, plugin, shelly):
+        """Settings that can't be written come back with the dialog values, so Indigo highlights them"""
+        switch = shelly.functional_components[0]
+        switch.errors = {"auto-off-delay": "auto_off_delay must be a number"}
+        values = {"auto-off-delay": "soon"}
+
+        result = plugin.write_component_configuration(
+            values, "component-switch", SWITCH_DEVICE_ID
+        )
+
+        assert result[0] == values
+        assert result[1]["auto-off-delay"] == "auto_off_delay must be a number"
+
+    def test_no_errors(self, plugin, shelly):
+        """A write with no errors returns nothing, so the dialog is left as it is"""
+        assert (
+            plugin.write_component_configuration(
+                {"name": "Porch"}, "component-switch", SWITCH_DEVICE_ID
+            )
+            is None
+        )
 
     @pytest.mark.parametrize(
         "callback",
