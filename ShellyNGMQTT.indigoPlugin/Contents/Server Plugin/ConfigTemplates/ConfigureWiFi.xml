@@ -43,7 +43,7 @@
         <Label>SSID:</Label>
     </Field>
 
-    <Field id="wifi-1-password" type="textfield" secure="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field id="wifi-1-password" type="textfield" secure="true" enabledBindingId="wifi-1-open-network" enabledBindingNegate="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
         <Label>Password:</Label>
     </Field>
 
@@ -51,13 +51,13 @@
 		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
 	</Field>
 
-    <Field type="checkbox" id="wifi-1-open-network" defaultValue="false" readonly="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field type="checkbox" id="wifi-1-open-network" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
 		<Label>Open Network:</Label>
 		<Description>if this network does not require a password</Description>
 	</Field>
 
     <Field id="wifi-1-open-network-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
-		<Label>Shown for information only: the device sets this from whether a password is saved for this network, and it can't be changed here.</Label>
+		<Label>Tick and write to remove the saved password, so the device joins this network without one. To add a password, untick it, type the password, and write.</Label>
 	</Field>
 
     <Field type="checkbox" id="wifi-1-enable" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
@@ -101,7 +101,7 @@
         <Label>SSID:</Label>
     </Field>
 
-    <Field id="wifi-2-password" type="textfield" secure="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field id="wifi-2-password" type="textfield" secure="true" enabledBindingId="wifi-2-open-network" enabledBindingNegate="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
         <Label>Password:</Label>
     </Field>
 
@@ -109,13 +109,13 @@
 		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
 	</Field>
 
-    <Field type="checkbox" id="wifi-2-open-network" defaultValue="false" readonly="true" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
+    <Field type="checkbox" id="wifi-2-open-network" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
 		<Label>Open Network:</Label>
 		<Description>if this network does not require a password</Description>
 	</Field>
 
     <Field id="wifi-2-open-network-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
-		<Label>Shown for information only: the device sets this from whether a password is saved for this network, and it can't be changed here.</Label>
+		<Label>Tick and write to remove the saved password, so the device joins this network without one. To add a password, untick it, type the password, and write.</Label>
 	</Field>
 
     <Field type="checkbox" id="wifi-2-enable" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">

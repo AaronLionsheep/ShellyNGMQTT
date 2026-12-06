@@ -158,7 +158,8 @@ class Component:
         Find the settings in a config that differ from another config.
 
         Nested sections are compared key by key and kept only when something in them
-        changed. Lists and other values are compared as a whole.
+        changed. Lists and other values are compared as a whole. A key old doesn't
+        have counts as changed, even when its new value is None.
 
         :param new: The config built from the settings dialog.
         :param old: The config built from the settings last read from the device.
@@ -171,7 +172,7 @@ class Component:
                 nested = cls.changed_config(value, old_value)
                 if nested:
                     changed[key] = nested
-            elif value != old_value:
+            elif key not in old or value != old_value:
                 changed[key] = value
         return changed
 
