@@ -11,6 +11,9 @@ class WiFi(Component):
     component_type = "wifi"
     device_type_id = ""
     config_prop_prefix = "wifi-"
+    password_placeholder = "\u2022" * 8
+    """Shown in a password field when the device has a password saved. WPA2 passwords
+    are printable ASCII, so this can never be a real one."""
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "ap.ssid": ConfigField(nullable=True),
         "ap.pass": ConfigField(write_only=True, prop="wifi-ap-password"),
@@ -48,15 +51,34 @@ class WiFi(Component):
         super().__init__(shelly)
 
     @classmethod
+    def props_from_config(cls, config) -> dict:
+        """
+        Build the device's props from a GetConfig response, filling the password of
+        each network the device reports as secured with the placeholder.
+
+        GetConfig never returns passwords, but is_open says whether one is saved, so
+        the dialog shows dots instead of a blank field.
+
+        :param config: The config the device returned from GetConfig.
+        :return: The props to save on the device.
+        """
+        props = super().props_from_config(config)
+        for key in ("ap", "sta", "sta1"):
+            if config.get(key, {}).get("is_open") is False:
+                field = cls.config_fields[f"{key}.pass"]
+                props[cls.config_prop(f"{key}.pass", field)] = cls.password_placeholder
+        return props
+
+    @classmethod
     def config_from_props(cls, props, reported_config_keys) -> dict:
         """
-        Build the Wi-Fi config, sending a null password for a station marked as an
-        open network.
+        Build the Wi-Fi config, keeping saved passwords and sending a null password
+        for a station marked as an open network.
 
-        A blank password field means "keep the saved password", so a station's Open
-        Network checkbox is the only way to remove it. A device that already reports
-        the network as open builds the same null password from its props, so nothing
-        extra is sent.
+        A password field holding the placeholder (or blank) means "keep the saved
+        password", so it isn't sent. A station's Open Network checkbox is the only way
+        to remove a password. A device that already reports the network as open
+        builds the same null password from its props, so nothing extra is sent.
 
         :param props: The settings dialog values (or pluginProps).
         :param reported_config_keys: The dotted paths of the config values the device
@@ -64,6 +86,9 @@ class WiFi(Component):
         :return: The config for WiFi.SetConfig.
         """
         config = super().config_from_props(props, reported_config_keys)
+        for key in ("ap", "sta", "sta1"):
+            if config.get(key, {}).get("pass") == cls.password_placeholder:
+                del config[key]["pass"]
         for key, prop in (
             ("sta", "wifi-1-open-network"),
             ("sta1", "wifi-2-open-network"),
@@ -96,19 +121,23 @@ class WiFi(Component):
         """
         Find the passwords in a config that the device would ignore.
 
-        WPA2 passwords are 8 to 63 characters. The device accepts a shorter one
-        without an error but doesn't save it, so the write would look like it worked.
+        WPA2 passwords are 8 to 63 printable ASCII characters. The device accepts a
+        shorter one without an error but doesn't save it, so the write would look like
+        it worked. The ASCII rule also catches a password typed into the middle of the
+        placeholder.
 
         :param config: The config built from the settings dialog.
-        :return: The dialog section names of the passwords that are too short or too
-            long, such as ["Access Point"].
+        :return: The dialog section names of the invalid passwords, such as
+            ["Access Point"].
         """
         sections = (("ap", "Access Point"), ("sta", "WiFi 1"), ("sta1", "WiFi 2"))
         return [
             name
             for key, name in sections
             if isinstance(password := config.get(key, {}).get("pass"), str)
-            and not 8 <= len(password) <= 63
+            and not (
+                8 <= len(password) <= 63 and all(" " <= c <= "~" for c in password)
+            )
         ]
 
     def write_config(self, values_dict):
@@ -122,7 +151,7 @@ class WiFi(Component):
         invalid = self.invalid_passwords(config)
         if invalid:
             self.logger.error(
-                f'"{self.device.name}" {", ".join(invalid)} password must be 8 to 63 characters; nothing was written'
+                f'"{self.device.name}" {", ".join(invalid)} password must be 8 to 63 characters from a standard US keyboard; nothing was written'
             )
             return
 

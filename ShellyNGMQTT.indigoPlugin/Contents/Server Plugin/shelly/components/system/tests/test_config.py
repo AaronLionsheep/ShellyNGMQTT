@@ -171,12 +171,24 @@ class TestWiFi:
         assert props["wifi-roaming-rssi-threshold"] == "-80"
         assert props["wifi-roaming-interval"] == "60"
 
-    def test_passwords_never_saved(self):
-        """GetConfig never returns passwords, so their fields are always cleared after a read"""
+    def test_password_placeholder(self):
+        """A secured network shows the placeholder and an open one stays blank, so the dialog shows which have a password"""
         props = WiFi.props_from_config(WIFI_CONFIG)
         assert props["wifi-ap-password"] == ""
-        assert props["wifi-1-password"] == ""
+        assert props["wifi-1-password"] == WiFi.password_placeholder
         assert props["wifi-2-password"] == ""
+
+    def test_password_never_saved(self):
+        """A password in GetConfig is never saved, only the placeholder"""
+        config = {**WIFI_CONFIG, "sta": {**WIFI_CONFIG["sta"], "pass": "leaked-secret"}}
+        assert WiFi.props_from_config(config)["wifi-1-password"] == (
+            WiFi.password_placeholder
+        )
+
+    def test_placeholder_without_is_open(self):
+        """A section that doesn't report is_open gets a blank password, since it may have none"""
+        props = WiFi.props_from_config({"sta": {"ssid": "Home"}})
+        assert props["wifi-1-password"] == ""
 
     def test_settings(self):
         """Each Wi-Fi setting is sent in its access point, station, or roaming section"""
@@ -232,6 +244,20 @@ class TestWiFi:
         assert "pass" not in config["ap"]
         assert "pass" not in config["sta"]
         assert "pass" not in config["sta1"]
+
+    def test_placeholder_not_sent(self):
+        """The placeholder means "keep the saved password", so it's never sent"""
+        props = {**WIFI_PROPS, "wifi-1-password": WiFi.password_placeholder}
+        assert "pass" not in WiFi.config_from_props(props, WIFI_REPORTED)["sta"]
+
+    def test_placeholder_with_open_network(self):
+        """Ticking Open Network clears the password even while the field shows the placeholder"""
+        props = {
+            **WIFI_PROPS,
+            "wifi-1-password": WiFi.password_placeholder,
+            "wifi-1-open-network": True,
+        }
+        assert WiFi.config_from_props(props, WIFI_REPORTED)["sta"]["pass"] is None
 
     def test_open_network_sends_null_password(self):
         """A station marked as an open network gets a null password, the only way to remove a saved one"""
@@ -321,6 +347,21 @@ class TestWiFiChangedConfig:
         new = WiFi.config_from_props(props, WIFI_REPORTED)
         assert WiFi.changed_config(new, self.old()) == {}
 
+    def test_unchanged_placeholder_sends_nothing(self):
+        """Props read from a secured network build the same config back, so an unchanged write sends nothing"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+        assert props["wifi-1-password"] == WiFi.password_placeholder
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {}
+
+    def test_replaced_placeholder_sent(self):
+        """Typing over the placeholder sends the new password with its SSID"""
+        props = {**WiFi.props_from_config(WIFI_CONFIG), "wifi-1-password": "new-secret"}
+        new = WiFi.config_from_props(props, WIFI_REPORTED)
+        assert WiFi.changed_config(new, self.old()) == {
+            "sta": {"pass": "new-secret", "ssid": "Home"}
+        }
+
     def test_password_without_reported_ssid(self):
         """A password for a section whose SSID wasn't reported is sent alone instead of failing"""
         props = {"wifi-1-password": "secret"}
@@ -388,6 +429,34 @@ class TestWiFiInvalidPasswords:
         """Every invalid password is named, in dialog order, so one write reports them all"""
         config = {"sta1": {"pass": "a"}, "ap": {"pass": "b"}, "sta": {"pass": "c"}}
         assert WiFi.invalid_passwords(config) == ["Access Point", "WiFi 1", "WiFi 2"]
+
+    def test_not_ascii(self):
+        """WPA2 passwords are printable ASCII, so other characters are refused"""
+        assert WiFi.invalid_passwords({"sta": {"pass": "pässwörd"}}) == ["WiFi 1"]
+        assert WiFi.invalid_passwords({"sta": {"pass": "tab\there!"}}) == ["WiFi 1"]
+
+    def test_space_and_symbols_allowed(self):
+        """Spaces and keyboard symbols are valid WPA2 characters"""
+        assert WiFi.invalid_passwords({"sta": {"pass": "a b~!@#$%^&*()"}}) == []
+
+    def test_placeholder_is_invalid(self):
+        """The placeholder can never be a real password, so it can't clash with one"""
+        config = {"ap": {"pass": WiFi.password_placeholder}}
+        assert WiFi.invalid_passwords(config) == ["Access Point"]
+
+    def test_edited_placeholder(self):
+        """Typing into the middle of the placeholder leaves dots in it, so it's refused instead of sent"""
+        password = (
+            WiFi.password_placeholder[:4] + "abcd" + WiFi.password_placeholder[4:]
+        )
+        assert WiFi.invalid_passwords({"sta": {"pass": password}}) == ["WiFi 1"]
+
+    def test_kept_placeholder_not_checked(self):
+        """An untouched placeholder isn't in the config, so the check doesn't refuse an ordinary write"""
+        props = WiFi.props_from_config(WIFI_CONFIG)
+        assert (
+            WiFi.invalid_passwords(WiFi.config_from_props(props, WIFI_REPORTED)) == []
+        )
 
     def test_open_network_ignored(self):
         """A null password from Open Network clears the password, so it isn't checked"""

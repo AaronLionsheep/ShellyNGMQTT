@@ -18,7 +18,7 @@
     </Field>
 
     <Field id="wifi-ap-password-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
-		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
+		<Label>Dots mean the device has a password saved; the plugin can't read it. Leave the dots (or a blank field) to keep it, or replace all of them to change it. Passwords are 8 to 63 characters from a standard US keyboard, and aren't saved in Indigo.</Label>
 	</Field>
 
     <Field type="checkbox" id="wifi-ap-open-network" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
@@ -48,7 +48,7 @@
     </Field>
 
     <Field id="wifi-1-password-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
-		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
+		<Label>Dots mean the device has a password saved; the plugin can't read it. Leave the dots (or a blank field) to keep it, or replace all of them to change it. Passwords are 8 to 63 characters from a standard US keyboard, and aren't saved in Indigo.</Label>
 	</Field>
 
     <Field type="checkbox" id="wifi-1-open-network" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
@@ -106,7 +106,7 @@
     </Field>
 
     <Field id="wifi-2-password-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
-		<Label>The Shelly device does not return the current password, and your password will not be saved to this Indigo device. Writing the device configuration with this field blank will NOT change the stored password on the Shelly device.</Label>
+		<Label>Dots mean the device has a password saved; the plugin can't read it. Leave the dots (or a blank field) to keep it, or replace all of them to change it. Passwords are 8 to 63 characters from a standard US keyboard, and aren't saved in Indigo.</Label>
 	</Field>
 
     <Field type="checkbox" id="wifi-2-open-network" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="wifi" alwaysUseInDialogHeightCalc="true">
