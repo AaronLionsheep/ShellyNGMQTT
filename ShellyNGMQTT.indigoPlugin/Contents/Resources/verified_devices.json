@@ -44,7 +44,16 @@
   },
   "shelly-blu-doorwindow-zb": {
     "name": "Shelly BLU Door/Window ZB",
-    "verified_by": []
+    "verified_by": [
+      {
+        "github_username": "cuhouse",
+        "indigo_username": "CUHouse",
+        "anonymous": false,
+        "firmware": "1.2.23",
+        "plugin_version": "1.5.0",
+        "issue": 333
+      }
+    ]
   },
   "shelly-blu-ht": {
     "name": "Shelly BLU H&T",
