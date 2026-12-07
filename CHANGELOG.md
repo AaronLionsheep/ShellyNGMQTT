@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.6.0](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.2...v1.6.0) (2026-12-07)
+
+
+### Features
+
+* **device:** add Shelly 1 Gen3 ([#219](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/219)) ([c1a0b96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c1a0b96e0dc518b4581b6c3bafb52247b0260d53))
+* **device:** add Shelly 1 Gen4 ([#220](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/220)) ([c155a98](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c155a98c1cadb3b581a30696508ead74c441a6e8))
+* **device:** add Shelly 1 Mini Gen3 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 1 Mini Gen4 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 1L Gen3 ([f5846d1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/f5846d159bcbef3776774877ad830b211c35eb06))
+* **device:** add Shelly 1L Gen4 ([f5846d1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/f5846d159bcbef3776774877ad830b211c35eb06))
+* **device:** add Shelly 1PM Gen3 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 1PM Gen4 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 1PM Mini Gen3 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 1PM Mini Gen4 ([2fb5c96](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/2fb5c963dc70857b65a1c20fad0954e6bd36029d))
+* **device:** add Shelly 2L Gen3 ([de2f317](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/de2f3175acc6633c187e9fa2574cd0f4be76c322))
+* **device:** add Shelly 2L Gen4 ([de2f317](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/de2f3175acc6633c187e9fa2574cd0f4be76c322))
+* **device:** add Shelly 2PM Gen3 ([ba183cc](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/ba183cc37982d5cd0f9f88ef4e88a8a609fcda9c))
+* **device:** add Shelly 2PM Gen4 ([ba183cc](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/ba183cc37982d5cd0f9f88ef4e88a8a609fcda9c))
+* **device:** add Shelly Dimmer 0/1-10V PM Gen3 ([6df4da1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df4da1d7fade154ba25ba3426e113da8b2c31bf))
+* **device:** add Shelly Dimmer 0/1-10V PM Gen4 ([6df4da1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df4da1d7fade154ba25ba3426e113da8b2c31bf))
+* **device:** add Shelly Dimmer Gen3 ([6df4da1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df4da1d7fade154ba25ba3426e113da8b2c31bf))
+* **device:** add Shelly Dimmer Gen4 ([6df4da1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df4da1d7fade154ba25ba3426e113da8b2c31bf))
+* **device:** add Shelly Dimmer Gen4 US ([6df4da1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6df4da1d7fade154ba25ba3426e113da8b2c31bf))
+* **device:** add Shelly H&T Gen3 ([d6ca224](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/d6ca2242524a28e38b678edd8cc04b67c268f1fb))
+* **device:** add Shelly I4 Gen3 ([c5e1b01](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c5e1b01282035fc37f677470dc52ab53fd2ffac1))
+* **device:** add Shelly I4 Gen4 ([c5e1b01](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c5e1b01282035fc37f677470dc52ab53fd2ffac1))
+* **device:** add Shelly PM Mini Gen3 ([c6f4edb](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/c6f4edbdedd7f70ae4e439b9b81014da0324da47))
+* **device:** add Shelly Shutter Gen3 ([b02f10f](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/b02f10f65dd252b279061b153a9fcb456347fe63))
+* warn when the settings dialog is saved with unwritten changes ([#327](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/327)) ([dc12c88](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/dc12c88ea896bad0036e8ef43d08979f018a7e70))
+
+
+### Bug Fixes
+
+* drop the generation from Gen3 and Gen4 Shelly Model menu labels ([#328](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/328)) ([05f7939](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/05f7939051596e17f38c11b12d8ec6f702e75bf1))
+* store accumEnergyTotal in kWh instead of Wh ([#331](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/331)) ([4dc57c0](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/4dc57c01f12f53fbcff92b5a6a574dda4a7daaca))
+
+
+### Miscellaneous Chores
+
+* **device:** verify Shelly BLU Door/Window ZB ([#334](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/334)) ([8f3e196](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/8f3e196b519e67df061b875febb1bc04a3f20735))
+
+
+### Docs
+
+* correct stale entries in Not Supported actions ([#329](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/329)) ([d057d6e](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/d057d6e342fe15c4a5a637973151947b4573ee33))
+
 ## [1.5.2](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.1...v1.5.2) (2026-12-06)
 
 
