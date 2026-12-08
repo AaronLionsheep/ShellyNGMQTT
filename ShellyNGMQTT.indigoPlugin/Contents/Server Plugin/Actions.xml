@@ -5,7 +5,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Shelly Device:</Label>
-                <List class="self" method="get_shelly_devices" dynamicReload="true"/>
+                <List class="self" method="get_shelly_mqtt_devices" dynamicReload="true"/>
             </Field>
         </ConfigUI>
         <CallbackMethod>action_handler</CallbackMethod>
@@ -16,7 +16,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Shelly Device:</Label>
-                <List class="self" method="get_shelly_devices" dynamicReload="true"/>
+                <List class="self" method="get_shelly_mqtt_devices" dynamicReload="true"/>
             </Field>
 
             <Field id="stage" type="menu" defaultValue="stable">
