@@ -853,6 +853,21 @@ class Plugin(indigo.PluginBase):
         _shellies.sort(key=lambda d: d[1])
         return _shellies
 
+    def get_shelly_mqtt_devices(
+        self, filter="", valuesDict=None, typeId="", targetId=0
+    ):
+        """
+        List the Wi-Fi/Ethernet Shelly devices, which excludes BLU devices
+        because they have no firmware to update and never report device events.
+
+        :return: The menu items.
+        """
+        return [
+            (dev_id, name)
+            for dev_id, name in self.get_shelly_devices(filter=filter)
+            if isinstance(self.shellies.get(dev_id), ShellyMQTT)
+        ]
+
     def get_shelly_devices_for_verification(
         self, filter="", valuesDict=None, typeId="", targetId=0
     ):

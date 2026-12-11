@@ -249,7 +249,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -259,7 +259,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -269,7 +269,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -281,7 +281,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -291,7 +291,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -303,7 +303,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
@@ -313,7 +313,7 @@
         <ConfigUI>
             <Field id="device-id" type="menu">
                 <Label>Device:</Label>
-                <List class="self" method="get_shelly_devices"/>
+                <List class="self" method="get_shelly_mqtt_devices"/>
             </Field>
         </ConfigUI>
     </Event>
