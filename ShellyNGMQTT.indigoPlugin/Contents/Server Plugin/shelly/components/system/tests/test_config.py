@@ -573,3 +573,51 @@ class TestWiFiInvalidPasswords:
     def test_no_passwords(self):
         """A config without typed passwords has nothing to check"""
         assert WiFi.invalid_passwords(WiFi.config_from_props({}, WIFI_REPORTED)) == []
+
+
+def test_profile_mismatch_false_when_profiles_match():
+    """A Shelly using the profile its device was set up with has nothing to warn about"""
+    assert (
+        System.profile_mismatch(current="cover", previous=None, configured="cover")
+        is False
+    )
+
+
+def test_profile_mismatch_switch_device_cover_shelly():
+    """A switch device whose Shelly moved to cover is a mismatch"""
+    assert (
+        System.profile_mismatch(current="cover", previous=None, configured="switch")
+        is True
+    )
+
+
+def test_profile_mismatch_cover_device_switch_shelly():
+    """A cover device whose Shelly moved to switch is a mismatch"""
+    assert (
+        System.profile_mismatch(current="switch", previous="cover", configured="cover")
+        is True
+    )
+
+
+def test_profile_mismatch_false_when_not_reported():
+    """A Shelly that reports no profile is skipped since there is nothing to compare"""
+    assert (
+        System.profile_mismatch(current=None, previous=None, configured="switch")
+        is False
+    )
+
+
+def test_profile_mismatch_missing_prop_defaults_to_switch():
+    """A device with no profile prop is compared as switch, as the caller defaults it"""
+    assert (
+        System.profile_mismatch(current="switch", previous=None, configured="switch")
+        is False
+    )
+
+
+def test_profile_mismatch_not_repeated_when_unchanged():
+    """The same mismatched profile reported again doesn't warn on every config fetch"""
+    assert (
+        System.profile_mismatch(current="cover", previous="cover", configured="switch")
+        is False
+    )
