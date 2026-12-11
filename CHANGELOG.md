@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.1](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.6.0...v1.6.1) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency habluetooth to v7.3.0 ([#341](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/341)) ([f2aec32](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/f2aec32a40796777c029d7af7294024891db85d8))
+* **deps:** update googleapis/release-please-action digest to 21a2b05 ([#339](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/339)) ([07e93ee](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/07e93eebc4a2b52e84a80bd8f4b8aae8592846c0))
+* **deps:** update googleapis/release-please-action digest to 668c1de ([#340](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/340)) ([a725819](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a7258196e0f18416e45191f44a468192ee991e6d))
+* **deps:** update marocchino/sticky-pull-request-comment action to v4 ([#342](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/342)) ([6ec335d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6ec335d067e3417a31dd6a6d96edc19d958b3cae))
+
+
+### Docs
+
+* Update support URL in plugin bundle ([#335](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/335)) ([e094f8d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/e094f8db7124a8d3702bce2f76e00de64a7f1847))
+
 ## [1.6.0](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.5.2...v1.6.0) (2026-12-07)
 
 
