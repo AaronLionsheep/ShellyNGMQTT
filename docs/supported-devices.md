@@ -39,6 +39,7 @@ In the tables below:
 | [Shelly Pro 2](https://kb.shelly.cloud/knowledge-base/shelly-pro-2) | 0.3.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly Pro 2 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-2pm) | 0.3.0 | 2 Switches and 2 Inputs, or 1 Cover and 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro 3](https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1) | 1.5.0 | 3 Switches, 3 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly Pro 3EM](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em) | 1.7.0 | 1 Energy Meter (three-phase profile) | :white_check_mark: | :heavy_minus_sign: |
 | [Shelly Pro 4 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm) | 1.1.0 | 4 Switches, 4 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 1 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-1pm) | 1.5.0 | 1 Light, 2 Inputs | :white_check_mark: | :white_check_mark: |
 | [Shelly Pro Dimmer 2 PM](https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-2pm) | 1.5.0 | 2 Lights, 4 Inputs | :white_check_mark: | :white_check_mark: |
@@ -239,6 +240,7 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly Pro 2 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
 | Shelly Pro 2 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+2+PM) |
 | Shelly Pro 3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+3) |
+| Shelly Pro 3EM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+3EM) |
 | Shelly Pro 4 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+4+PM) |
 | Shelly Pro Dimmer 0/1-10V PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+0%2F1-10V+PM) |
 | Shelly Pro Dimmer 1 PM | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Pro+Dimmer+1+PM) |
