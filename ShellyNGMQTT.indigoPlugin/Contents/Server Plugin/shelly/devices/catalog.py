@@ -48,6 +48,7 @@ from .mqtt.shelly_pro_1 import ShellyPro1, ShellyPro1PM
 from .mqtt.shelly_pro_2 import ShellyPro2
 from .mqtt.shelly_pro_2_pm import ShellyPro2PM
 from .mqtt.shelly_pro_3 import ShellyPro3
+from .mqtt.shelly_pro_3em import ShellyPro3EM
 from .mqtt.shelly_pro_4_pm import ShellyPro4PM
 from .mqtt.shelly_pro_dimmer_0110v_pm import ShellyProDimmer0110VPM
 from .mqtt.shelly_pro_dimmer_1_pm import ShellyProDimmer1PM
@@ -99,6 +100,7 @@ DEVICE_CLASSES = (
     ShellyPro2,
     ShellyPro2PM,
     ShellyPro3,
+    ShellyPro3EM,
     ShellyPro4PM,
     ShellyProDimmer1PM,
     ShellyProDimmer2PM,

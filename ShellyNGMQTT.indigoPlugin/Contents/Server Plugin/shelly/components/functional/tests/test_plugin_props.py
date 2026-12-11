@@ -1,6 +1,7 @@
 import pytest
 from shelly.components.component import Component
 from shelly.components.functional.cover import Cover
+from shelly.components.functional.em import EM
 from shelly.components.functional.humidity import Humidity
 from shelly.components.functional.input import Input
 from shelly.components.functional.light import Light
@@ -51,7 +52,7 @@ def test_pm1_meters_without_on_state():
     }
 
 
-@pytest.mark.parametrize("component_class", [Component, Temperature, Input, PM1])
+@pytest.mark.parametrize("component_class", [Component, Temperature, Input, PM1, EM])
 def test_returns_new_dict(component_class):
     """Each call returns a separate dict so devices never share props"""
     assert component_class.plugin_props() is not component_class.plugin_props()
