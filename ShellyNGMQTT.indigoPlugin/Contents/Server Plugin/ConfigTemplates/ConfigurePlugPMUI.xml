@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<Template>
+    <Field id="plugs-ui-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
+
+    <Field id="plugs-ui" type="label" alignText="center" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+		<Label>LEDs</Label>
+	</Field>
+
+    <Field id="plugs-ui-leds-mode" type="menu" defaultValue="power" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>LED Mode:</Label>
+        <List>
+            <Option value="power">Power consumption</Option>
+            <Option value="switch">Switch state</Option>
+            <Option value="off">Off</Option>
+        </List>
+    </Field>
+    <Field id="plugs-ui-leds-colors-power-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Power Mode Brightness (0-100):</Label>
+    </Field>
+    <Field id="plugs-ui-leds-colors-pm1-0-on-rgb" type="colorpicker" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>On Color:</Label>
+        <CallbackMethod>plugs_ui_color_changed</CallbackMethod>
+    </Field>
+    <Field id="plugs-ui-leds-colors-pm1-0-on-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>On Brightness (0-100):</Label>
+    </Field>
+    <Field id="plugs-ui-leds-night-mode-enable" type="checkbox" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Night Mode:</Label>
+    </Field>
+    <Field id="plugs-ui-leds-night-mode-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Night Mode Brightness (0-100):</Label>
+    </Field>
+    <Field id="plugs-ui-leds-night-mode-active-between" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Night Mode Between (HH:MM, HH:MM):</Label>
+    </Field>
+
+	<Field id="plugs-ui-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
+
+	<Field id="plugs-ui-config-write-help" type="label" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+		<Label>Write the current configuration to the device for this section only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Press Tab after typing in a field before choosing another section, or the change is lost. Be mindful about empty fields and check the log for error messages.</Label>
+	</Field>
+
+	<Field id="plugs-ui-config-write" type="button" tooltip="Click this button to write the LEDs configuration" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+		<Title>Write Configuration</Title>
+		<CallbackMethod>write_plugs_ui_configuration</CallbackMethod>
+	</Field>
+</Template>

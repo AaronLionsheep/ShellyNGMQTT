@@ -52,7 +52,11 @@ from .mqtt.shelly_plug import (
     ShellyPlusPlugS,
     ShellyPlusPlugUK,
 )
-from .mqtt.shelly_pm_mini import ShellyPlusPMMini, ShellyPMMiniGen3
+from .mqtt.shelly_pm_mini import (
+    ShellyPlugPMGen3,
+    ShellyPlusPMMini,
+    ShellyPMMiniGen3,
+)
 from .mqtt.shelly_pro_1 import ShellyPro1, ShellyPro1PM
 from .mqtt.shelly_pro_2 import ShellyPro2
 from .mqtt.shelly_pro_2_pm import ShellyPro2PM
@@ -131,4 +135,5 @@ DEVICE_CLASSES = (
     ShellyOutdoorPlugSGen3,
     ShellyPlugCNGen3,
     ShellyPlugUSGen4,
+    ShellyPlugPMGen3,
 )

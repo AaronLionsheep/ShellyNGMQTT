@@ -1108,9 +1108,9 @@ class Plugin(indigo.PluginBase):
     def write_plugs_ui_configuration(self, values_dict, type_id, dev_id):
         """
         Handler for the plugs' LEDs and Button Write Configuration button, whose
-        component is PLUGS_UI or PLUGUK_UI depending on the model.
+        component is PLUGS_UI, PLUGUK_UI or PLUGPM_UI depending on the model.
         """
-        for component_type in ("plugs_ui", "pluguk_ui"):
+        for component_type in ("plugs_ui", "pluguk_ui", "plugpm_ui"):
             if self.get_component(dev_id, component_type):
                 return self.write_component_configuration(
                     values_dict, type_id, dev_id, component_type=component_type

@@ -380,6 +380,10 @@
     "name": "Shelly PM Mini Gen3",
     "verified_by": []
   },
+  "shelly-plug-pm-gen3": {
+    "name": "Shelly Plug PM Gen3",
+    "verified_by": []
+  },
   "shelly-2l-gen3": {
     "name": "Shelly 2L Gen3",
     "verified_by": []
