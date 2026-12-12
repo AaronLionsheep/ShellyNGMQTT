@@ -37,7 +37,7 @@ Button Down and Button Up fire on every press and release, so a double press fir
 - **Hold Push** requires BLU device firmware 1.0.22 or newer.
 - **Delayed presses don't fire triggers.** A button press that reaches the plugin more than 3 seconds after it happened updates the device's states, but doesn't fire triggers, so an action never runs unexpectedly late. Ignored presses are logged as warnings. The limit is set by **Max BLE Event Age** in the plugin preferences.
 - **Each press fires once,** even when several gateways relay it. See [BLU Relay](blu-relay.md#multiple-gateways).
-- **Don't use unencrypted BLU devices for security-sensitive actions,** like unlocking doors, opening garage doors, or disarming an alarm. Someone nearby can fake or replay their button presses. See [Security Considerations](blu-relay.md#security-considerations).
+- **Don't use BLU devices for security-sensitive actions,** like unlocking doors, opening garage doors, or disarming an alarm. Someone nearby can fake or replay unencrypted button presses, and encryption doesn't fully stop replays. See [Security Considerations](blu-relay.md#security-considerations).
 
 ## Device Events
 

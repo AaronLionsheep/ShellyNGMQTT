@@ -1,9 +1,14 @@
+import re
 import time
 from dataclasses import dataclass
 from typing import Any
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
-from bthome_ble.parser import BTHomeBluetoothDeviceData, UuidType
+from bthome_ble.parser import (
+    BTHomeBluetoothDeviceData,
+    EncryptionScheme,
+    UuidType,
+)
 from habluetooth import BluetoothServiceInfoBleak
 
 from ..base import Shelly
@@ -22,6 +27,9 @@ BUTTON_TRIGGER_TYPES = {
 # Events (ex: button presses) from packets older than this (in seconds) do not fire
 # triggers, so a delayed press doesn't run its actions late.
 MAX_BLE_EVENT_AGE = 3.0
+
+# An encryption key (bind key) is 16 bytes written as 32 hex characters
+BINDKEY_PATTERN = re.compile(r"[0-9a-fA-F]{32}")
 
 
 class ServiceData(dict[str, bytes]):
@@ -106,7 +114,13 @@ class ShellyBLU(Shelly):
         :param device_id: The indigo device id.
         """
         super().__init__(device_id)
-        self.ble = BTHomeBluetoothDeviceData()
+        bindkey = self.device.pluginProps.get("bindkey", "").strip()
+        self.ble = BTHomeBluetoothDeviceData(
+            bindkey=bytes.fromhex(bindkey)
+            if BINDKEY_PATTERN.fullmatch(bindkey)
+            else None
+        )
+        self.encryption_warned = False
 
     @classmethod
     def plugin_props(cls) -> dict[str, Any]:
@@ -114,6 +128,33 @@ class ShellyBLU(Shelly):
         props = super().plugin_props()
         props.update(SupportsStatusRequest=False, SupportsBatteryLevel=True)
         return props
+
+    @classmethod
+    def validate_config_ui(cls, values_dict) -> dict[str, str]:
+        errors = super().validate_config_ui(values_dict)
+
+        bindkey = values_dict.get("bindkey", "").strip()
+        if bindkey and not BINDKEY_PATTERN.fullmatch(bindkey):
+            errors["bindkey"] = (
+                "Must be 32 hexadecimal characters (0-9, a-f), or empty if the device isn't encrypted."
+            )
+
+        return errors
+
+    @staticmethod
+    def should_ignore_packet(ble: BTHomeBluetoothDeviceData) -> bool:
+        """
+        Whether the last packet given to bthome-ble can't be trusted.
+
+        That's an unencrypted packet for a device with a key (a downgrade), or an
+        encrypted packet that couldn't be decrypted (a missing or wrong key).
+        Sensors from bthome-ble's update still hold older values in these cases.
+        """
+        if ble.downgrade_detected:
+            return True
+        return ble.encryption_scheme != EncryptionScheme.NONE and (
+            not ble.bindkey_verified or ble.decryption_failed
+        )
 
     @staticmethod
     def normalize_address(address: str) -> str:
@@ -298,6 +339,16 @@ class ShellyBLU(Shelly):
 
     def handle_ble_relay_packet(self, packet: BLERelayPacket):
         ble_data = self.parse_packet(packet)
+        if self.should_ignore_packet(self.ble):
+            # Warn once, since an encrypted device broadcasts constantly
+            if not self.ble.bindkey_verified and not self.encryption_warned:
+                self.encryption_warned = True
+                problem = "wrong" if self.ble.bindkey else "missing"
+                self.logger.warning(
+                    f"{self.device.name} is sending encrypted data, but its encryption key is {problem}. "
+                    "Set the device's encryption key in its settings. Ignoring its packets until then."
+                )
+            return
         self.process_ble_data(ble_data)
 
     def trigger_button_events(self, events: dict[str, dict[str, Any]]):

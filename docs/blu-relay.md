@@ -56,14 +56,14 @@ The relay **does**:
 
 The relay **doesn't**:
 
-- Decrypt broadcasts. Encrypted BLU devices aren't supported yet, so for now encryption must be turned off on BLU devices you use with Indigo. Support for encrypted devices is planned.
+- Decrypt broadcasts. The relay forwards encrypted broadcasts as they are, and the plugin decrypts them using the key you enter for each device. See [Encrypted BLU Devices](#encrypted-blu-devices).
 - Configure BLU devices. Changing a BLU device's settings (encryption, broadcast interval, and so on) still needs the Shelly app.
 - Use Shelly's built-in BLU gateway or cloud features. The relay is independent of devices you've paired to a gateway in the Shelly app.
 - Act on unknown devices. Broadcasts from MAC addresses not used by any Indigo device are only remembered for the discovery list.
 
 ## Security Considerations
 
-Until encrypted devices are supported, BLU devices used with Indigo trade security for simplicity. Understand these points before using them for anything important.
+BLU devices without encryption trade security for simplicity. Understand these points before using them for anything important.
 
 ### Bluetooth broadcasts can be read and faked
 
@@ -74,16 +74,20 @@ Unencrypted BTHome broadcasts aren't secret or authenticated:
 
 **Don't use BLU devices to trigger security-sensitive actions,** like unlocking doors, opening garage doors, or disarming an alarm. Using them for lights, scenes, and notifications is fine. If a BLU device must trigger something sensitive, add a second check in Indigo, such as a condition that someone is home.
 
-### Encrypted BLU Devices (Support Pending)
+### Encrypted BLU Devices
 
-BLU devices can encrypt their broadcasts with a key (often called a bind key) that's set in the Shelly app. Enter each device's key in Indigo, and:
+BLU devices can encrypt their broadcasts with a key (often called a bind key) that's set in the Shelly app. To use an encrypted device, copy its key into the **Encryption Key** field in the device's settings in Indigo (32 hexadecimal characters, like `231d39c1d7cc1ab1aee224cd096db932`). Leave the field empty for devices without encryption. With the key entered:
 
 - **Broadcasts are private.** Someone nearby can't read sensor values, door states, or button presses without the key.
 - **Faked broadcasts are rejected.** Each encrypted broadcast carries a signature that only someone with the key can create, so the plugin rejects broadcasts that didn't come from your device.
-- **Replayed broadcasts are detected.** Encrypted broadcasts include a counter that increases with every message, so a recorded broadcast played back later is recognized and ignored.
+- **Plain broadcasts are ignored.** Once a device has a key, broadcasts for its MAC address that aren't encrypted are ignored, so an unencrypted fake can't impersonate it.
+- **Some replays are detected.** Encrypted broadcasts include a counter that increases with every message, so a recorded broadcast played back after newer ones is recognized and ignored.
 
-Together, these make BLU devices much better suited to triggering important actions. Some things stay the same:
+If an encrypted device has no key or the wrong key, the plugin logs one warning per device (until the device or plugin restarts) and ignores its broadcasts.
 
+These make BLU devices better suited to triggering important actions, but still not for security-sensitive ones. Some things stay the same:
+
+- **Replay protection resets when the device restarts in Indigo.** The plugin remembers the last counter only in memory, so after the plugin or the device restarts in Indigo, a broadcast recorded earlier can be replayed once, and the counter is also not checked below a value of 100 to allow for devices that reset it. A captured button press can be sent again later, so keep the guidance above about not using BLU devices to trigger security-sensitive actions.
 - **Broadcasts are still visible.** Encryption hides what a broadcast says, not that it was sent. Someone nearby can still see the device's MAC address and when it broadcasts, which can hint at activity like a door being used.
 - **Your broker still needs protecting.** Encryption secures the Bluetooth hop from the BLU device to the gateway. Anyone who can publish to your broker can still send commands to your Shelly devices, so the advice in [Protect your MQTT broker](#protect-your-mqtt-broker) still applies.
 - **Keys need care.** Anyone with a device's key can read and fake its broadcasts, so treat keys like passwords and remove them before posting logs or device data.
@@ -110,7 +114,8 @@ The script the plugin installs is short (about 25 lines) and only does what's de
 | --- | --- |
 | "Bluetooth is not scanning" | Bluetooth is disabled on the gateway. Enable it in the Shelly web UI, and check the script's log under **Scripts** for errors. |
 | "has no recent NTP sync, ignoring its BLE packets" | The gateway can't reach its time server. Check its SNTP settings and internet access. |
-| BLU device isn't in the discovery list | The device may be out of range of every gateway, or encryption may be on. Press its button to make it broadcast, then click **Refresh**. |
+| Warning that a device is sending encrypted data but its encryption key is missing or wrong | Copy the device's key from the Shelly app into the **Encryption Key** field in its settings in Indigo. The key must be 32 hexadecimal characters. |
+| BLU device isn't in the discovery list | The device may be out of range of every gateway. Press its button to make it broadcast, then click **Refresh**. |
 | Button triggers don't fire, with a warning about old packets | Broadcasts are arriving more than 3 seconds late. Check the broker and network for delays, or raise **Max BLE Event Age** in the plugin preferences. |
 | States update slowly or not at all | Check the device's RSSI. Values below about -90 dBm are weak; add a gateway closer to the device. <!-- TODO: confirm RSSI guidance --> |
 

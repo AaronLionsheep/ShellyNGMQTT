@@ -85,7 +85,7 @@ Leave the two age settings blank to use the defaults. See [BLU Relay](blu-relay.
 2. Choose the **Shelly Model**.
 3. Fill in the connection settings:
    - **MQTT devices:** choose the **MQTT Broker** device, enter the Shelly's full topic prefix as the **Base MQTT Topic** (for example `shellies-ng/shellyplugusg4-acebe6f78ecc`), and enter the **Message Type** from your MQTT Connector trigger (`shellies-ng`).
-   - **BLU devices:** choose the device from **Discovered MAC Addresses**, or type its **MAC Address**. Discovered addresses come from your BLU gateways; click **Refresh** if the device isn't listed yet, and press its button to make it broadcast. See [BLU Relay](blu-relay.md#setting-up-a-gateway).
+   - **BLU devices:** choose the device from **Discovered MAC Addresses**, or type its **MAC Address**. Discovered addresses come from your BLU gateways; click **Refresh** if the device isn't listed yet, and press its button to make it broadcast. If the device has encryption turned on, enter its key in **Encryption Key** in the device's settings once it's created (see [Encrypted BLU Devices](blu-relay.md#encrypted-blu-devices)). See [BLU Relay](blu-relay.md#setting-up-a-gateway).
 4. Enter an **Initial Name**, like `Kitchen Light`. The plugin names the main device with it, and names each component device after it, like `Kitchen Light Switch` and `Kitchen Light Input`.
 5. **Shelly Plus 2 PM, Pro 2 PM, 2PM Gen3, and 2PM Gen4 only:** choose the **Device Profile**, **Switch** or **Cover (Roller/Shutter)**, matching the profile set on the Shelly. If the profile on the Shelly changes later, the plugin logs a warning; change it back, or delete the device and add it again with the new profile.
 6. Click **Submit**.
