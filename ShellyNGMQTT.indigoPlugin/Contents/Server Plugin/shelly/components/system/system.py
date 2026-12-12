@@ -24,6 +24,7 @@ class System(Component):
         "debug.mqtt.enable": ConfigField(bool, prop="system-debug-mqtt"),
         "debug.websocket.enable": ConfigField(bool, prop="system-debug-websocket"),
         "debug.udp.addr": ConfigField(nullable=True, prop="system-debug-udp-address"),
+        "sntp.server": ConfigField(nullable=True),
     }
 
     def __init__(self, shelly):
