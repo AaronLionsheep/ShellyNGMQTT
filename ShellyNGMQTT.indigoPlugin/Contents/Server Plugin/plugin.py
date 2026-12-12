@@ -597,7 +597,10 @@ class Plugin(indigo.PluginBase):
             allow, alert, confirming = led_ui.led_save_check(
                 str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
                 led is not None,
-                led_ui.dependency_names(indigo.device.getDependencies(led.id))
+                led_ui.dependency_names(
+                    indigo.device.getDependencies(led.id).to_dict(),
+                    indigo.device.getGroupList(led.id),
+                )
                 if led
                 else [],
                 dev_id in self.led_delete_confirmations,

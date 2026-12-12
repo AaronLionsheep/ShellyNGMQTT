@@ -70,26 +70,24 @@ class PlugsUI(Component):
         return fields
 
     @staticmethod
-    def dependency_names(dependencies) -> list[str]:
+    def dependency_names(dependencies, group_ids=()) -> list[str]:
         """
         List what depends on a device, from indigo.device.getDependencies().
 
-        :param dependencies: Lists of dependent elements by kind (a dict), or a list of
-            elements. Each element is a dict with a name, or has a name attribute.
-        :return: The names, such as ["Evening lights", "Control page"], in order.
+        Indigo lists the other devices in the device's group as dependencies, so
+        they're left out: deleting the LED device doesn't affect them.
+
+        :param dependencies: getDependencies() as a plain dict, such as
+            {"triggers": [{"ID": 1, "Name": "Evening lights"}], "devices": [], ...}.
+        :param group_ids: IDs of the devices in the device's group, to leave out.
+        :return: The names, such as ["Evening lights"], in order.
         """
-        if isinstance(dependencies, dict):
-            elements = [e for group in dependencies.values() for e in group or ()]
-        else:
-            elements = list(dependencies or ())
-        names = []
-        for element in elements:
-            if isinstance(element, dict):
-                name = element.get("Name", element.get("name"))
-            else:
-                name = getattr(element, "name", None)
-            names.append(str(name if name is not None else element))
-        return names
+        return [
+            element["Name"]
+            for elements in dependencies.values()
+            for element in elements
+            if element["ID"] not in group_ids
+        ]
 
     @staticmethod
     def led_save_check(wanted, has_device, dependencies, confirming):

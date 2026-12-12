@@ -409,32 +409,49 @@ class TestLedSaveCheck:
         assert PlugsUI.led_save_check(True, True, [], True)[2] is False
 
 
+def _no_dependencies(**kinds):
+    """getDependencies() as Indigo returns it, with every kind present"""
+    deps = {
+        "actionGroups": [],
+        "controlPages": [],
+        "devices": [],
+        "schedules": [],
+        "triggers": [],
+        "variables": [],
+    }
+    deps.update(kinds)
+    return deps
+
+
 class TestDependencyNames:
-    def test_dict_of_lists(self):
-        """Dependencies grouped by kind are flattened, using the Name of each"""
-        deps = {"triggers": [{"Name": "A"}], "schedules": [{"name": "B"}], "x": None}
-        assert PlugsUI.dependency_names(deps) == ["A", "B"]
+    def test_group_only_is_no_dependency(self):
+        """The plug's own grouped devices, which Indigo lists, don't block deleting the LED"""
+        deps = _no_dependencies(
+            devices=[
+                {"ID": 78760472, "Name": "Test"},
+                {"ID": 1759760201, "Name": "Test Switch"},
+                {"ID": 503535996, "Name": "Test Illuminance"},
+            ]
+        )
+        group = [78760472, 1759760201, 503535996, 111]
+        assert PlugsUI.dependency_names(deps, group) == []
 
-    def test_list(self):
-        """A plain list of elements works too"""
-        assert PlugsUI.dependency_names([{"Name": "A"}]) == ["A"]
+    def test_real_dependencies_listed(self):
+        """Triggers, control pages and devices outside the group are listed by name"""
+        deps = _no_dependencies(
+            triggers=[{"ID": 1, "Name": "Evening lights"}],
+            controlPages=[{"ID": 2, "Name": "Kitchen"}],
+            devices=[{"ID": 3, "Name": "Other"}, {"ID": 78760472, "Name": "Test"}],
+        )
+        assert PlugsUI.dependency_names(deps, [78760472]) == [
+            "Kitchen",
+            "Other",
+            "Evening lights",
+        ]
 
-    def test_object_with_name(self):
-        """Elements that are objects use their name attribute"""
-
-        class Element:
-            name = "Panel"
-
-        assert PlugsUI.dependency_names([Element()]) == ["Panel"]
-
-    def test_nameless_element(self):
-        """An element with no name is still listed, so the user sees something depends on it"""
-        assert PlugsUI.dependency_names([{"ID": 5}]) == ["{'ID': 5}"]
-
-    @pytest.mark.parametrize("deps", [None, [], {}])
-    def test_empty(self, deps):
+    def test_empty(self):
         """No dependencies gives an empty list"""
-        assert PlugsUI.dependency_names(deps) == []
+        assert PlugsUI.dependency_names(_no_dependencies()) == []
 
 
 def test_plug_pm_has_no_led_device():
