@@ -79,3 +79,50 @@ class ShellyPlusPlugUK(_ShellyPlugBase):
     generation = 2
     models = ("SNPL-00112UK",)
     ui_component = PlugUKUI
+
+
+class ShellyPlugSGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug S Gen3 device class.
+    """
+
+    display_name = "Shelly Plug S Gen3"
+    indigo_type_id = "shelly-plug-s-gen3"
+    generation = 3
+    models = ("S3PL-00112EU",)
+    ui_component = PlugsUI
+
+
+class ShellyPlugMGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug M Gen3 device class.
+    """
+
+    display_name = "Shelly Plug M Gen3"
+    indigo_type_id = "shelly-plug-m-gen3"
+    generation = 3
+    models = ("S3PL-30110EU",)
+    ui_component = PlugsUI
+
+
+class ShellyOutdoorPlugSGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Outdoor Plug S Gen3 device class.
+    """
+
+    display_name = "Shelly Outdoor Plug S Gen3"
+    indigo_type_id = "shelly-outdoor-plug-s-gen3"
+    generation = 3
+    models = ("S3PL-20112EU",)
+    ui_component = PlugsUI
+
+
+class ShellyPlugCNGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug CN Gen3 device class.
+    """
+
+    display_name = "Shelly Plug CN Gen3"
+    indigo_type_id = "shelly-plug-cn-gen3"
+    generation = 3
+    models = ("S3PL-00110CN",)
