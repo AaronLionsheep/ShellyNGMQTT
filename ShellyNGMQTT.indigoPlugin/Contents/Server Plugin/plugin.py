@@ -16,6 +16,29 @@ from shelly.devices.registry import DeviceRegistry
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
 
 
+def message_type_options(trigger_props, broker_id, saved=""):
+    """
+    Builds the Message Type menu from MQTT Connector triggers that queue messages.
+
+    :param trigger_props: pluginProps of each MQTT Connector topic match trigger
+    :param broker_id: the selected broker device ID (triggers for all brokers always apply)
+    :param saved: the currently saved message type, kept in the list even when no trigger uses it
+    :return: a list of (value, label) tuples
+    """
+    types = {
+        props["message_type"]
+        for props in trigger_props
+        if props.get("queueMessage")
+        and props.get("message_type")
+        and props.get("brokerID") in ("-1", str(broker_id))
+    }
+    if saved:
+        types.add(saved)
+    if not types:
+        return [("", "%%disabled:No message types for this broker%%")]
+    return [(message_type, message_type) for message_type in sorted(types)]
+
+
 class Plugin(indigo.PluginBase):
     def __init__(self, pluginId, pluginDisplayName, pluginVersion, pluginPrefs):
         super().__init__(pluginId, pluginDisplayName, pluginVersion, pluginPrefs)
@@ -1017,6 +1040,35 @@ class Plugin(indigo.PluginBase):
 
         brokers.sort(key=lambda tup: tup[1])
         return brokers
+
+    def get_message_types(self, filter="", valuesDict=None, typeId="", targetId=0):
+        """
+        Gets the message types MQTT Connector triggers queue for the selected broker.
+
+        :return: A list of message types.
+        """
+        values = valuesDict or {}
+        return message_type_options(
+            self._connector_trigger_props(),
+            values.get("broker-id", ""),
+            values.get("message-type", ""),
+        )
+
+    def _connector_trigger_props(self):
+        return [
+            trigger.pluginProps
+            for trigger in indigo.triggers.iter("com.flyingdiver.indigoplugin.mqtt")
+            if trigger.pluginTypeId == "topicMatch"
+        ]
+
+    def broker_changed(self, valuesDict, typeId, devId):
+        """Selects the message type automatically when the broker has only one."""
+        options = message_type_options(
+            self._connector_trigger_props(), valuesDict.get("broker-id", "")
+        )
+        if len(options) == 1 and options[0][0]:
+            valuesDict["message-type"] = options[0][0]
+        return valuesDict
 
     def get_discovered_blu_addresses(
         self, filter="", valuesDict=None, typeId="", targetId=0

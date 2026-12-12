@@ -940,3 +940,47 @@ class TestClosedDeviceConfigUi:
 
         assert not hasattr(shelly.functional_components[0], "read")
         assert not hasattr(shelly.system_components["wifi"], "read")
+
+
+def _trigger(message_type, broker="10", queue=True):
+    return {"message_type": message_type, "brokerID": broker, "queueMessage": queue}
+
+
+class TestMessageTypeOptions:
+    def test_multiple_types_sorted(self):
+        """Every message type for the broker is offered, sorted, without duplicates"""
+        triggers = [_trigger("b"), _trigger("a"), _trigger("b")]
+        assert plugin_module.message_type_options(triggers, 10) == [
+            ("a", "a"),
+            ("b", "b"),
+        ]
+
+    def test_single_type(self):
+        """A broker with one message type yields exactly one option"""
+        assert plugin_module.message_type_options([_trigger("a")], "10") == [("a", "a")]
+
+    def test_none_is_disabled_placeholder(self):
+        """No message types gives a disabled, empty-valued option that fails validation"""
+        options = plugin_module.message_type_options([], 10)
+        assert len(options) == 1
+        assert options[0][0] == ""
+        assert options[0][1].startswith("%%disabled:")
+
+    def test_saved_value_missing_is_kept(self):
+        """A saved message type no trigger provides is still listed so it stays selected"""
+        options = plugin_module.message_type_options([_trigger("a")], 10, "old")
+        assert options == [("a", "a"), ("old", "old")]
+
+    def test_saved_value_alone(self):
+        """A saved message type is listed even when the broker has no triggers"""
+        assert plugin_module.message_type_options([], 10, "old") == [("old", "old")]
+
+    def test_unknown_broker_only_gets_all_broker_triggers(self):
+        """Triggers for other brokers are hidden; triggers for all brokers (-1) always apply"""
+        triggers = [_trigger("a", "99"), _trigger("any", "-1")]
+        assert plugin_module.message_type_options(triggers, "") == [("any", "any")]
+
+    def test_triggers_that_do_not_queue_are_ignored(self):
+        """Triggers without Queue Message or a message type don't produce options"""
+        triggers = [_trigger("a", queue=False), _trigger("")]
+        assert plugin_module.message_type_options(triggers, 10)[0][0] == ""
