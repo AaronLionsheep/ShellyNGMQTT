@@ -1058,9 +1058,8 @@ class Plugin(indigo.PluginBase):
         # pluginProps only holds this plugin's own props, so read the Connector's from ownerProps
         return [
             trigger.ownerProps
-            for trigger in indigo.triggers
-            if getattr(trigger, "pluginId", "") == "com.flyingdiver.indigoplugin.mqtt"
-            and trigger.pluginTypeId == "topicMatch"
+            for trigger in indigo.triggers.iter("com.flyingdiver.indigoplugin.mqtt")
+            if trigger.pluginTypeId == "topicMatch"
         ]
 
     def broker_changed(self, valuesDict, typeId, devId):
