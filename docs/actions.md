@@ -25,6 +25,10 @@ Covers use Indigo's dimmer actions, with brightness standing in for position: 0%
 
 The cover must be calibrated on the Shelly for positions to work.
 
+### Reset Energy
+
+Indigo's **Reset Energy** action resets the energy counter on the Shelly itself, then refreshes the device so its energy total drops to 0 right away. It works on Switch, Light, Cover, and power meter (PM1) components that measure energy, and needs firmware that supports `ResetCounters` (1.1.0 or newer for Switch, Cover, and PM1). Only the energy total is reset. A power meter's returned energy and the Shelly's other counters, such as on time, are left alone. Components that don't measure energy log a warning.
+
 ### Request Status
 
 **Request Status** asks the device for its current state and updates Indigo. Devices normally push changes as they happen, so this is rarely needed. BLU devices don't support it, since they only broadcast and can't be asked for anything.
@@ -51,5 +55,4 @@ For example, a weekly schedule could run Check for Device Updates on each device
 
 ## Not Supported
 
-- **Resetting energy totals.** Indigo's energy reset action has no effect. The energy total always comes from the Shelly's own counter, which the plugin doesn't reset.
 - **Updating BLU firmware.** BLU devices are updated with the Shelly app.
