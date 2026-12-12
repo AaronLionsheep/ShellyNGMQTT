@@ -2,6 +2,7 @@ import pytest
 from shelly.components.component import ConfigField
 from shelly.components.functional.cover import Cover
 from shelly.components.functional.humidity import Humidity
+from shelly.components.functional.illuminance import Illuminance
 from shelly.components.functional.input import Input
 from shelly.components.functional.light import Light
 from shelly.components.functional.pm1 import PM1
@@ -192,6 +193,32 @@ class TestHumidity:
         assert config["name"] is None
 
 
+ILLUMINANCE_REPORTED = {"id", "name", "dark_thr", "bright_thr"}
+
+
+class TestIlluminance:
+    def test_settings(self):
+        """The name and both thresholds are sent, with numbers as numbers"""
+        props = {"name": "Porch", "dark-threshold": "200", "bright-threshold": "300.5"}
+        assert Illuminance.config_from_props(props, ILLUMINANCE_REPORTED) == {
+            "name": "Porch",
+            "dark_thr": 200,
+            "bright_thr": 300.5,
+        }
+
+    def test_empty_thresholds_are_omitted(self):
+        """The thresholds are not nullable, so empty fields leave the device values alone"""
+        props = {"name": "Porch", "dark-threshold": "", "bright-threshold": " "}
+        assert Illuminance.config_from_props(props, ILLUMINANCE_REPORTED) == {
+            "name": "Porch"
+        }
+
+    def test_empty_name_becomes_null(self):
+        """An empty name clears the name on the device"""
+        config = Illuminance.config_from_props({"name": ""}, ILLUMINANCE_REPORTED)
+        assert config["name"] is None
+
+
 INPUT_REPORTED = {"id", "name", "type", "invert"}
 
 
@@ -283,6 +310,14 @@ class TestConfigFields:
             "offset": ConfigField(float),
         }
 
+    def test_illuminance(self):
+        """Illuminance's thresholds are read from the dark-threshold and bright-threshold fields"""
+        assert Illuminance.config_fields == {
+            "name": ConfigField(nullable=True),
+            "dark_thr": ConfigField(float, prop="dark-threshold"),
+            "bright_thr": ConfigField(float, prop="bright-threshold"),
+        }
+
 
 ROUND_TRIPS = {
     Switch: {
@@ -315,6 +350,7 @@ ROUND_TRIPS = {
     PM1: {"name": "Dryer"},
     Temperature: {"name": "Attic", "report_thr_C": 0.5},
     Humidity: {"name": "Basement", "report_thr": 5, "offset": -2.5},
+    Illuminance: {"name": "Porch", "dark_thr": 200, "bright_thr": 300},
 }
 
 

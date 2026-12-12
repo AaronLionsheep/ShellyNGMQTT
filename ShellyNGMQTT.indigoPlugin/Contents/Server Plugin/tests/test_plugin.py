@@ -382,7 +382,9 @@ class TestValidateDeviceConfigUi:
         assert is_valid
         assert errors == {}
 
-    @pytest.mark.parametrize("type_id", ["component-humidity", "component-switch"])
+    @pytest.mark.parametrize(
+        "type_id", ["component-humidity", "component-illuminance", "component-switch"]
+    )
     def test_component_device(self, plugin, type_id):
         """Component devices have no model class and are saved as entered"""
         is_valid, _, errors = plugin.validateDeviceConfigUi(

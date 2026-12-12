@@ -66,7 +66,7 @@ All plugin code lives in `ShellyNGMQTT.indigoPlugin/Contents/Server Plugin/`:
 | `shelly/devices/{mqtt,blu}/shelly_*.py` | Model classes. Wi-Fi/Ethernet models whose components match share a file (for example `shelly_1.py`): a `_<Family>Base` class registers the components, and each model's class (for example `ShellyPlus1` or `ShellyPlus1PM`) only sets its metadata. A PM variant that only adds power metering sets `power_metering = True` rather than getting its own base. BLU models are grouped the same way, but a variant subclasses the BLU class it builds on instead of a `_<Family>Base` (for example `shelly_blu_motion.py` holds `ShellyBLUMotion` and `ShellyBLUMotionZB`, which subclasses it). Models with no matching sibling have one class per file. |
 | `shelly/devices/catalog.py` | `DEVICE_CLASSES`, the explicit list of every model class the plugin offers |
 | `shelly/devices/registry.py` | `DeviceRegistry`, which looks up a model class by Indigo device type ID or Shelly model ID and rejects duplicates |
-| `shelly/components/functional/` | Components that become Indigo devices: switch, input, light, cover, temperature, humidity |
+| `shelly/components/functional/` | Components that become Indigo devices: switch, input, light, cover, temperature, humidity, illuminance |
 | `shelly/components/system/` | Device-level components: system, Wi-Fi, Ethernet, BLE, MQTT, script, device power, H&T UI |
 | `shelly/scripts/` | Scripts the plugin installs and manages on the Shelly device (the BLU relay) |
 | `Devices.xml`, `Actions.xml`, `Events.xml`, `MenuItems.xml`, `PluginConfig.xml` | Indigo UI definitions |

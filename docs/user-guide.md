@@ -145,7 +145,8 @@ The battery-powered **Shelly Plus H&T** also has:
 | On/Off | `onOffState` | Switch, Light, Cover, Input | On or off. For covers, on means open at all; for inputs, pressed or closed |
 | Brightness | `brightnessLevel` | Light, Cover | Brightness in percent. For covers, the position: 0 is closed, 100 is open |
 | Cover State | `cover_state` | Cover | What the cover is doing, such as opening, closing, or stopped |
-| Sensor Value | `sensorValue` | Temperature, Humidity | The reading shown in Indigo's device list |
+| Sensor Value | `sensorValue` | Temperature, Humidity, Illuminance | The reading shown in Indigo's device list. For Illuminance, lux |
+| Illumination | `illumination` | Illuminance | `dark`, `twilight`, or `bright`, from the dark and bright thresholds. Also true/false states `illumination.dark`, `illumination.twilight`, and `illumination.bright` for triggers and conditions. A reading the Shelly can't take leaves the level as it was |
 | Temperature (°C / °F) | `temperature_c`, `temperature_f` | Switch, Light, Cover, Temperature | For Temperature components, the reading; for others, the Shelly's internal temperature |
 | Power | `curEnergyLevel` | Switch, Light, Cover with power metering | Current power draw in watts |
 | Energy | `accumEnergyTotal` | Switch, Light, Cover with power metering | Total energy used, in kWh |
