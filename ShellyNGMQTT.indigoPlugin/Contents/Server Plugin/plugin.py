@@ -1055,10 +1055,11 @@ class Plugin(indigo.PluginBase):
         )
 
     def _connector_trigger_props(self):
-        # pluginProps only holds this plugin's own props, so read the Connector's from ownerProps
+        # pluginProps only holds this plugin's own props, so read the Connector's from globalProps
+        connector_id = "com.flyingdiver.indigoplugin.mqtt"
         return [
-            trigger.ownerProps
-            for trigger in indigo.triggers.iter("com.flyingdiver.indigoplugin.mqtt")
+            trigger.globalProps[connector_id]
+            for trigger in indigo.triggers.iter(connector_id)
             if trigger.pluginTypeId == "topicMatch"
         ]
 
