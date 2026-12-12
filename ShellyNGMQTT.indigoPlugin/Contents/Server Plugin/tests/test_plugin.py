@@ -960,10 +960,10 @@ class TestMessageTypeOptions:
         assert plugin_module.message_type_options([_trigger("a")], "10") == [("a", "a")]
 
     def test_none_is_disabled_placeholder(self):
-        """No message types gives a disabled, empty-valued option that fails validation"""
+        """No message types gives one disabled option with a non-empty ID, which Indigo requires"""
         options = plugin_module.message_type_options([], 10)
         assert len(options) == 1
-        assert options[0][0] == ""
+        assert options[0][0] == "none"
         assert options[0][1].startswith("%%disabled:")
 
     def test_saved_value_missing_is_kept(self):
@@ -983,4 +983,22 @@ class TestMessageTypeOptions:
     def test_triggers_that_do_not_queue_are_ignored(self):
         """Triggers without Queue Message or a message type don't produce options"""
         triggers = [_trigger("a", queue=False), _trigger("")]
-        assert plugin_module.message_type_options(triggers, 10)[0][0] == ""
+        assert plugin_module.message_type_options(triggers, 10)[0][0] == "none"
+
+
+class TestValidateDeviceFactoryUi:
+    def test_message_type_placeholder_refused(self, plugin):
+        """The 'no message types' placeholder can't be saved as the device's message type"""
+        values = indigo.Dict(
+            {
+                "shelly-model": "shelly-plus-1",
+                "broker-id": "10",
+                "address": "shellies/plus1",
+                "message-type": "none",
+            }
+        )
+
+        is_valid, _, errors = plugin.validateDeviceFactoryUi(values, [])
+
+        assert not is_valid
+        assert "message-type" in errors

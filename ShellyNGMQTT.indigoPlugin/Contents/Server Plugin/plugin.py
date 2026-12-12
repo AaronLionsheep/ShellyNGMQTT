@@ -20,7 +20,7 @@ def message_type_options(trigger_props, broker_id, saved=""):
     """
     Builds the Message Type menu from MQTT Connector triggers that queue messages.
 
-    :param trigger_props: pluginProps of each MQTT Connector topic match trigger
+    :param trigger_props: props of each MQTT Connector topic match trigger
     :param broker_id: the selected broker device ID (triggers for all brokers always apply)
     :param saved: the currently saved message type, kept in the list even when no trigger uses it
     :return: a list of (value, label) tuples
@@ -35,7 +35,7 @@ def message_type_options(trigger_props, broker_id, saved=""):
     if saved:
         types.add(saved)
     if not types:
-        return [("", "%%disabled:No message types for this broker%%")]
+        return [("none", "%%disabled:No message types for this broker%%")]
     return [(message_type, message_type) for message_type in sorted(types)]
 
 
@@ -472,7 +472,7 @@ class Plugin(indigo.PluginBase):
                 errors_dict["address"] = "You must specify the base device address!"
 
             # Ensure the message type is supplied
-            if values_dict["message-type"] == "":
+            if values_dict["message-type"] in ("", "none"):
                 valid = False
                 errors_dict["message-type"] = (
                     "You must specify the message type for the device!"
@@ -1055,10 +1055,12 @@ class Plugin(indigo.PluginBase):
         )
 
     def _connector_trigger_props(self):
+        # pluginProps only holds this plugin's own props, so read the Connector's from ownerProps
         return [
-            trigger.pluginProps
-            for trigger in indigo.triggers.iter("com.flyingdiver.indigoplugin.mqtt")
-            if trigger.pluginTypeId == "topicMatch"
+            trigger.ownerProps
+            for trigger in indigo.triggers
+            if getattr(trigger, "pluginId", "") == "com.flyingdiver.indigoplugin.mqtt"
+            and trigger.pluginTypeId == "topicMatch"
         ]
 
     def broker_changed(self, valuesDict, typeId, devId):
@@ -1066,7 +1068,7 @@ class Plugin(indigo.PluginBase):
         options = message_type_options(
             self._connector_trigger_props(), valuesDict.get("broker-id", "")
         )
-        if len(options) == 1 and options[0][0]:
+        if len(options) == 1 and options[0][0] != "none":
             valuesDict["message-type"] = options[0][0]
         return valuesDict
 
