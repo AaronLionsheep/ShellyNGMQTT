@@ -18,6 +18,7 @@ In the tables below:
 
 - **Power metering:** the device reports power, energy, voltage, and current to Indigo.
 - **BLU gateway:** the device can relay Shelly BLU devices to Indigo. See [BLU Gateways](#blu-gateways).
+- **Plug LEDs and button:** the Plus Plug S, Plus Plug UK, and other plugs with LED settings have a **LEDs and Button** section in their device settings. It sets the LED mode (power consumption, switch state, or off), the LED colors and brightness, night mode, and whether the button switches the relay or is detached from it.
 
 ### Gen2
 

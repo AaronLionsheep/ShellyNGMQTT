@@ -1,6 +1,7 @@
 from ...components.functional.switch import Switch
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
+from ...components.system.plugs_ui import PlugsUI, PlugUKUI
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
@@ -16,17 +17,8 @@ class _ShellyPlugBase(ShellyMQTT):
     generation subclasses this one base.
     """
 
-    # TODO: Support the plugs' LED/button settings component. The config (leds.mode,
-    # leds.colors, leds.night_mode, controls.switch:0.in_mode) is identical on every
-    # plug that has it, and it reports no status; only its name and availability differ:
-    #   - PLUGS_UI: Plus Plug S, Plug S Gen3, Plug US Gen4
-    #   - PLUGUK_UI: Plus Plug UK (same schema, different name)
-    #   - None: Plus Plug US, Plus Plug IT
-    # Plan: add a PlugsUI system component (like HT_UI) and a PlugUKUI subclass that
-    # only changes component_type to "pluguk_ui", which also sets the RPC method names.
-    # Add `ui_component = None` here, set it on each plug class below, and add it to
-    # system_components when set. Include a ConfigurePlugsUI.xml template only in the
-    # Devices.xml types that have one, with a single plugin.py write handler.
+    ui_component = None
+    """The component with the plug's LED and button settings, or None when it has none"""
 
     def __init__(self, device_id):
         super().__init__(device_id)
@@ -38,6 +30,8 @@ class _ShellyPlugBase(ShellyMQTT):
             "mqtt": MQTT(self),
             "script": Script(self),
         }
+        if self.ui_component:
+            self.system_components["ui"] = self.ui_component(self)
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
 
@@ -72,6 +66,7 @@ class ShellyPlusPlugS(_ShellyPlugBase):
     indigo_type_id = "shelly-plus-plug-s"
     generation = 2
     models = ("SNPL-00112EU", "SNPL-10112EU")
+    ui_component = PlugsUI
 
 
 class ShellyPlusPlugUK(_ShellyPlugBase):
@@ -83,3 +78,4 @@ class ShellyPlusPlugUK(_ShellyPlugBase):
     indigo_type_id = "shelly-plus-plug-uk"
     generation = 2
     models = ("SNPL-00112UK",)
+    ui_component = PlugUKUI

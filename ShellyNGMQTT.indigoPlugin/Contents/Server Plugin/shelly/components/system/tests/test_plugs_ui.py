@@ -1,0 +1,312 @@
+import pytest
+from shelly.components.component import Component
+from shelly.components.system.plugs_ui import PlugsUI, PlugUKUI
+from shelly.devices.mqtt.shelly_plug import (
+    ShellyPlusPlug,
+    ShellyPlusPlugS,
+    ShellyPlusPlugUK,
+)
+
+# A GetConfig response shaped like the Plug S Gen3 documentation example
+CONFIG = {
+    "leds": {
+        "mode": "power",
+        "colors": {
+            "switch:0": {
+                "on": {"rgb": [0.0, 100.0, 0.0], "brightness": 100.0},
+                "off": {"rgb": [100.0, 0.0, 0.0], "brightness": 50.0},
+            },
+            "power": {"brightness": 100.0},
+        },
+        "night_mode": {
+            "enable": False,
+            "brightness": 10.0,
+            "active_between": ["22:00", "06:00"],
+        },
+    },
+    "controls": {"switch:0": {"in_mode": "momentary"}},
+}
+REPORTED = frozenset(Component.flatten_config(CONFIG))
+
+
+class PlugPMUI(PlugsUI):
+    """The shape the Plug PM Gen3's PLUGPM_UI would take"""
+
+    component_type = "plugpm_ui"
+    color_ids = ("pm1:0",)
+    color_states = ("on",)
+    control_ids = ()
+
+
+class PowerStripUI(PlugsUI):
+    """The shape the Power Strip's POWERSTRIP_UI would take"""
+
+    control_ids = (0, 1, 2, 3)
+
+
+class TestProps:
+    def test_props(self):
+        """Colors are shown as color picker hex and the period as comma separated text"""
+        props = PlugsUI.props_from_config(CONFIG)
+
+        assert props["plugs-ui-leds-mode"] == "power"
+        assert props["plugs-ui-leds-colors-switch-0-on-rgb"] == "00 FF 00"
+        assert props["plugs-ui-leds-colors-switch-0-off-brightness"] == "50.0"
+        assert props["plugs-ui-leds-colors-power-brightness"] == "100.0"
+        assert props["plugs-ui-leds-night-mode-enable"] is False
+        assert props["plugs-ui-leds-night-mode-active-between"] == "22:00, 06:00"
+        assert props["plugs-ui-controls-switch-0-in-mode"] == "momentary"
+
+    def test_null_rgb(self):
+        """A null rgb is shown as a blank field"""
+        config = {"leds": {"colors": {"switch:0": {"on": {"rgb": None}}}}}
+
+        props = PlugsUI.props_from_config(config)
+
+        assert props["plugs-ui-leds-colors-switch-0-on-rgb"] == ""
+
+    def test_missing_fields(self):
+        """Settings the device doesn't report are blank"""
+        props = PlugsUI.props_from_config({"leds": {"mode": "off"}})
+
+        assert props["plugs-ui-leds-mode"] == "off"
+        assert props["plugs-ui-leds-colors-switch-0-on-rgb"] == ""
+        assert props["plugs-ui-leds-night-mode-enable"] is False
+
+    def test_does_not_change_config(self):
+        """Converting lists to text never edits the response the device sent"""
+        PlugsUI.props_from_config(CONFIG)
+
+        assert CONFIG["leds"]["colors"]["switch:0"]["on"]["rgb"] == [0.0, 100.0, 0.0]
+
+
+class TestColors:
+    @pytest.mark.parametrize(
+        ("rgb", "text"),
+        [
+            ([0, 0, 0], "00 00 00"),
+            ([100, 100, 100], "FF FF FF"),
+            ([0, 100, 50], "00 FF 80"),
+            ([0.0, 100.0, 0.0], "00 FF 00"),
+        ],
+    )
+    def test_rgb_to_hex(self, rgb, text):
+        """Shelly's 0-100 channels scale to the picker's 00-FF, rounded, in upper case"""
+        assert PlugsUI.rgb_to_hex(rgb) == text
+
+    @pytest.mark.parametrize(
+        "rgb",
+        [None, [], [1, 2], [1, 2, 3, 4], [101, 0, 0], [-1, 0, 0], ["a", 0, 0], "x"],
+    )
+    def test_rgb_to_hex_invalid(self, rgb):
+        """A null or malformed color shows as an empty picker instead of raising"""
+        assert PlugsUI.rgb_to_hex(rgb) == ""
+
+    @pytest.mark.parametrize(
+        ("text", "rgb"),
+        [
+            ("00 00 00", [0, 0, 0]),
+            ("FF FF FF", [100, 100, 100]),
+            ("ff ff ff", [100, 100, 100]),
+            ("80 00 Ff", [50, 0, 100]),
+            ("  80  00  FF ", [50, 0, 100]),
+        ],
+    )
+    def test_hex_to_rgb(self, text, rgb):
+        """The picker's hex scales to 0-100 whole numbers, in either case"""
+        assert PlugsUI.hex_to_rgb(text) == rgb
+
+    @pytest.mark.parametrize(
+        "text",
+        ["", "80 00", "80 00 FF 00", "8 0 F", "GG 00 00", "#8000FF", "800 0 FF", None],
+    )
+    def test_hex_to_rgb_invalid(self, text):
+        """Text that isn't three two-digit hex channels gives None"""
+        assert PlugsUI.hex_to_rgb(text) is None
+
+    def test_round_trip_every_channel_value(self):
+        """Every whole 0-100 channel survives a trip through the picker's hex"""
+        for value in range(101):
+            text = PlugsUI.rgb_to_hex([value, value, value])
+            assert PlugsUI.hex_to_rgb(text) == [value] * 3
+
+    def test_invalid_color_kept_for_errors(self):
+        """A malformed color is kept as typed instead of becoming null, so it can't be written silently"""
+        props = props_with(**{"leds-colors-switch-0-on-rgb": "zz"})
+
+        config = PlugsUI.config_from_props(props, REPORTED)
+
+        assert config["leds"]["colors"]["switch:0"]["on"]["rgb"] == "zz"
+
+
+class TestSettings:
+    def test_round_trip(self):
+        """Props read from a config build the same config, so an unedited dialog writes nothing"""
+        props = PlugsUI.props_from_config(CONFIG)
+
+        config = PlugsUI.config_from_props(props, REPORTED)
+
+        assert PlugsUI.changed_config(config, config) == {}
+        assert config["leds"]["colors"]["switch:0"]["on"]["rgb"] == [0, 100, 0]
+        assert config["leds"]["night_mode"]["active_between"] == ["22:00", "06:00"]
+        assert config["controls"] == {"switch:0": {"in_mode": "momentary"}}
+        assert config["leds"]["colors"]["power"] == {"brightness": 100}
+
+    def test_payload(self):
+        """An edited dialog sends only its changed keys, with lists as arrays"""
+        old = PlugsUI.props_from_config(CONFIG)
+        new = {
+            **old,
+            "plugs-ui-leds-mode": "switch",
+            "plugs-ui-leds-colors-switch-0-on-rgb": "FF FF 00",
+            "plugs-ui-controls-switch-0-in-mode": "detached",
+        }
+
+        changed = PlugsUI.changed_config(
+            PlugsUI.config_from_props(new, REPORTED),
+            PlugsUI.config_from_props(old, REPORTED),
+        )
+
+        assert changed == {
+            "leds": {
+                "mode": "switch",
+                "colors": {"switch:0": {"on": {"rgb": [100, 100, 0]}}},
+            },
+            "controls": {"switch:0": {"in_mode": "detached"}},
+        }
+
+    def test_blank_rgb_is_null(self):
+        """A blank color is sent as null, which the device accepts for rgb"""
+        props = PlugsUI.props_from_config(CONFIG)
+        props["plugs-ui-leds-colors-switch-0-on-rgb"] = ""
+
+        config = PlugsUI.config_from_props(props, REPORTED)
+
+        assert config["leds"]["colors"]["switch:0"]["on"]["rgb"] is None
+
+    def test_blank_period_left_out(self):
+        """A blank night mode period is left out so the device keeps its value"""
+        props = PlugsUI.props_from_config(CONFIG)
+        props["plugs-ui-leds-night-mode-active-between"] = " "
+
+        config = PlugsUI.config_from_props(props, REPORTED)
+
+        assert "active_between" not in config["leds"]["night_mode"]
+
+    def test_unreported_keys_not_sent(self):
+        """Settings the device didn't report, like controls on a model without them, are never sent"""
+        reported = frozenset(Component.flatten_config({"leds": {"mode": "power"}}))
+
+        config = PlugsUI.config_from_props(PlugsUI.props_from_config(CONFIG), reported)
+
+        assert config == {"leds": {"mode": "power"}}
+
+    def test_blank_brightness_left_out(self):
+        """A blank brightness isn't sent, so the device keeps its value"""
+        props = PlugsUI.props_from_config(CONFIG)
+        props["plugs-ui-leds-night-mode-brightness"] = ""
+
+        config = PlugsUI.config_from_props(props, REPORTED)
+
+        assert "brightness" not in config["leds"]["night_mode"]
+
+
+def props_with(**changes):
+    props = PlugsUI.props_from_config(CONFIG)
+    props.update({f"plugs-ui-{key}": value for key, value in changes.items()})
+    return props
+
+
+class TestErrors:
+    def test_valid(self):
+        """The values read from a device are valid to write back"""
+        assert PlugsUI.config_errors(props_with(), REPORTED) == {}
+
+    @pytest.mark.parametrize(
+        "rgb", ["FF FF", "FF FF FF FF", "GG 00 00", "100 00 00", "0 0 0", "1, 2, 3"]
+    )
+    def test_invalid_rgb(self, rgb):
+        """A color that isn't three hex channels is refused before writing"""
+        props = props_with(**{"leds-colors-switch-0-on-rgb": rgb})
+
+        errors = PlugsUI.config_errors(props, REPORTED)
+
+        assert list(errors) == ["leds.colors.switch:0.on.rgb"]
+
+    @pytest.mark.parametrize("period", ["22:00", "25:00, 06:00", "22:00, 6:00", "x, y"])
+    def test_invalid_period(self, period):
+        """A night mode period that isn't two HH:MM times is refused before writing"""
+        props = props_with(**{"leds-night-mode-active-between": period})
+
+        errors = PlugsUI.config_errors(props, REPORTED)
+
+        assert list(errors) == ["leds.night_mode.active_between"]
+
+    def test_invalid_brightness(self):
+        """Brightness text that isn't a number is refused, since the device ignores it silently"""
+        props = props_with(**{"leds-night-mode-brightness": "dim"})
+
+        assert list(PlugsUI.config_errors(props, REPORTED)) == [
+            "leds.night_mode.brightness"
+        ]
+
+    def test_blank_allowed(self):
+        """Blank colors and periods aren't errors, since they're sent as null or left out"""
+        props = props_with(
+            **{
+                "leds-colors-switch-0-on-rgb": "",
+                "leds-night-mode-active-between": "",
+            }
+        )
+
+        assert PlugsUI.config_errors(props, REPORTED) == {}
+
+
+class TestSubclasses:
+    def test_component_types(self):
+        """The UK plug changes only the component type, which names its RPC methods"""
+        assert PlugsUI.component_type == "plugs_ui"
+        assert PlugUKUI.component_type == "pluguk_ui"
+        assert PlugUKUI.config_fields.keys() == PlugsUI.config_fields.keys()
+
+    def test_default_fields(self):
+        """The plugs' fields cover the leds and the button of switch:0 only"""
+        assert set(PlugsUI.config_fields) == {
+            "leds.mode",
+            "leds.colors.power.brightness",
+            "leds.night_mode.enable",
+            "leds.night_mode.brightness",
+            "leds.night_mode.active_between",
+            "leds.colors.switch:0.on.rgb",
+            "leds.colors.switch:0.on.brightness",
+            "leds.colors.switch:0.off.rgb",
+            "leds.colors.switch:0.off.brightness",
+            "controls.switch:0.in_mode",
+        }
+
+    def test_pm_shape(self):
+        """A PLUGPM_UI style subclass keys colors by pm1:0, has only an on color, and no controls"""
+        keys = set(PlugPMUI.config_fields)
+        rgb = "leds.colors.pm1:0.on.rgb"
+
+        assert rgb in keys
+        assert "leds.colors.pm1:0.off.rgb" not in keys
+        assert not any(key.startswith("controls") for key in keys)
+        assert (
+            PlugPMUI.config_prop(rgb, PlugPMUI.config_fields[rgb])
+            == "plugs-ui-leds-colors-pm1-0-on-rgb"
+        )
+
+    def test_power_strip_shape(self):
+        """A POWERSTRIP_UI style subclass gets a button mode for each switch it lists"""
+        controls = [k for k in PowerStripUI.config_fields if k.startswith("controls")]
+
+        assert controls == [f"controls.switch:{i}.in_mode" for i in range(4)]
+
+
+class TestModels:
+    def test_ui_components(self):
+        """Only the plugs with LED settings get a UI component, under their own name"""
+        assert ShellyPlusPlug.ui_component is None
+        assert ShellyPlusPlugS.ui_component is PlugsUI
+        assert ShellyPlusPlugUK.ui_component is PlugUKUI

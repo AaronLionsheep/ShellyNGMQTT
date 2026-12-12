@@ -1098,6 +1098,25 @@ class Plugin(indigo.PluginBase):
         write_component_configuration, component_type="ht_ui"
     )
 
+    def plugs_ui_color_changed(self, values_dict, type_id, dev_id):
+        """
+        Callback Indigo requires for the plugs' LED color pickers. The picked color is
+        already in the dialog values, so there is nothing to do.
+        """
+        return values_dict
+
+    def write_plugs_ui_configuration(self, values_dict, type_id, dev_id):
+        """
+        Handler for the plugs' LEDs and Button Write Configuration button, whose
+        component is PLUGS_UI or PLUGUK_UI depending on the model.
+        """
+        for component_type in ("plugs_ui", "pluguk_ui"):
+            if self.get_component(dev_id, component_type):
+                return self.write_component_configuration(
+                    values_dict, type_id, dev_id, component_type=component_type
+                )
+        return None
+
     def action_handler(
         self, pluginAction=None, device=None, callerWaitingForResult=False
     ):

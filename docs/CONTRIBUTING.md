@@ -67,7 +67,7 @@ All plugin code lives in `ShellyNGMQTT.indigoPlugin/Contents/Server Plugin/`:
 | `shelly/devices/catalog.py` | `DEVICE_CLASSES`, the explicit list of every model class the plugin offers |
 | `shelly/devices/registry.py` | `DeviceRegistry`, which looks up a model class by Indigo device type ID or Shelly model ID and rejects duplicates |
 | `shelly/components/functional/` | Components that become Indigo devices: switch, input, light, cover, temperature, humidity, illuminance |
-| `shelly/components/system/` | Device-level components: system, Wi-Fi, Ethernet, BLE, MQTT, script, device power, H&T UI |
+| `shelly/components/system/` | Device-level components: system, Wi-Fi, Ethernet, BLE, MQTT, script, device power, H&T UI, plug UI |
 | `shelly/scripts/` | Scripts the plugin installs and manages on the Shelly device (the BLU relay) |
 | `Devices.xml`, `Actions.xml`, `Events.xml`, `MenuItems.xml`, `PluginConfig.xml` | Indigo UI definitions |
 | `ConfigTemplates/` | Shared config UI fragments included by the XML files |
