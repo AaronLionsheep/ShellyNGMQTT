@@ -44,7 +44,7 @@ dbus-fast==5.2.0 ; sys_platform == 'linux'
     #   bleak-retry-connector
     #   bluetooth-adapters
     #   habluetooth
-habluetooth==7.2.2
+habluetooth==7.3.0
     # via
     #   -r requirements.in
     #   bluetooth-sensor-state-data

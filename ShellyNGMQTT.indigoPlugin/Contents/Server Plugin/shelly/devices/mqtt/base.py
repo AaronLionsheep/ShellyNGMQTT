@@ -24,6 +24,7 @@ class ShellyMQTT(Shelly):
         self.functional_components = []
         self.system_components = {}
         self.rpc_callbacks = {}
+        self._detected_profile = None  # the profile the Shelly last announced
 
     @property
     def components(self):
