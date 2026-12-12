@@ -1,12 +1,16 @@
 import pytest
 from shelly.components.system.plugs_ui import PlugsUI
+from shelly.devices.catalog import DEVICE_CLASSES
+from shelly.devices.mqtt.base import ShellyMQTT
 from shelly.devices.mqtt.shelly_plug import (
     ShellyOutdoorPlugSGen3,
     ShellyPlugCNGen3,
     ShellyPlugMGen3,
     ShellyPlugSGen3,
+    ShellyPlugUSGen4,
     ShellyPlusPlugS,
 )
+from shelly.devices.registry import DeviceRegistry
 
 GEN3_PLUGS = [
     (
@@ -54,3 +58,33 @@ def test_gen3_plug_metadata(cls, display_name, type_id, models, ui_component):
 def test_gen3_plug_props_match_plus_plug_s(cls):
     """The Gen3 plugs share the metered plug base, so their props match the Plus Plug S"""
     assert cls.plugin_props() == ShellyPlusPlugS.plugin_props()
+
+
+class TestShellyPlugUSGen4:
+    def test_display_name(self):
+        """Display name matches the Devices.xml name used for the device type"""
+        assert ShellyPlugUSGen4.display_name == "Shelly Plug US Gen4"
+
+    def test_is_shelly_mqtt(self):
+        """MQTT messages and RPC handling are routed to ShellyMQTT subclasses"""
+        assert issubclass(ShellyPlugUSGen4, ShellyMQTT)
+
+    def test_generation_and_models(self):
+        """The plug is a Gen4 device and is matched by its Shelly model ID"""
+        assert ShellyPlugUSGen4.generation == 4
+        assert ShellyPlugUSGen4.models == ("S4PL-00116US",)
+
+    def test_indigo_type_id(self):
+        """The device type ID is the one declared in Devices.xml"""
+        assert ShellyPlugUSGen4.indigo_type_id == "shelly-plug-us-gen4"
+
+    def test_has_plugs_ui(self):
+        """The plug has LED and button settings, so it gets the plug settings component"""
+        assert ShellyPlugUSGen4.ui_component is PlugsUI
+
+    def test_in_catalog_and_registry(self):
+        """The plug is offered by the plugin and found by type ID and model ID"""
+        registry = DeviceRegistry(DEVICE_CLASSES)
+        assert ShellyPlugUSGen4 in DEVICE_CLASSES
+        assert registry.for_type_id("shelly-plug-us-gen4") is ShellyPlugUSGen4
+        assert registry.for_model("S4PL-00116US") is ShellyPlugUSGen4

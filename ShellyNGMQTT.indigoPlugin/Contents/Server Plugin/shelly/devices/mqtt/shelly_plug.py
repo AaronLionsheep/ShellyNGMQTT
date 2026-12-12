@@ -1,3 +1,4 @@
+from ...components.functional.illuminance import Illuminance
 from ...components.functional.switch import Switch
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
@@ -126,3 +127,20 @@ class ShellyPlugCNGen3(_ShellyPlugBase):
     indigo_type_id = "shelly-plug-cn-gen3"
     generation = 3
     models = ("S3PL-00110CN",)
+
+
+class ShellyPlugUSGen4(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug US Gen4 device class.
+    """
+
+    display_name = "Shelly Plug US Gen4"
+    indigo_type_id = "shelly-plug-us-gen4"
+    generation = 4
+    models = ("S4PL-00116US",)
+    ui_component = PlugsUI
+
+    def __init__(self, device_id):
+        super().__init__(device_id)
+
+        self.illuminance = self.register_component(Illuminance, "Illuminance")
