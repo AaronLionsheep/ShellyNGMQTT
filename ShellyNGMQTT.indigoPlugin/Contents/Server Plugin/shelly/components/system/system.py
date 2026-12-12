@@ -69,10 +69,40 @@ class System(Component):
         """
 
         super().process_config(config, error)
-        if not error:
-            self.device.updateStateOnServer(
-                "current-firmware", config.get("device", {}).get("fw_id", "")
-            )
+        if error:
+            return
+
+        self.device.updateStateOnServer(
+            "current-firmware", config.get("device", {}).get("fw_id", "")
+        )
+        current_profile = config.get("device", {}).get("profile")
+        if current_profile and self.shelly.supports_cover_profile:
+            configured = self.device.pluginProps.get("profile", "switch")
+            if self.profile_mismatch(
+                current=current_profile,
+                previous=self.shelly._detected_profile,
+                configured=configured,
+            ):
+                self.logger.warning(
+                    f'"{self.device.name}" is set up with the {configured} profile, '
+                    f"but the Shelly is using the {current_profile} profile. Change "
+                    f"the profile on the Shelly back to {configured}, or delete this "
+                    f"device and add it again with the {current_profile} profile."
+                )
+            self.shelly._detected_profile = current_profile
+
+    @staticmethod
+    def profile_mismatch(current, previous, configured):
+        """
+        Check whether a Shelly's profile no longer matches its Indigo setup, only
+        when the reported profile changed so the warning isn't repeated.
+
+        :param current: The profile the Shelly reports, or None.
+        :param previous: The profile the Shelly reported last time, or None.
+        :param configured: The profile the Indigo device was set up with.
+        :return: True if the mismatch should be warned about.
+        """
+        return bool(current) and current != previous and current != configured
 
     def set_config(self, config):
         """
