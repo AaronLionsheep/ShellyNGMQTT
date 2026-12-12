@@ -35,7 +35,7 @@ class TestCatalog:
         device_types = {
             device.get("id")
             for device in ET.parse(DEVICES_XML).getroot().iter("Device")
-            if not device.get("id").startswith("component-")
+            if not device.get("id").startswith(("component-", "computed-"))
         }
 
         assert device_types == DeviceRegistry(DEVICE_CLASSES).type_ids()

@@ -369,3 +369,75 @@ class TestPlugPMUI:
         errors = PlugPMUI.config_errors(props, PM_REPORTED)
 
         assert list(errors) == ["leds.colors.pm1:0.on.rgb"]
+
+
+class TestLedSaveCheck:
+    def test_checked_saves(self):
+        """Keeping the box checked (or checking it) never blocks the Save"""
+        assert PlugsUI.led_save_check(True, True, ["Trigger"], False) == (
+            True,
+            None,
+            False,
+        )
+
+    def test_unchecked_without_device_saves(self):
+        """With no LED device there is nothing to delete, so the Save goes ahead"""
+        assert PlugsUI.led_save_check(False, False, [], False) == (True, None, False)
+
+    def test_dependencies_refuse(self):
+        """Something depending on the LED refuses the Save and lists what, with no confirmation pending"""
+        allow, alert, confirming = PlugsUI.led_save_check(
+            False, True, ["Evening", "Panel"], True
+        )
+        assert not allow
+        assert "Evening" in alert and "Panel" in alert
+        assert not confirming
+
+    def test_first_save_asks_to_confirm(self):
+        """The first Save with nothing depending asks to Save again and starts the confirmation"""
+        allow, alert, confirming = PlugsUI.led_save_check(False, True, [], False)
+        assert not allow
+        assert "Save again" in alert
+        assert confirming
+
+    def test_second_save_deletes(self):
+        """The Save after the confirmation goes ahead"""
+        assert PlugsUI.led_save_check(False, True, [], True) == (True, None, False)
+
+    def test_checked_resets_confirmation(self):
+        """Checking the box again ends the confirmation, so unchecking asks again"""
+        assert PlugsUI.led_save_check(True, True, [], True)[2] is False
+
+
+class TestDependencyNames:
+    def test_dict_of_lists(self):
+        """Dependencies grouped by kind are flattened, using the Name of each"""
+        deps = {"triggers": [{"Name": "A"}], "schedules": [{"name": "B"}], "x": None}
+        assert PlugsUI.dependency_names(deps) == ["A", "B"]
+
+    def test_list(self):
+        """A plain list of elements works too"""
+        assert PlugsUI.dependency_names([{"Name": "A"}]) == ["A"]
+
+    def test_object_with_name(self):
+        """Elements that are objects use their name attribute"""
+
+        class Element:
+            name = "Panel"
+
+        assert PlugsUI.dependency_names([Element()]) == ["Panel"]
+
+    def test_nameless_element(self):
+        """An element with no name is still listed, so the user sees something depends on it"""
+        assert PlugsUI.dependency_names([{"ID": 5}]) == ["{'ID': 5}"]
+
+    @pytest.mark.parametrize("deps", [None, [], {}])
+    def test_empty(self, deps):
+        """No dependencies gives an empty list"""
+        assert PlugsUI.dependency_names(deps) == []
+
+
+def test_plug_pm_has_no_led_device():
+    """The Plug PM Gen3 only has an on color, so it doesn't offer the LED color device"""
+    assert PlugsUI.supports_led_device is True
+    assert PlugPMUI.supports_led_device is False

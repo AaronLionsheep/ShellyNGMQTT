@@ -6,6 +6,7 @@ from functools import partialmethod
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+from shelly.components.system.plugs_ui import PlugsUI
 from shelly.devices.base import Shelly, verified_devices
 from shelly.devices.blu.base import MAX_BLE_EVENT_AGE, ShellyBLU
 from shelly.devices.catalog import DEVICE_CLASSES
@@ -42,6 +43,7 @@ class Plugin(indigo.PluginBase):
         """A mapping of MAC address to associated device IDs"""
 
         self.unwritten_warnings: dict[int, dict] = {}
+        self.led_delete_confirmations: set[int] = set()
         """The unwritten settings and values each open dialog was last warned about
         on Save"""
 
@@ -589,6 +591,23 @@ class Plugin(indigo.PluginBase):
         if errors:
             return False, values_dict, indigo.Dict(errors)
 
+        led_ui = self.led_ui(dev_id)
+        if led_ui:
+            led = led_ui.shelly.component_devices.get("LED")
+            allow, alert, confirming = led_ui.led_save_check(
+                str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
+                led is not None,
+                led_ui.dependency_names(indigo.device.getDependencies(led.id))
+                if led
+                else [],
+                dev_id in self.led_delete_confirmations,
+            )
+            self.led_delete_confirmations.discard(dev_id)
+            if confirming:
+                self.led_delete_confirmations.add(dev_id)
+            if not allow:
+                return False, values_dict, indigo.Dict({"showAlertText": alert})
+
         unwritten = self.unwritten_settings(values_dict, dev_id)
         if unwritten and self.unwritten_warnings.get(dev_id) != unwritten:
             self.unwritten_warnings[dev_id] = unwritten
@@ -602,6 +621,30 @@ class Plugin(indigo.PluginBase):
             return False, values_dict, indigo.Dict({"showAlertText": alert})
 
         return True, values_dict, indigo.Dict()
+
+    def led_ui(self, dev_id):
+        """
+        Find the PLUGS_UI component of a plug that can have an LED color device.
+
+        :param dev_id: The Indigo device.
+        :return: The component, or None for any other device.
+        """
+        return next(
+            (
+                component
+                for component in self.device_components(dev_id)
+                if isinstance(component, PlugsUI) and component.supports_led_device
+            ),
+            None,
+        )
+
+    def led_color_control_changed(self, values_dict, type_id, dev_id):
+        """
+        Callback for the LED Color Control checkbox. Changing it starts over the
+        confirmation to delete the LED device.
+        """
+        self.led_delete_confirmations.discard(dev_id)
+        return values_dict
 
     def unwritten_settings(self, values_dict, dev_id):
         """
@@ -638,6 +681,16 @@ class Plugin(indigo.PluginBase):
         """
 
         self.unwritten_warnings.pop(dev_id, None)
+        self.led_delete_confirmations.discard(dev_id)
+        led_ui = self.led_ui(dev_id)
+        if (
+            led_ui
+            and not user_cancelled
+            and str(values_dict.get(led_ui.led_prop, False)).lower() != "true"
+            and "LED" in led_ui.shelly.component_devices
+        ):
+            # validateDeviceConfigUi only lets this through once it's confirmed
+            indigo.device.delete(led_ui.shelly.component_devices.pop("LED"))
         for component in self.device_components(dev_id):
             if not user_cancelled:
                 component.apply_settings()

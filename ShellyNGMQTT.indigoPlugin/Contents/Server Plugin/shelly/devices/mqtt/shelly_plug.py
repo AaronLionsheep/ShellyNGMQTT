@@ -1,3 +1,4 @@
+from ...components.computed.status_led import StatusLED
 from ...components.functional.illuminance import Illuminance
 from ...components.functional.switch import Switch
 from ...components.system.ble import BLE
@@ -35,6 +36,15 @@ class _ShellyPlugBase(ShellyMQTT):
             self.system_components["ui"] = self.ui_component(self)
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
+
+        # The LED color device is optional, and set in the settings dialog
+        ui = self.system_components.get("ui")
+        if (
+            ui
+            and ui.supports_led_device
+            and self.device.pluginProps.get(ui.led_prop, False)
+        ):
+            self.register_component(StatusLED, "LED")
 
         self.switch = self.register_component(
             Switch,

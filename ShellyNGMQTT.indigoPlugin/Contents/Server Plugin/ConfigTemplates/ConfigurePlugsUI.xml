@@ -6,6 +6,12 @@
 		<Label>LEDs and Button</Label>
 	</Field>
 
+    <Field id="led-color-control" type="checkbox" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>LED Color Control:</Label>
+        <Description>Create an LED device that sets the LED color with Indigo's color controls</Description>
+        <CallbackMethod>led_color_control_changed</CallbackMethod>
+    </Field>
+
     <Field id="plugs-ui-leds-mode" type="menu" defaultValue="power" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
         <Label>LED Mode:</Label>
         <List>
