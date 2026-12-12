@@ -2,6 +2,9 @@ name: Test
 
 on:
   pull_request:
+  push:
+    branches:
+      - master
 
 defaults:
   run:
@@ -49,6 +52,7 @@ jobs:
     needs: unit
     runs-on: ubuntu-latest
     permissions:
+      code-quality: write
       contents: read
       pull-requests: write
     timeout-minutes: 5
@@ -83,14 +87,23 @@ jobs:
 
       # Reports coverage of the lines this pull request changes; no threshold is enforced yet
       - name: Diff coverage
+        if: github.event_name == 'pull_request'
         uses: Affanmir/diff-cover-action@0c892dd61c33b7bc2de45669677d23ede3e145fa # v2.2.0
         with:
           coverage-files: coverage.xml
           compare-branch: origin/${{ github.base_ref }}
           summary-title: Diff Coverage
 
+      - name: Upload coverage report
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1.4.4
+        with:
+          file: coverage.xml
+          language: Python
+          label: code-coverage/pytest-cov
+
   lockfile:
     name: Lockfile Up to Date
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
