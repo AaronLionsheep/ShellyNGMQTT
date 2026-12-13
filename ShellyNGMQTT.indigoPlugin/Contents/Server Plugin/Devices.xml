@@ -2577,6 +2577,55 @@
 		</States>
 	</Device>
 
+	<Device type="sensor" subType="kSensorDeviceSubType.Illuminance" id="component-illuminance">
+		<Name>Illuminance Component</Name>
+		<ConfigUI>
+			<Field id="display-state" type="menu" defaultValue="illumination">
+				<Label>Display State:</Label>
+				<List>
+					<Option value="illumination">Illumination</Option>
+					<Option value="lux">Lux</Option>
+				</List>
+			</Field>
+			<Field id="display-state-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>What the device list shows. An Indigo setting, applied when you press Save. Choose Lux only if the sensor reports lux; some, like the Plug US Gen4, report only the level.</Label>
+			</Field>
+
+			<Field id="display-state-sep" type="separator"/>
+
+			<Field id="name" type="textfield">
+				<Label>Name:</Label>
+			</Field>
+
+			<Field id="dark-threshold" type="textfield">
+				<Label>Dark Threshold (lux):</Label>
+			</Field>
+			<Field id="dark-threshold-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Readings below this are dark.</Label>
+			</Field>
+
+			<Field id="bright-threshold" type="textfield">
+				<Label>Bright Threshold (lux):</Label>
+			</Field>
+			<Field id="bright-threshold-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>Readings above this are bright, and readings in between are twilight.</Label>
+			</Field>
+
+			<Field id="illuminance-config-write-sep" type="separator"/>
+
+			<Field id="illuminance-config-write-help" type="label" fontColor="darkgray">
+				<Label>Write the current configuration to the device for this illuminance component only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Be mindful about empty fields and check the log for error messages.</Label>
+			</Field>
+
+			<Field id="illuminance-config-write" type="button" tooltip="Click this button to write the illuminance configuration">
+				<Title>Write Configuration</Title>
+				<CallbackMethod>write_component_configuration</CallbackMethod>
+			</Field>
+		</ConfigUI>
+		<States>
+		</States>
+	</Device>
+
 	<Device type="dimmer" id="component-cover">
 		<Name>Cover Component</Name>
 		<ConfigUI>

@@ -313,9 +313,9 @@ class Shelly:
             device_props = device.pluginProps
             device_props.update(props)
             device.replacePluginPropsOnServer(device_props)
-            device.stateListOrDisplayStateIdChanged()
 
-        # Create the component
+        # Create the component. The plugin rebuilds the device's states once the
+        # main device is stored, since getDeviceStateList can't find it before then.
         component = component_class(self, device.id, comp_id)
         self.functional_components.append(component)
         return component
