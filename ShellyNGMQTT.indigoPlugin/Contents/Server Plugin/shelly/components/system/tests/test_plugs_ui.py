@@ -444,10 +444,39 @@ class TestDependencyNames:
             devices=[{"ID": 3, "Name": "Other"}, {"ID": 78760472, "Name": "Test"}],
         )
         assert PlugsUI.dependency_names(deps, [78760472]) == [
-            "Kitchen",
-            "Other",
-            "Evening lights",
+            'Control page "Kitchen" (ID 2)',
+            'Device "Other" (ID 3)',
+            'Trigger "Evening lights" (ID 1)',
         ]
+
+    def test_every_kind_labeled(self):
+        """Each kind Indigo reports gets a readable label, so the user knows where to look"""
+        deps = {
+            kind: [{"ID": n, "Name": "X"}]
+            for n, kind in enumerate(
+                [
+                    "actionGroups",
+                    "controlPages",
+                    "devices",
+                    "schedules",
+                    "triggers",
+                    "variables",
+                ]
+            )
+        }
+        assert [line.split(' "')[0] for line in PlugsUI.dependency_names(deps)] == [
+            "Action group",
+            "Control page",
+            "Device",
+            "Schedule",
+            "Trigger",
+            "Variable",
+        ]
+
+    def test_unknown_kind_kept(self):
+        """A kind Indigo adds later is still listed, under its own key"""
+        deps = {"webhooks": [{"ID": 9, "Name": "Hook"}]}
+        assert PlugsUI.dependency_names(deps) == ['webhooks "Hook" (ID 9)']
 
     def test_empty(self):
         """No dependencies gives an empty list"""

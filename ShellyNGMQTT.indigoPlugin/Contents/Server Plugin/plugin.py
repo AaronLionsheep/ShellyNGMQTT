@@ -593,20 +593,29 @@ class Plugin(indigo.PluginBase):
         led_ui = self.led_ui(dev_id)
         if led_ui:
             led = led_ui.shelly.component_devices.get(StatusLED.model_name)
-            allow, alert, confirming = led_ui.led_save_check(
-                str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
-                led is not None,
+            dependencies = (
                 led_ui.dependency_names(
                     indigo.device.getDependencies(led.id).to_dict(),
                     indigo.device.getGroupList(led.id),
                 )
                 if led
-                else [],
+                else []
+            )
+            allow, alert, confirming = led_ui.led_save_check(
+                str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
+                led is not None,
+                dependencies,
                 dev_id in self.led_delete_confirmations,
             )
             self.led_delete_confirmations.discard(dev_id)
             if confirming:
                 self.led_delete_confirmations.add(dev_id)
+            if not allow and dependencies:
+                # The alert is gone once dismissed, so keep the list in the log
+                self.logger.warning(
+                    f'"{led.name}" wasn\'t deleted because these depend on it:\n  '
+                    + "\n  ".join(dependencies)
+                )
             if not allow:
                 return False, values_dict, indigo.Dict({"showAlertText": alert})
 

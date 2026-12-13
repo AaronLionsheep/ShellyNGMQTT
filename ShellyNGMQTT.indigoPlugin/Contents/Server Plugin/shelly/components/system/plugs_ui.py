@@ -72,7 +72,8 @@ class PlugsUI(Component):
     @staticmethod
     def dependency_names(dependencies, group_ids=()) -> list[str]:
         """
-        List what depends on a device, from indigo.device.getDependencies().
+        List what depends on a device, from indigo.device.getDependencies(), with the
+        kind and ID of each so the user can find them.
 
         Indigo lists the other devices in the device's group as dependencies, so
         they're left out: deleting the Status LED device doesn't affect them.
@@ -80,11 +81,19 @@ class PlugsUI(Component):
         :param dependencies: getDependencies() as a plain dict, such as
             {"triggers": [{"ID": 1, "Name": "Evening lights"}], "devices": [], ...}.
         :param group_ids: IDs of the devices in the device's group, to leave out.
-        :return: The names, such as ["Evening lights"], in order.
+        :return: One line per dependency, such as ['Trigger "Evening lights" (ID 1)'].
         """
+        kinds = {
+            "actionGroups": "Action group",
+            "controlPages": "Control page",
+            "devices": "Device",
+            "schedules": "Schedule",
+            "triggers": "Trigger",
+            "variables": "Variable",
+        }
         return [
-            element["Name"]
-            for elements in dependencies.values()
+            f'{kinds.get(kind, kind)} "{element["Name"]}" (ID {element["ID"]})'
+            for kind, elements in dependencies.items()
             for element in elements
             if element["ID"] not in group_ids
         ]
@@ -110,7 +119,8 @@ class PlugsUI(Component):
                 False,
                 "The Status LED device can't be deleted because these depend on it:\n\n"
                 + "\n".join(dependencies)
-                + "\n\nRemove them first, or keep LED Color Control checked.",
+                + "\n\nRemove them first, or keep LED Color Control checked. "
+                "They're also listed in the Event Log.",
                 False,
             )
         if not confirming:
