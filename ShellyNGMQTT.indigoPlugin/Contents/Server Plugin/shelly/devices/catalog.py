@@ -47,6 +47,7 @@ from .mqtt.shelly_plug import (
     ShellyPlugCNGen3,
     ShellyPlugMGen3,
     ShellyPlugSGen3,
+    ShellyPlugUSGen4,
     ShellyPlusPlug,
     ShellyPlusPlugS,
     ShellyPlusPlugUK,
@@ -129,4 +130,5 @@ DEVICE_CLASSES = (
     ShellyPlugMGen3,
     ShellyOutdoorPlugSGen3,
     ShellyPlugCNGen3,
+    ShellyPlugUSGen4,
 )

@@ -407,5 +407,9 @@
   "shelly-plug-cn-gen3": {
     "name": "Shelly Plug CN Gen3",
     "verified_by": []
+  },
+  "shelly-plug-us-gen4": {
+    "name": "Shelly Plug US Gen4",
+    "verified_by": []
   }
 }

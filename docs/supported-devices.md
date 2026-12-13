@@ -18,7 +18,7 @@ In the tables below:
 
 - **Power metering:** the device reports power, energy, voltage, and current to Indigo.
 - **BLU gateway:** the device can relay Shelly BLU devices to Indigo. See [BLU Gateways](#blu-gateways).
-- **Plug LEDs and button:** the Plus Plug S, Plus Plug UK, Plug S Gen3, Plug M Gen3, Outdoor Plug S Gen3, and other plugs with LED settings have a **LEDs and Button** section in their device settings. It sets the LED mode (power consumption, switch state, or off), the LED colors and brightness, night mode, and whether the button switches the relay or is detached from it.
+- **Plug LEDs and button:** the Plus Plug S, Plus Plug UK, Plug S Gen3, Plug M Gen3, Outdoor Plug S Gen3, Plug US Gen4, and other plugs with LED settings have a **LEDs and Button** section in their device settings. It sets the LED mode (power consumption, switch state, or off), the LED colors and brightness, night mode, and whether the button switches the relay or is detached from it.
 
 ### Gen2
 
@@ -90,6 +90,7 @@ In the tables below:
 | [Shelly I4 Gen4](https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4) | 1.6.0 | 4 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly 1L Gen4](https://kb.shelly.cloud/knowledge-base/shelly-1l-gen4) | 1.6.0 | 1 Switch, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly 2L Gen4](https://kb.shelly.cloud/knowledge-base/shelly-2l-gen4) | 1.6.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
+| [Shelly Plug US Gen4](https://kb.shelly.cloud/knowledge-base/shelly-plug-us-gen4) | 1.7.0 | 1 Switch, 1 Illuminance | :white_check_mark: | :white_check_mark: |
 
 - **Shelly 2PM Gen4:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -232,6 +233,7 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly Plug CN Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+CN+Gen3) |
 | Shelly Plug M Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+M+Gen3) |
 | Shelly Plug S Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+S+Gen3) |
+| Shelly Plug US Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+US+Gen4) |
 | Shelly Plus 0-10V Dimmer | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plus+0-10V+Dimmer) |
 | Shelly Plus 1 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
 | Shelly Plus 1 PM | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
