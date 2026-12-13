@@ -225,4 +225,4 @@ See [BLU Relay troubleshooting](blu-relay.md#troubleshooting) for BLU devices th
 
 ### Still stuck?
 
-Ask on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330), or see [Reporting Bugs](reporting-bugs.md) for what to include in a bug report.
+Ask on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376), or see [Reporting Bugs](reporting-bugs.md) for what to include in a bug report.

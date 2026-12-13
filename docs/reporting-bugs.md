@@ -6,12 +6,12 @@ Found something that isn't working? Thanks for taking the time to report it. Thi
 
 - **Update.** Make sure you're on the latest plugin release, and ideally the latest Shelly firmware. The bug may already be fixed.
 - **Check the docs.** The [Troubleshooting](user-guide.md#troubleshooting) section covers common setup problems, like devices that never update.
-- **Search.** Look through [existing issues](https://github.com/AaronLionsheep/ShellyNGMQTT/issues?q=is%3Aissue) and the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330). If you find your bug, add a comment with your details rather than opening a new issue.
+- **Search.** Look through [existing issues](https://github.com/AaronLionsheep/ShellyNGMQTT/issues?q=is%3Aissue) and the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376). If you find your bug, add a comment with your details rather than opening a new issue.
 
 ## Where to Report
 
 - **Bugs:** open a [bug report](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=bug-report.yml) on GitHub. The form asks for everything listed below.
-- **Questions and setup help:** post on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330). If you're not sure whether something is a bug or a setup problem, start there.
+- **Questions and setup help:** post on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376). If you're not sure whether something is a bug or a setup problem, start there.
 - **Unsupported devices:** open a [new device request](#requesting-a-new-device) instead of a bug report.
 
 ## What to Include
