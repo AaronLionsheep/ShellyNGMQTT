@@ -353,8 +353,9 @@ class Plugin(indigo.PluginBase):
         Factory UI for a given device group.
 
         If a main device can be found in the group, then the Shelly device
-        model, broker-id, address, and message-type fields are populated from
-        the main device.
+        model, broker-id, address, message-type, and profile fields are
+        populated from the main device. The model and profile can't change
+        after setup, so they're shown but disabled.
 
         :param dev_id_list: The list of device id's in the device group.
         :return: Tuple of a dict of values to set in the UI and a dict of
@@ -376,23 +377,22 @@ class Plugin(indigo.PluginBase):
             return values_dict, errors_dict
 
         values_dict["shelly-model"] = main_device.deviceTypeId
-        values_dict["is-verified-model"] = bool(
-            verified_devices[main_device.deviceTypeId]["verified_by"]
+        # Show the same model-dependent fields as when the model was picked
+        values_dict = self.deviceFactoryModelChanged(
+            values_dict, main_device.deviceTypeId, main_device.id
         )
         values_dict["is-initial-setup"] = main_device.pluginProps.get(
             "is-initial-setup", False
         )
 
-        if main_device.deviceTypeId.startswith("shelly-blu"):
-            values_dict["is-mqtt-model"] = False
-            values_dict["is-blu-model"] = True
+        if values_dict["is-blu-model"]:
             values_dict["mac-address"] = main_device.pluginProps.get("address")
         else:
-            values_dict["is-mqtt-model"] = True
-            values_dict["is-blu-model"] = False
             values_dict["broker-id"] = main_device.pluginProps.get("broker-id")
             values_dict["address"] = main_device.pluginProps.get("address")
             values_dict["message-type"] = main_device.pluginProps.get("message-type")
+            # Without the saved profile the menu shows its default and saving reverts a cover to switch (#363)
+            values_dict["profile"] = main_device.pluginProps.get("profile", "switch")
 
         return values_dict, errors_dict
 
@@ -549,23 +549,16 @@ class Plugin(indigo.PluginBase):
 
     def deviceFactoryModelChanged(self, valuesDict, typeId, devId):
         model: str = valuesDict.get("shelly-model", "")
-        if model.startswith("shelly-blu"):
-            valuesDict["is-mqtt-model"] = False
-            valuesDict["is-blu-model"] = True
-        else:
-            valuesDict["is-mqtt-model"] = True
-            valuesDict["is-blu-model"] = False
-
-        # Separators and headers in the model menu aren't models, so they never show the warning
-        valuesDict["is-verified-model"] = model not in verified_devices or bool(
-            verified_devices[model]["verified_by"]
-        )
-
-        # Indigo matches visibleBindingValue lists by substring, so "shelly-pro-2" would match "shelly-pro-2-pm"
         model_class = self.device_registry.for_type_id(model)
-        valuesDict["supports-cover-profile"] = bool(
-            model_class and model_class.supports_cover_profile
-        )
+        if model_class is None:
+            self.logger.error(f"Unable to find class for device with type: '{model}'")
+            return valuesDict
+
+        valuesDict["is-mqtt-model"] = issubclass(model_class, ShellyMQTT)
+        valuesDict["is-blu-model"] = issubclass(model_class, ShellyBLU)
+        valuesDict["is-verified-model"] = bool(verified_devices[model]["verified_by"])
+        # Indigo matches visibleBindingValue lists by substring, so "shelly-pro-2" would match "shelly-pro-2-pm"
+        valuesDict["supports-cover-profile"] = model_class.supports_cover_profile
 
         return valuesDict
 

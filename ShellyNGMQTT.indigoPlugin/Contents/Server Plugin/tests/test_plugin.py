@@ -432,14 +432,6 @@ class TestDeviceFactoryModelChanged:
         assert values_dict["is-mqtt-model"] is True
         assert values_dict["is-blu-model"] is False
 
-    @pytest.mark.parametrize("values", [{}, {"shelly-model": ""}])
-    def test_no_model_shows_mqtt_fields(self, plugin, values):
-        """The MQTT fields are shown until a model is selected"""
-        values_dict = plugin.deviceFactoryModelChanged(indigo.Dict(values), "", 0)
-
-        assert values_dict["is-mqtt-model"] is True
-        assert values_dict["is-blu-model"] is False
-
     def test_changing_model_type_replaces_flags(self, plugin):
         """Switching from a BLU model to an MQTT model hides the BLU fields"""
         values = indigo.Dict(
@@ -471,7 +463,6 @@ class TestDeviceFactoryModelChanged:
             "shelly-plus-1",
             "shelly-pro-dual-cover-pm",
             "shelly-blu-ht",
-            "",
         ],
     )
     def test_non_cover_model_hides_profile(self, plugin, model):
@@ -519,13 +510,20 @@ class TestDeviceFactoryModelChanged:
         assert values_dict["is-verified-model"] is True
 
     @pytest.mark.parametrize("model", ["", "-1", "shelly-pro-3-em"])
-    def test_non_model_hides_warning(self, plugin, model):
-        """Menu headers, separators, and unavailable models aren't models to warn about"""
-        values_dict = plugin.deviceFactoryModelChanged(
-            indigo.Dict({"shelly-model": model}), "", 0
-        )
+    def test_non_model_changes_nothing(self, plugin, caplog, model):
+        """Menu headers, separators, and unavailable models have no class, so the fields stay as they were and the error is logged"""
+        flags = {
+            "is-mqtt-model": True,
+            "is-blu-model": False,
+            "is-verified-model": True,
+            "supports-cover-profile": False,
+        }
+        values = indigo.Dict({"shelly-model": model, **flags})
 
-        assert values_dict["is-verified-model"] is True
+        values_dict = plugin.deviceFactoryModelChanged(values, "", 0)
+
+        assert dict(values_dict) == {"shelly-model": model, **flags}
+        assert f"Unable to find class for device with type: '{model}'" in caplog.text
 
 
 class TestReportDeviceVerification:
