@@ -35,6 +35,9 @@ class Component:
     config_prop_prefix: ClassVar[str] = ""
     """Put before every derived dialog field id, for components that share the props
     of another device"""
+    sensor_subtype: ClassVar[str | None] = None
+    """The name of the indigo.kSensorDeviceSubType the component's device gets when
+    it starts, or None to leave the subtype alone"""
     config_section_name: ClassVar[str | None] = None
     """The settings dialog section holding the component's fields, to name them in
     messages, or None for a component with its own dialog"""
@@ -348,6 +351,13 @@ class Component:
         self.reported_config_keys = frozenset()
         # The settings last sent by write_config, for process_set_config to log
         self.written_config = {}
+
+        if self.sensor_subtype:
+            subtype = getattr(indigo.kSensorDeviceSubType, self.sensor_subtype)
+            device = self.device
+            if device.subType != subtype:
+                device.subType = subtype
+                device.replaceOnServer()
 
     @property
     def device(self):

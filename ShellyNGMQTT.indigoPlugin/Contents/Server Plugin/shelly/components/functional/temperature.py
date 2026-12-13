@@ -12,6 +12,7 @@ class Temperature(Component):
 
     component_type = "temperature"
     device_type_id = "component-temperature"
+    sensor_subtype = "Temperature"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "name": ConfigField(nullable=True),
         "report_thr_C": ConfigField(float, prop="report-threshold"),

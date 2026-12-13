@@ -12,6 +12,7 @@ class Humidity(Component):
 
     component_type = "humidity"
     device_type_id = "component-humidity"
+    sensor_subtype = "Humidity"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "name": ConfigField(nullable=True),
         "report_thr": ConfigField(float, prop="report-threshold"),
