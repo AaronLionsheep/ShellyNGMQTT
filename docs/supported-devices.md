@@ -116,7 +116,7 @@ See [BLU Relay](blu-relay.md) for how the relay works, setup, and security consi
 
 ## BLU Devices
 
-Encrypted BLU devices aren't supported yet, so leave encryption turned off on BLU devices you add to Indigo. Support for encrypted devices is planned. See [Security Considerations](blu-relay.md#security-considerations).
+BLU devices with encryption turned on need their key entered in the device's settings in Indigo, in the **Encryption Key** field. See [Encrypted BLU Devices](blu-relay.md#encrypted-blu-devices).
 
 ### BLU
 

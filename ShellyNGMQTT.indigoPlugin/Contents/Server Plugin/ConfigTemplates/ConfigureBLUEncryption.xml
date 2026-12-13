@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Template>
+	<Field id="bindkey" type="textfield">
+		<Label>Encryption Key:</Label>
+	</Field>
+	<Field id="bindkey-description" type="label" alignWithControl="true" fontColor="darkgray">
+		<Label>The 32 character encryption key (bind key) set for this device in the Shelly app. Leave empty if the device's encryption is off.</Label>
+	</Field>
+</Template>
