@@ -646,6 +646,8 @@ class Plugin(indigo.PluginBase):
 
         self.unwritten_warnings.pop(dev_id, None)
         for component in self.device_components(dev_id):
+            if not user_cancelled:
+                component.apply_settings()
             component.get_config()
 
     def device_components(self, dev_id):

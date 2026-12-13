@@ -2580,6 +2580,19 @@
 	<Device type="sensor" id="component-illuminance">
 		<Name>Illuminance Component</Name>
 		<ConfigUI>
+			<Field id="display-state" type="menu" defaultValue="illumination">
+				<Label>Display State:</Label>
+				<List>
+					<Option value="illumination">Illumination</Option>
+					<Option value="lux">Lux</Option>
+				</List>
+			</Field>
+			<Field id="display-state-help" type="label" alignWithControl="true" fontColor="darkgray">
+				<Label>What the device list shows. An Indigo setting, applied when you press Save. Choose Lux only if the sensor reports lux; some, like the Plug US Gen4, report only the level.</Label>
+			</Field>
+
+			<Field id="display-state-sep" type="separator"/>
+
 			<Field id="name" type="textfield">
 				<Label>Name:</Label>
 			</Field>

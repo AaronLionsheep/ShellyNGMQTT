@@ -23,8 +23,44 @@ class Illuminance(Component):
     @classmethod
     def plugin_props(cls) -> dict:
         props = super().plugin_props()
-        props.update(SupportsOnState=False, SupportsSensorValue=True)
+        # SupportsSensorValue follows the Display State setting, see sync_display_state
+        props.update(SupportsOnState=False)
         return props
+
+    @staticmethod
+    def shows_lux(props) -> bool:
+        """
+        Whether the device shows lux as its sensor value.
+
+        :param props: The device's pluginProps.
+        :return: True when Display State is Lux. Illumination is the default, since
+            every sensor reports a level but some, like the Plug US Gen4, report no lux.
+        """
+        return props.get("display-state", "illumination") == "lux"
+
+    def sync_display_state(self) -> bool:
+        """
+        Turn the sensor value on or off to match the Display State setting.
+
+        :return: Whether the device's props changed.
+        """
+        device = self.device
+        props = device.pluginProps
+        shows_lux = self.shows_lux(props)
+        if props.get("SupportsSensorValue") == shows_lux:
+            return False
+        props["SupportsSensorValue"] = shows_lux
+        device.replacePluginPropsOnServer(props)
+        return True
+
+    def get_device_display_state_id(self):
+        return (
+            "sensorValue" if self.shows_lux(self.device.pluginProps) else "illumination"
+        )
+
+    def apply_settings(self):
+        if self.sync_display_state():
+            self.device.stateListOrDisplayStateIdChanged()
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -34,6 +70,8 @@ class Illuminance(Component):
         :param comp_id: The integer identifier for the component
         """
         super().__init__(shelly, device_id, comp_id)
+        # The plugin rebuilds the state list once the main device is stored
+        self.sync_display_state()
 
     def get_device_state_list(self):
         states = super().get_device_state_list()

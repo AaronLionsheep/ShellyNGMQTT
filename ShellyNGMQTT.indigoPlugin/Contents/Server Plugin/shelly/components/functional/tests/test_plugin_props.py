@@ -21,13 +21,21 @@ def test_metering_left_to_model(component_class):
     assert component_class.plugin_props() == {"SupportsStatusRequest": True}
 
 
-@pytest.mark.parametrize("component_class", [Temperature, Humidity, Illuminance])
+@pytest.mark.parametrize("component_class", [Temperature, Humidity])
 def test_sensors_show_value_not_on_state(component_class):
-    """Temperature, humidity, and illuminance show their reading instead of an on/off state"""
+    """Temperature and humidity show their reading instead of an on/off state"""
     assert component_class.plugin_props() == {
         "SupportsStatusRequest": True,
         "SupportsOnState": False,
         "SupportsSensorValue": True,
+    }
+
+
+def test_illuminance_leaves_sensor_value_to_setting():
+    """Illuminance has no on/off state, and its Display State setting decides the sensor value, so it isn't forced on every start"""
+    assert Illuminance.plugin_props() == {
+        "SupportsStatusRequest": True,
+        "SupportsOnState": False,
     }
 
 

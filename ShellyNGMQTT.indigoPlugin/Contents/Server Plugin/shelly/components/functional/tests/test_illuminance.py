@@ -77,3 +77,17 @@ class TestStateImage:
     def test_dark_or_unknown_shows_unlit_icon(self, indigo, level):
         """Dark, or no level yet, shows the unlit icon rather than claiming there's light"""
         assert Illuminance.state_image(level) == indigo.kStateImageSel.LightSensor
+
+
+class TestShowsLux:
+    def test_default_is_illumination(self):
+        """New devices show the level, since every sensor reports one but some never report lux"""
+        assert not Illuminance.shows_lux({})
+
+    def test_lux_selected(self):
+        """Choosing Lux turns on the sensor value"""
+        assert Illuminance.shows_lux({"display-state": "lux"})
+
+    def test_illumination_selected(self):
+        """Choosing Illumination leaves the sensor value off"""
+        assert not Illuminance.shows_lux({"display-state": "illumination"})
