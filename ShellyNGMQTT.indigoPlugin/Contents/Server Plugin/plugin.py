@@ -169,6 +169,12 @@ class Plugin(indigo.PluginBase):
             shelly = model_class(device.id)
             self.shellies[device.id] = shelly
 
+            # getDeviceStateList finds a component device's states through self.shellies,
+            # so they can only be built now. Component devices aren't restarted with the
+            # main device, so nothing else rebuilds them after a restart.
+            for component_device in shelly.component_devices.values():
+                component_device.stateListOrDisplayStateIdChanged()
+
             if not verified_devices[device.deviceTypeId]["verified_by"]:
                 self.logger.warning(
                     f"'{device.name}' ({model_class.display_name}) wasn't tested against a real device when this plugin version was released and may not work as expected. "
