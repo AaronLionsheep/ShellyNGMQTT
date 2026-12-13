@@ -14,38 +14,80 @@
             <Option value="off">Off</Option>
         </List>
     </Field>
+    <Field id="plugs-ui-leds-mode-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Power consumption shows how much power the plug draws. Switch state uses the on and off colors below.</Label>
+    </Field>
     <Field id="plugs-ui-leds-colors-power-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Power Mode Brightness (0-100):</Label>
+        <Label>Power Brightness:</Label>
+    </Field>
+    <Field id="plugs-ui-leds-colors-power-brightness-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Brightness in power consumption mode, 0-100.</Label>
     </Field>
     <Field id="plugs-ui-leds-colors-switch-0-on-rgb" type="colorpicker" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Switch On Color:</Label>
+        <Label>On Color:</Label>
         <CallbackMethod>plugs_ui_color_changed</CallbackMethod>
+    </Field>
+    <Field id="plugs-ui-leds-colors-switch-0-on-rgb-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Color in switch state mode while the relay is on.</Label>
     </Field>
     <Field id="plugs-ui-leds-colors-switch-0-on-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Switch On Brightness (0-100):</Label>
+        <Label>On Brightness:</Label>
+    </Field>
+    <Field id="plugs-ui-leds-colors-switch-0-on-brightness-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Brightness while the relay is on, 0-100.</Label>
     </Field>
     <Field id="plugs-ui-leds-colors-switch-0-off-rgb" type="colorpicker" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Switch Off Color:</Label>
+        <Label>Off Color:</Label>
         <CallbackMethod>plugs_ui_color_changed</CallbackMethod>
     </Field>
-    <Field id="plugs-ui-leds-colors-switch-0-off-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Switch Off Brightness (0-100):</Label>
+    <Field id="plugs-ui-leds-colors-switch-0-off-rgb-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Color in switch state mode while the relay is off.</Label>
     </Field>
+    <Field id="plugs-ui-leds-colors-switch-0-off-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Off Brightness:</Label>
+    </Field>
+    <Field id="plugs-ui-leds-colors-switch-0-off-brightness-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Brightness while the relay is off, 0-100.</Label>
+    </Field>
+
+    <Field id="plugs-ui-night-mode-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
+
+    <Field id="plugs-ui-night-mode" type="label" alignText="center" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Night Mode</Label>
+    </Field>
+
     <Field id="plugs-ui-leds-night-mode-enable" type="checkbox" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Night Mode:</Label>
+        <Label>Enabled:</Label>
+        <Description>Dim the LED at night</Description>
     </Field>
     <Field id="plugs-ui-leds-night-mode-brightness" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Night Mode Brightness (0-100):</Label>
+        <Label>Brightness:</Label>
+    </Field>
+    <Field id="plugs-ui-leds-night-mode-brightness-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Brightness during night hours, 0-100.</Label>
     </Field>
     <Field id="plugs-ui-leds-night-mode-active-between" type="textfield" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
-        <Label>Night Mode Between (HH:MM, HH:MM):</Label>
+        <Label>Hours:</Label>
     </Field>
+    <Field id="plugs-ui-leds-night-mode-active-between-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Start and end time, such as 22:00, 06:00.</Label>
+    </Field>
+
+    <Field id="plugs-ui-button-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
+
+    <Field id="plugs-ui-button" type="label" alignText="center" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Button</Label>
+    </Field>
+
     <Field id="plugs-ui-controls-switch-0-in-mode" type="menu" defaultValue="momentary" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
         <Label>Button Mode:</Label>
         <List>
-            <Option value="momentary">Switches the relay on and off</Option>
-            <Option value="detached">Detached from the relay</Option>
+            <Option value="momentary">Toggles the relay</Option>
+            <Option value="detached">Detached</Option>
         </List>
+    </Field>
+    <Field id="plugs-ui-controls-switch-0-in-mode-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>Detached leaves the relay alone when the button is pressed.</Label>
     </Field>
 
 	<Field id="plugs-ui-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
