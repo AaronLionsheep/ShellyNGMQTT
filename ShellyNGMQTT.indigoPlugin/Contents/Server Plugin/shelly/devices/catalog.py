@@ -42,7 +42,15 @@ from .mqtt.shelly_dimmer import (
 )
 from .mqtt.shelly_ht import ShellyHTGen3, ShellyPlusHT
 from .mqtt.shelly_i4 import ShellyI4Gen3, ShellyI4Gen4, ShellyPlusI4
-from .mqtt.shelly_plug import ShellyPlusPlug, ShellyPlusPlugS, ShellyPlusPlugUK
+from .mqtt.shelly_plug import (
+    ShellyOutdoorPlugSGen3,
+    ShellyPlugCNGen3,
+    ShellyPlugMGen3,
+    ShellyPlugSGen3,
+    ShellyPlusPlug,
+    ShellyPlusPlugS,
+    ShellyPlusPlugUK,
+)
 from .mqtt.shelly_pm_mini import ShellyPlusPMMini, ShellyPMMiniGen3
 from .mqtt.shelly_pro_1 import ShellyPro1, ShellyPro1PM
 from .mqtt.shelly_pro_2 import ShellyPro2
@@ -117,4 +125,8 @@ DEVICE_CLASSES = (
     Shelly2LGen3,
     Shelly2LGen4,
     ShellyShutterGen3,
+    ShellyPlugSGen3,
+    ShellyPlugMGen3,
+    ShellyOutdoorPlugSGen3,
+    ShellyPlugCNGen3,
 )

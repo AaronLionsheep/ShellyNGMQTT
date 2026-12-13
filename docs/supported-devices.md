@@ -18,7 +18,7 @@ In the tables below:
 
 - **Power metering:** the device reports power, energy, voltage, and current to Indigo.
 - **BLU gateway:** the device can relay Shelly BLU devices to Indigo. See [BLU Gateways](#blu-gateways).
-- **Plug LEDs and button:** the Plus Plug S, Plus Plug UK, and other plugs with LED settings have a **LEDs and Button** section in their device settings. It sets the LED mode (power consumption, switch state, or off), the LED colors and brightness, night mode, and whether the button switches the relay or is detached from it.
+- **Plug LEDs and button:** the Plus Plug S, Plus Plug UK, Plug S Gen3, Plug M Gen3, Outdoor Plug S Gen3, and other plugs with LED settings have a **LEDs and Button** section in their device settings. It sets the LED mode (power consumption, switch state, or off), the LED colors and brightness, night mode, and whether the button switches the relay or is detached from it.
 
 ### Gen2
 
@@ -66,6 +66,10 @@ In the tables below:
 | [Shelly 1L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-1l-gen3) | 1.6.0 | 1 Switch, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly 2L Gen3](https://kb.shelly.cloud/knowledge-base/shelly-2l-gen3) | 1.6.0 | 2 Switches, 2 Inputs | :heavy_minus_sign: | :white_check_mark: |
 | [Shelly Shutter Gen3](https://kb.shelly.cloud/knowledge-base/shelly-shutter) | 1.6.0 | 1 Cover, 2 Inputs | :white_check_mark: | :white_check_mark: |
+| [Shelly Plug S Gen3](https://kb.shelly.cloud/knowledge-base/shelly-plug-s-mtr-gen3) | 1.7.0 | 1 Switch | :white_check_mark: | :white_check_mark: |
+| [Shelly Plug M Gen3](https://kb.shelly.cloud/knowledge-base/shelly-plug-m-gen3) | 1.7.0 | 1 Switch | :white_check_mark: | :white_check_mark: |
+| [Shelly Outdoor Plug S Gen3](https://kb.shelly.cloud/knowledge-base/outdoor-plug-s-gen3) | 1.7.0 | 1 Switch | :white_check_mark: | :white_check_mark: |
+| [Shelly Plug CN Gen3](https://kb.shelly.cloud/knowledge-base/shelly-plug-cn-gen3) | 1.7.0 | 1 Switch | :white_check_mark: | :white_check_mark: |
 
 - **Shelly 2PM Gen3:** choose the **Switch** or **Cover (Roller/Shutter)** profile in the device settings, matching the profile set on the Shelly.
 - **Shelly Dimmer Gen3 / Gen4 / Gen4 US:** these only measure power when wired with a neutral.
@@ -223,7 +227,11 @@ If a model works for you, report it with **Plugins → ShellyNGMQTT → Report D
 | Shelly H&T Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+H%26T+Gen3) |
 | Shelly I4 Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+I4+Gen3) |
 | Shelly I4 Gen4 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+I4+Gen4) |
+| Shelly Outdoor Plug S Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Outdoor+Plug+S+Gen3) |
 | Shelly PM Mini Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+PM+Mini+Gen3) |
+| Shelly Plug CN Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+CN+Gen3) |
+| Shelly Plug M Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+M+Gen3) |
+| Shelly Plug S Gen3 | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plug+S+Gen3) |
 | Shelly Plus 0-10V Dimmer | :warning: Not yet verified | [Report it](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new?template=device-verification.yml&title=Verify+Shelly+Plus+0-10V+Dimmer) |
 | Shelly Plus 1 | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
 | Shelly Plus 1 PM | :white_check_mark: Verified | [AaronLionsheep](https://github.com/AaronLionsheep) ([aaronlionsheep](https://forums.indigodomo.com/memberlist.php?mode=viewprofile&un=aaronlionsheep)) |
