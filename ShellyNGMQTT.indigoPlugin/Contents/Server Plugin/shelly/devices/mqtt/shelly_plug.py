@@ -1,3 +1,4 @@
+from ...components.computed.status_led import StatusLED
 from ...components.functional.illuminance import Illuminance
 from ...components.functional.switch import Switch
 from ...components.system.ble import BLE
@@ -21,6 +22,11 @@ class _ShellyPlugBase(ShellyMQTT):
     ui_component = None
     """The component with the plug's LED and button settings, or None when it has none"""
 
+    @classmethod
+    def restart_props(cls) -> list[str]:
+        """The Status LED device is created or left out when the plug starts"""
+        return [*super().restart_props(), PlugsUI.led_prop]
+
     def __init__(self, device_id):
         super().__init__(device_id)
 
@@ -35,6 +41,15 @@ class _ShellyPlugBase(ShellyMQTT):
             self.system_components["ui"] = self.ui_component(self)
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
+
+        # The LED color device is optional, and set in the settings dialog
+        ui = self.system_components.get("ui")
+        if (
+            ui
+            and ui.supports_led_device
+            and self.device.pluginProps.get(ui.led_prop, False)
+        ):
+            self.register_component(StatusLED, StatusLED.model_name)
 
         self.switch = self.register_component(
             Switch,

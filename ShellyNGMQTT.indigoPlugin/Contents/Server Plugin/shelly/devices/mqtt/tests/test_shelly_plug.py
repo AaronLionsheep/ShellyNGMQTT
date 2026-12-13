@@ -88,3 +88,11 @@ class TestShellyPlugUSGen4:
         assert ShellyPlugUSGen4 in DEVICE_CLASSES
         assert registry.for_type_id("shelly-plug-us-gen4") is ShellyPlugUSGen4
         assert registry.for_model("S4PL-00116US") is ShellyPlugUSGen4
+
+
+def test_plug_restarts_for_led_color_control():
+    """Changing LED Color Control restarts the plug, which creates or leaves out the Status LED device"""
+    assert ShellyPlugUSGen4.restart_props() == [
+        *ShellyMQTT.restart_props(),
+        PlugsUI.led_prop,
+    ]

@@ -3,6 +3,7 @@ import re
 from typing import ClassVar
 
 from ..component import Component, ConfigField
+from ..computed.status_led import StatusLED
 
 
 class PlugsUI(Component):
@@ -27,6 +28,10 @@ class PlugsUI(Component):
     color_states: ClassVar[tuple[str, ...]] = ("on", "off")
     control_ids: ClassVar[tuple[int, ...]] = (0,)
     """The switch IDs with a button mode in controls, or empty for no controls"""
+    supports_led_device: ClassVar[bool] = True
+    """Whether the LED can be a color device (needs a color for each switch state)"""
+    led_prop: ClassVar[str] = "led-color-control"
+    """The dialog checkbox that gives the plug an LED color device"""
     config_fields: ClassVar[dict[str, ConfigField]] = {}
 
     def __init_subclass__(cls, **kwargs):
@@ -63,6 +68,73 @@ class PlugsUI(Component):
         for switch_id in cls.control_ids:
             fields[f"controls.switch:{switch_id}.in_mode"] = ConfigField()
         return fields
+
+    @staticmethod
+    def dependency_names(dependencies, group_ids=()) -> list[str]:
+        """
+        List what depends on a device, from indigo.device.getDependencies(), with the
+        kind and ID of each so the user can find them.
+
+        Indigo lists the other devices in the device's group as dependencies, so
+        they're left out: deleting the Status LED device doesn't affect them.
+
+        :param dependencies: getDependencies() as a plain dict, such as
+            {"triggers": [{"ID": 1, "Name": "Evening lights"}], "devices": [], ...}.
+        :param group_ids: IDs of the devices in the device's group, to leave out.
+        :return: One line per dependency, such as ['Trigger "Evening lights" (ID 1)'].
+        """
+        kinds = {
+            "actionGroups": "Action group",
+            "controlPages": "Control page",
+            "devices": "Device",
+            "schedules": "Schedule",
+            "triggers": "Trigger",
+            "variables": "Variable",
+        }
+        return [
+            f'{kinds.get(kind, kind)} "{element["Name"]}" (ID {element["ID"]})'
+            for kind, elements in dependencies.items()
+            for element in elements
+            if element["ID"] not in group_ids
+        ]
+
+    @staticmethod
+    def led_save_check(wanted, has_device, dependencies, confirming):
+        """
+        Decide whether a Save of the settings dialog can go ahead, for the LED color
+        device. Only removing the device needs care: it's refused while something
+        depends on it, and otherwise the first Save asks the user to Save again.
+
+        :param wanted: Whether LED Color Control is checked.
+        :param has_device: Whether the Status LED device exists.
+        :param dependencies: What depends on the Status LED device. The plugin logs
+            them, so the alert only says there are some.
+        :param confirming: Whether the user was already asked to Save again.
+        :return: A tuple of whether to save, the alert to show (or None), and whether
+            the user has now been asked to Save again.
+        """
+        if wanted or not has_device:
+            return True, None, False
+        if dependencies:
+            return (
+                False,
+                (
+                    "The Status LED device can't be deleted because other Indigo items "
+                    "depend on it. They're listed in the Event Log.\n\n"
+                    "Remove them first, or keep LED Color Control checked."
+                ),
+                False,
+            )
+        if not confirming:
+            return (
+                False,
+                (
+                    "Unchecking LED Color Control deletes the Status LED device. "
+                    "Press Save again to confirm, or change the checkbox to keep it."
+                ),
+                True,
+            )
+        return True, None, False
 
     @classmethod
     def config_prop(cls, key, field) -> str:
@@ -225,6 +297,14 @@ class PlugsUI(Component):
             callback=self.process_set_config,
         )
 
+    def process_config(self, config, error=None):
+        """Save the config as props, and update the LED color device from it."""
+        super().process_config(config, error)
+        if not error:
+            led = self.shelly.get_component(component_class=StatusLED)
+            if led:
+                led.process_config(config)
+
     def get_status(self):
         """The component does not own any status properties."""
 
@@ -251,6 +331,7 @@ class PlugPMUI(PlugsUI):
 
     component_type = "plugpm_ui"
     config_section_name = "LEDs"
+    supports_led_device = False
     color_ids = ("pm1:0",)
     color_states = ("on",)
     control_ids = ()

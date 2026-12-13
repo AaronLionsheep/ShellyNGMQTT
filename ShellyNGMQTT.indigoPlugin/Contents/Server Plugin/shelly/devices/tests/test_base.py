@@ -53,6 +53,17 @@ class TestPluginProps:
         assert "SupportsSensorValue" in props
 
 
+class TestRestartProps:
+    def test_default(self):
+        """Saving a changed broker, address, message type or BLU relay restarts the device"""
+        assert ShellyPro2.restart_props() == [
+            "broker-id",
+            "address",
+            "message-type",
+            "blu-relay",
+        ]
+
+
 class TestVerificationUrl:
     def test_issue_form(self):
         """The link opens the device verification form in the plugin's repository"""

@@ -369,3 +369,121 @@ class TestPlugPMUI:
         errors = PlugPMUI.config_errors(props, PM_REPORTED)
 
         assert list(errors) == ["leds.colors.pm1:0.on.rgb"]
+
+
+class TestLedSaveCheck:
+    def test_checked_saves(self):
+        """Keeping the box checked (or checking it) never blocks the Save"""
+        assert PlugsUI.led_save_check(True, True, ["Trigger"], False) == (
+            True,
+            None,
+            False,
+        )
+
+    def test_unchecked_without_device_saves(self):
+        """With no LED device there is nothing to delete, so the Save goes ahead"""
+        assert PlugsUI.led_save_check(False, False, [], False) == (True, None, False)
+
+    def test_dependencies_refuse(self):
+        """Something depending on the LED refuses the Save and points to the Event Log, with no confirmation pending"""
+        allow, alert, confirming = PlugsUI.led_save_check(
+            False, True, ["Evening", "Panel"], True
+        )
+        assert not allow
+        assert "Event Log" in alert and "Evening" not in alert
+        assert not confirming
+
+    def test_first_save_asks_to_confirm(self):
+        """The first Save with nothing depending asks to Save again and starts the confirmation"""
+        allow, alert, confirming = PlugsUI.led_save_check(False, True, [], False)
+        assert not allow
+        assert "Save again" in alert
+        assert confirming
+
+    def test_second_save_deletes(self):
+        """The Save after the confirmation goes ahead"""
+        assert PlugsUI.led_save_check(False, True, [], True) == (True, None, False)
+
+    def test_checked_resets_confirmation(self):
+        """Checking the box again ends the confirmation, so unchecking asks again"""
+        assert PlugsUI.led_save_check(True, True, [], True)[2] is False
+
+
+def _no_dependencies(**kinds):
+    """getDependencies() as Indigo returns it, with every kind present"""
+    deps = {
+        "actionGroups": [],
+        "controlPages": [],
+        "devices": [],
+        "schedules": [],
+        "triggers": [],
+        "variables": [],
+    }
+    deps.update(kinds)
+    return deps
+
+
+class TestDependencyNames:
+    def test_group_only_is_no_dependency(self):
+        """The plug's own grouped devices, which Indigo lists, don't block deleting the LED"""
+        deps = _no_dependencies(
+            devices=[
+                {"ID": 78760472, "Name": "Test"},
+                {"ID": 1759760201, "Name": "Test Switch"},
+                {"ID": 503535996, "Name": "Test Illuminance"},
+            ]
+        )
+        group = [78760472, 1759760201, 503535996, 111]
+        assert PlugsUI.dependency_names(deps, group) == []
+
+    def test_real_dependencies_listed(self):
+        """Triggers, control pages and devices outside the group are listed by name"""
+        deps = _no_dependencies(
+            triggers=[{"ID": 1, "Name": "Evening lights"}],
+            controlPages=[{"ID": 2, "Name": "Kitchen"}],
+            devices=[{"ID": 3, "Name": "Other"}, {"ID": 78760472, "Name": "Test"}],
+        )
+        assert PlugsUI.dependency_names(deps, [78760472]) == [
+            'Control page "Kitchen" (ID 2)',
+            'Device "Other" (ID 3)',
+            'Trigger "Evening lights" (ID 1)',
+        ]
+
+    def test_every_kind_labeled(self):
+        """Each kind Indigo reports gets a readable label, so the user knows where to look"""
+        deps = {
+            kind: [{"ID": n, "Name": "X"}]
+            for n, kind in enumerate(
+                [
+                    "actionGroups",
+                    "controlPages",
+                    "devices",
+                    "schedules",
+                    "triggers",
+                    "variables",
+                ]
+            )
+        }
+        assert [line.split(' "')[0] for line in PlugsUI.dependency_names(deps)] == [
+            "Action group",
+            "Control page",
+            "Device",
+            "Schedule",
+            "Trigger",
+            "Variable",
+        ]
+
+    def test_unknown_kind_kept(self):
+        """A kind Indigo adds later is still listed, under its own key"""
+        deps = {"webhooks": [{"ID": 9, "Name": "Hook"}]}
+        assert PlugsUI.dependency_names(deps) == ['webhooks "Hook" (ID 9)']
+
+    def test_empty(self):
+        """No dependencies gives an empty list"""
+        assert PlugsUI.dependency_names(_no_dependencies()) == []
+
+
+def test_plug_pm_has_no_led_device():
+    """The Plug PM Gen3 only has an on color, so it doesn't offer the LED color device"""
+    assert PlugsUI.supports_led_device is True
+    assert PlugPMUI.supports_led_device is False
