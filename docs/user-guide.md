@@ -90,6 +90,8 @@ Leave the two age settings blank to use the defaults. See [BLU Relay](blu-relay.
 5. **Shelly Plus 2 PM, Pro 2 PM, 2PM Gen3, and 2PM Gen4 only:** choose the **Device Profile**, **Switch** or **Cover (Roller/Shutter)**, matching the profile set on the Shelly. If the profile on the Shelly changes later, the plugin logs a warning; change it back, or delete the device and add it again with the new profile.
 6. Click **Submit**.
 
+To change the connection settings later, open the device group's **Create/Modify Shelly Device...** dialog again. The **Shelly Model** and **Device Profile** are shown but can't be changed after the device is created.
+
 Some models are added from Shelly's API documentation before anyone has tried them on a real device. For these, the dialog shows an orange warning when you choose the model, and the plugin logs a warning each time the device starts. They usually work, but if one doesn't, please [report it](reporting-bugs.md). Models that someone has confirmed work show a green note saying they've been verified by the community instead.
 
 Verifications are included in the plugin when it's released, so the warning reflects the version you have installed. Someone may have verified the model since, which will be noted in a future version of the plugin. Updating the plugin picks up any new verifications.

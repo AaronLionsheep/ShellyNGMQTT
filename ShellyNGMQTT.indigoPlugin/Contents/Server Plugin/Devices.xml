@@ -4,7 +4,7 @@
 		<Name>Create/Modify Shelly Device...</Name>
 		<ButtonTitle>Submit</ButtonTitle>
 		<ConfigUI>
-			<Field type="menu" id="shelly-model" defaultValue="shelly-plus-1">
+			<Field type="menu" id="shelly-model" defaultValue="shelly-plus-1" enabledBindingId="is-initial-setup">
 				<Label>Shelly Model:</Label>
 				<List>
 					<!-- Gen 2 -->
@@ -164,7 +164,7 @@
 			</Field>
 
 			<!-- Shelly Plus 2 PM / Shelly Pro 2 PM-->
-			<Field id="profile" type="menu" defaultValue="switch" visibleBindingId="supports-cover-profile" visibleBindingValue="true" alwaysUseInDialogHeightCalc="true">
+			<Field id="profile" type="menu" defaultValue="switch" enabledBindingId="is-initial-setup" visibleBindingId="supports-cover-profile" visibleBindingValue="true" alwaysUseInDialogHeightCalc="true">
 				<Label>Device Profile:</Label>
 				<List>
 					<Option value="switch">Switch</Option>
