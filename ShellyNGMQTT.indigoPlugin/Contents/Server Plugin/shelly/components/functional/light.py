@@ -11,6 +11,7 @@ class Light(Component):
     """
 
     component_type = "light"
+    reset_counters_namespace = "Light"
     device_type_id = "component-light"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "name": ConfigField(nullable=True),

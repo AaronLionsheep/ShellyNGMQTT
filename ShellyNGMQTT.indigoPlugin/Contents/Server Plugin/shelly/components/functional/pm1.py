@@ -15,6 +15,7 @@ class PM1(Component):
     """
 
     component_type = "pm1"
+    reset_counters_namespace = "PM1"
     device_type_id = "component-pm1"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "name": ConfigField(nullable=True),

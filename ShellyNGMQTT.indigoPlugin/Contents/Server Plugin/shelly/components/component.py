@@ -28,6 +28,8 @@ class Component:
     """
 
     component_type = None
+    reset_counters_namespace = None
+    """The RPC namespace with a ResetCounters method, such as "Switch", for components with an energy counter."""
     device_type_id = None
     config_fields: ClassVar[dict[str, ConfigField]] = {}
     """The SetConfig keys that config_from_props can send, and how to send them. A
@@ -450,6 +452,51 @@ class Component:
 
         if action.deviceAction == indigo.kDeviceAction.RequestStatus:
             self.get_status()
+        elif action.deviceAction == indigo.kUniversalAction.EnergyReset:
+            self.reset_energy()
+
+    @classmethod
+    def reset_counters_rpc(cls, comp_id):
+        """
+        Build the RPC that resets this component's energy counter.
+
+        Only the active energy counter behind accumEnergyTotal is reset. The
+        returned energy counter and the other counters are left alone.
+
+        :param comp_id: The integer identifier for the component.
+        :return: A (method, params) tuple, or None if the component has no energy counter.
+        """
+        if cls.reset_counters_namespace is None:
+            return None
+        return (
+            f"{cls.reset_counters_namespace}.ResetCounters",
+            {"id": comp_id, "type": ["aenergy"]},
+        )
+
+    def reset_energy(self):
+        """
+        Reset the energy counter on the Shelly, then refresh the status so
+        the new total shows up right away.
+
+        :return: None
+        """
+        rpc = self.reset_counters_rpc(self.comp_id)
+        if rpc is None or "accumEnergyTotal" not in self.device.states:
+            self.logger.warning(
+                f'"{self.device.name}" does not measure energy, so it cannot be reset'
+            )
+            return
+
+        method, params = rpc
+        log_error = self.command_callback("reset energy")
+
+        def callback(result, error=None):
+            log_error(result, error)
+            if not error:
+                self.get_status()
+
+        self.shelly.publish_rpc(method, params, callback=callback)
+        self.log_command_sent("reset energy")
 
     def handle_notify_event(self, event):
         """
