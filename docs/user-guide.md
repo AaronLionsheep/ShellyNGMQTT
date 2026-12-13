@@ -50,7 +50,7 @@ This guide puts every Shelly under a `shellies-ng/` topic prefix and uses `shell
    5. Check **Queue Message**, and set the **Message Type** to `shellies-ng`.
    6. Optionally, check **Hide trigger executions in Event Log**. The trigger runs for every message, and a single device update can produce several messages.
 
-If you change the message type, use the same value in every ShellyNGMQTT device's **Message Type** field.
+If you change the message type, choose the same value in every ShellyNGMQTT device's **Message Type** menu. Create the trigger before the devices, since the menu is built from your triggers. If you create the trigger while a device's dialog is open, select the broker again, or reopen the dialog, to refresh the menu.
 
 ### Shelly Device
 
@@ -84,11 +84,13 @@ Leave the two age settings blank to use the defaults. See [BLU Relay](blu-relay.
 1. In Indigo, create a new device, choose **ShellyNGMQTT** as the type, and choose **Create/Modify Shelly Device...** as the model.
 2. Choose the **Shelly Model**.
 3. Fill in the connection settings:
-   - **MQTT devices:** choose the **MQTT Broker** device, enter the Shelly's full topic prefix as the **Base MQTT Topic** (for example `shellies-ng/shellyplugusg4-acebe6f78ecc`), and enter the **Message Type** from your MQTT Connector trigger (`shellies-ng`).
+   - **MQTT devices:** choose the **MQTT Broker** device, enter the Shelly's full topic prefix as the **Base MQTT Topic** (for example `shellies-ng/shellyplugusg4-acebe6f78ecc`), and choose the **Message Type** from your MQTT Connector trigger (`shellies-ng`). The menu lists the message types of the triggers that queue messages for the selected broker (or for all brokers), and picks the message type for you when the broker has only one. A message type already saved on a device stays in the menu even if no trigger uses it anymore.
    - **BLU devices:** choose the device from **Discovered MAC Addresses**, or type its **MAC Address**. Discovered addresses come from your BLU gateways; click **Refresh** if the device isn't listed yet, and press its button to make it broadcast. See [BLU Relay](blu-relay.md#setting-up-a-gateway).
 4. Enter an **Initial Name**, like `Kitchen Light`. The plugin names the main device with it, and names each component device after it, like `Kitchen Light Switch` and `Kitchen Light Input`.
 5. **Shelly Plus 2 PM, Pro 2 PM, 2PM Gen3, and 2PM Gen4 only:** choose the **Device Profile**, **Switch** or **Cover (Roller/Shutter)**, matching the profile set on the Shelly. If the profile on the Shelly changes later, the plugin logs a warning; change it back, or delete the device and add it again with the new profile.
 6. Click **Submit**.
+
+To change the connection settings later, open the device group's **Create/Modify Shelly Device...** dialog again. The **Shelly Model** and **Device Profile** are shown but can't be changed after the device is created.
 
 Some models are added from Shelly's API documentation before anyone has tried them on a real device. For these, the dialog shows an orange warning when you choose the model, and the plugin logs a warning each time the device starts. They usually work, but if one doesn't, please [report it](reporting-bugs.md). Models that someone has confirmed work show a green note saying they've been verified by the community instead.
 
@@ -145,7 +147,9 @@ The battery-powered **Shelly Plus H&T** also has:
 | On/Off | `onOffState` | Switch, Light, Cover, Input | On or off. For covers, on means open at all; for inputs, pressed or closed |
 | Brightness | `brightnessLevel` | Light, Cover | Brightness in percent. For covers, the position: 0 is closed, 100 is open |
 | Cover State | `cover_state` | Cover | What the cover is doing, such as opening, closing, or stopped |
-| Sensor Value | `sensorValue` | Temperature, Humidity | The reading shown in Indigo's device list |
+| Sensor Value | `sensorValue` | Temperature, Humidity, Illuminance | The reading shown in Indigo's device list. For Illuminance, its **Display State** setting picks the reading: Illumination (the default) shows the level, stored as 0, 1, or 2 for dark, twilight, or bright, and Lux shows lux. Some sensors, like the Plug US Gen4's, report only the level |
+| Lux | `lux` | Illuminance | The lux reading, whatever the **Display State** setting shows. Sensors that report only the level, like the Plug US Gen4's, leave it empty. A reading the Shelly can't take leaves it as it was |
+| Illumination | `illumination` | Illuminance | `dark`, `twilight`, or `bright`, from the dark and bright thresholds. Also true/false states `illumination.dark`, `illumination.twilight`, and `illumination.bright` for triggers and conditions. A reading the Shelly can't take leaves the level as it was |
 | Temperature (°C / °F) | `temperature_c`, `temperature_f` | Switch, Light, Cover, Temperature | For Temperature components, the reading; for others, the Shelly's internal temperature |
 | Power | `curEnergyLevel` | Switch, Light, Cover with power metering | Current power draw in watts |
 | Energy | `accumEnergyTotal` | Switch, Light, Cover with power metering | Total energy used, in kWh |
@@ -223,4 +227,4 @@ See [BLU Relay troubleshooting](blu-relay.md#troubleshooting) for BLU devices th
 
 ### Still stuck?
 
-Ask on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330), or see [Reporting Bugs](reporting-bugs.md) for what to include in a bug report.
+Ask on the [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376), or see [Reporting Bugs](reporting-bugs.md) for what to include in a bug report.

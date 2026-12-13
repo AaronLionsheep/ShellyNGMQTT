@@ -72,8 +72,8 @@ class ShellyPro2PM(ShellyMQTT):
                     "SupportsEnergyMeterCurPower": "true",
                 },
             )
-            self.input_0 = self.register_component(Input, "Input 1")
-            self.input_1 = self.register_component(Input, "Input 2")
+            self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
+            self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
         else:
             raise ValueError(f"Unknown profile: {profile}")
 

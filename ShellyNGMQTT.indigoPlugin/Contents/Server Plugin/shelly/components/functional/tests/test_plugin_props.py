@@ -2,6 +2,7 @@ import pytest
 from shelly.components.component import Component
 from shelly.components.functional.cover import Cover
 from shelly.components.functional.humidity import Humidity
+from shelly.components.functional.illuminance import Illuminance
 from shelly.components.functional.input import Input
 from shelly.components.functional.light import Light
 from shelly.components.functional.pm1 import PM1
@@ -20,9 +21,9 @@ def test_metering_left_to_model(component_class):
     assert component_class.plugin_props() == {"SupportsStatusRequest": True}
 
 
-@pytest.mark.parametrize("component_class", [Temperature, Humidity])
+@pytest.mark.parametrize("component_class", [Temperature, Humidity, Illuminance])
 def test_sensors_show_value_not_on_state(component_class):
-    """Temperature and humidity show their reading instead of an on/off state"""
+    """Temperature, humidity, and illuminance show their reading instead of an on/off state"""
     assert component_class.plugin_props() == {
         "SupportsStatusRequest": True,
         "SupportsOnState": False,

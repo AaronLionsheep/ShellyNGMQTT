@@ -52,6 +52,14 @@ class Component:
         """
         return {"SupportsStatusRequest": True}
 
+    def apply_settings(self):
+        """
+        Apply Indigo settings saved in this component's dialog that change its Indigo
+        device, such as its state list. Most components have none.
+
+        :return: None
+        """
+
     @classmethod
     def config_prop(cls, key, field) -> str:
         """

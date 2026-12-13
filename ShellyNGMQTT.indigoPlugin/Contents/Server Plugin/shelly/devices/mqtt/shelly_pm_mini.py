@@ -1,6 +1,7 @@
 from ...components.functional.pm1 import PM1
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
+from ...components.system.plugs_ui import PlugPMUI
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
@@ -17,6 +18,9 @@ class _ShellyPMMiniBase(ShellyMQTT):
     a Switch.
     """
 
+    ui_component = None
+    """The component with the LED settings, or None when the model has none"""
+
     def __init__(self, device_id):
         super().__init__(device_id)
 
@@ -27,6 +31,8 @@ class _ShellyPMMiniBase(ShellyMQTT):
             "mqtt": MQTT(self),
             "script": Script(self),
         }
+        if self.ui_component:
+            self.system_components["ui"] = self.ui_component(self)
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
 
@@ -53,3 +59,15 @@ class ShellyPMMiniGen3(_ShellyPMMiniBase):
     indigo_type_id = "shelly-pm-mini-gen3"
     generation = 3
     models = ("S3PM-001PCEU16",)
+
+
+class ShellyPlugPMGen3(_ShellyPMMiniBase):
+    """
+    Creates a Shelly Plug PM Gen3 device class.
+    """
+
+    display_name = "Shelly Plug PM Gen3"
+    indigo_type_id = "shelly-plug-pm-gen3"
+    generation = 3
+    models = ("S3PL-30116EU",)
+    ui_component = PlugPMUI

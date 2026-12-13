@@ -61,6 +61,15 @@ class Shelly:
         }
 
     @classmethod
+    def restart_props(cls) -> list[str]:
+        """
+        Props from the settings dialog that only take effect when the device starts.
+
+        Saving the dialog with one of these changed restarts the device.
+        """
+        return ["broker-id", "address", "message-type", "blu-relay"]
+
+    @classmethod
     def validate_config_ui(cls, values_dict) -> dict[str, str]:
         """
         Validate the values from the device settings dialog.
@@ -313,9 +322,9 @@ class Shelly:
             device_props = device.pluginProps
             device_props.update(props)
             device.replacePluginPropsOnServer(device_props)
-            device.stateListOrDisplayStateIdChanged()
 
-        # Create the component
+        # Create the component. The plugin rebuilds the device's states once the
+        # main device is stored, since getDeviceStateList can't find it before then.
         component = component_class(self, device.id, comp_id)
         self.functional_components.append(component)
         return component

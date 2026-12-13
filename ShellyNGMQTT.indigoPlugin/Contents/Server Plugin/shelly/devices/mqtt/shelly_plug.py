@@ -1,6 +1,9 @@
+from ...components.computed.status_led import StatusLED
+from ...components.functional.illuminance import Illuminance
 from ...components.functional.switch import Switch
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
+from ...components.system.plugs_ui import PlugsUI, PlugUKUI
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
@@ -16,17 +19,13 @@ class _ShellyPlugBase(ShellyMQTT):
     generation subclasses this one base.
     """
 
-    # TODO: Support the plugs' LED/button settings component. The config (leds.mode,
-    # leds.colors, leds.night_mode, controls.switch:0.in_mode) is identical on every
-    # plug that has it, and it reports no status; only its name and availability differ:
-    #   - PLUGS_UI: Plus Plug S, Plug S Gen3, Plug US Gen4
-    #   - PLUGUK_UI: Plus Plug UK (same schema, different name)
-    #   - None: Plus Plug US, Plus Plug IT
-    # Plan: add a PlugsUI system component (like HT_UI) and a PlugUKUI subclass that
-    # only changes component_type to "pluguk_ui", which also sets the RPC method names.
-    # Add `ui_component = None` here, set it on each plug class below, and add it to
-    # system_components when set. Include a ConfigurePlugsUI.xml template only in the
-    # Devices.xml types that have one, with a single plugin.py write handler.
+    ui_component = None
+    """The component with the plug's LED and button settings, or None when it has none"""
+
+    @classmethod
+    def restart_props(cls) -> list[str]:
+        """The Status LED device is created or left out when the plug starts"""
+        return [*super().restart_props(), PlugsUI.led_prop]
 
     def __init__(self, device_id):
         super().__init__(device_id)
@@ -38,8 +37,19 @@ class _ShellyPlugBase(ShellyMQTT):
             "mqtt": MQTT(self),
             "script": Script(self),
         }
+        if self.ui_component:
+            self.system_components["ui"] = self.ui_component(self)
         self.blu_relay = BluRelayScript(self.system_components["script"])
         self.blu_relay.sync()
+
+        # The LED color device is optional, and set in the settings dialog
+        ui = self.system_components.get("ui")
+        if (
+            ui
+            and ui.supports_led_device
+            and self.device.pluginProps.get(ui.led_prop, False)
+        ):
+            self.register_component(StatusLED, StatusLED.model_name)
 
         self.switch = self.register_component(
             Switch,
@@ -72,6 +82,7 @@ class ShellyPlusPlugS(_ShellyPlugBase):
     indigo_type_id = "shelly-plus-plug-s"
     generation = 2
     models = ("SNPL-00112EU", "SNPL-10112EU")
+    ui_component = PlugsUI
 
 
 class ShellyPlusPlugUK(_ShellyPlugBase):
@@ -83,3 +94,68 @@ class ShellyPlusPlugUK(_ShellyPlugBase):
     indigo_type_id = "shelly-plus-plug-uk"
     generation = 2
     models = ("SNPL-00112UK",)
+    ui_component = PlugUKUI
+
+
+class ShellyPlugSGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug S Gen3 device class.
+    """
+
+    display_name = "Shelly Plug S Gen3"
+    indigo_type_id = "shelly-plug-s-gen3"
+    generation = 3
+    models = ("S3PL-00112EU",)
+    ui_component = PlugsUI
+
+
+class ShellyPlugMGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug M Gen3 device class.
+    """
+
+    display_name = "Shelly Plug M Gen3"
+    indigo_type_id = "shelly-plug-m-gen3"
+    generation = 3
+    models = ("S3PL-30110EU",)
+    ui_component = PlugsUI
+
+
+class ShellyOutdoorPlugSGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Outdoor Plug S Gen3 device class.
+    """
+
+    display_name = "Shelly Outdoor Plug S Gen3"
+    indigo_type_id = "shelly-outdoor-plug-s-gen3"
+    generation = 3
+    models = ("S3PL-20112EU",)
+    ui_component = PlugsUI
+
+
+class ShellyPlugCNGen3(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug CN Gen3 device class.
+    """
+
+    display_name = "Shelly Plug CN Gen3"
+    indigo_type_id = "shelly-plug-cn-gen3"
+    generation = 3
+    models = ("S3PL-00110CN",)
+
+
+class ShellyPlugUSGen4(_ShellyPlugBase):
+    """
+    Creates a Shelly Plug US Gen4 device class.
+    """
+
+    display_name = "Shelly Plug US Gen4"
+    indigo_type_id = "shelly-plug-us-gen4"
+    generation = 4
+    models = ("S4PL-00116US",)
+    ui_component = PlugsUI
+
+    def __init__(self, device_id):
+        super().__init__(device_id)
+
+        self.illuminance = self.register_component(Illuminance, "Illuminance")
