@@ -322,15 +322,13 @@ class Plugin(indigo.PluginBase):
         :param new_dev: The device after updates.
         :return: True or false whether the device had the communication properties changed.
         """
-        restart_fields = ["broker-id", "address", "message-type", "blu-relay"]
-
         # Only primary device models will have communication properties
         model_class = self.device_registry.for_type_id(new_dev.deviceTypeId)
         if model_class is None:
             return False
 
         # Detect if any of the communication fields changed
-        for field in restart_fields:
+        for field in model_class.restart_props():
             orig_value = orig_dev.pluginProps.get(field)
             new_value = new_dev.pluginProps.get(field)
             if new_value != orig_value:

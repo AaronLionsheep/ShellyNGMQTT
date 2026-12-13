@@ -22,6 +22,11 @@ class _ShellyPlugBase(ShellyMQTT):
     ui_component = None
     """The component with the plug's LED and button settings, or None when it has none"""
 
+    @classmethod
+    def restart_props(cls) -> list[str]:
+        """The Status LED device is created or left out when the plug starts"""
+        return [*super().restart_props(), PlugsUI.led_prop]
+
     def __init__(self, device_id):
         super().__init__(device_id)
 

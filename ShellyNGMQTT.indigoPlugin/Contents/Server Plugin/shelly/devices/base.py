@@ -61,6 +61,15 @@ class Shelly:
         }
 
     @classmethod
+    def restart_props(cls) -> list[str]:
+        """
+        Props from the settings dialog that only take effect when the device starts.
+
+        Saving the dialog with one of these changed restarts the device.
+        """
+        return ["broker-id", "address", "message-type", "blu-relay"]
+
+    @classmethod
     def validate_config_ui(cls, values_dict) -> dict[str, str]:
         """
         Validate the values from the device settings dialog.
