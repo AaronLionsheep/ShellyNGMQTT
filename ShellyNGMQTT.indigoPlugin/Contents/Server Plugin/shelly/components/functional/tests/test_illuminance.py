@@ -79,6 +79,44 @@ class TestStateImage:
         assert Illuminance.state_image(level) == indigo.kStateImageSel.LightSensor
 
 
+class TestStatesFromStatusIllumination:
+    def test_level_in_sensor_value(self):
+        """Showing Illumination puts the level in the sensor value, since that's all Indigo's list shows"""
+        states = Illuminance.states_from_status(
+            {"lux": 350, "illumination": "twilight"}, shows_lux=False
+        )
+        assert states == [
+            {"key": "illumination", "value": "twilight", "uiValue": "Twilight"},
+            {
+                "key": "sensorValue",
+                "value": 1,
+                "uiValue": "Twilight",
+                "decimalPlaces": 0,
+            },
+        ]
+
+    @pytest.mark.parametrize(
+        ("level", "value"), [("dark", 0), ("twilight", 1), ("bright", 2)]
+    )
+    def test_levels_ordered(self, level, value):
+        """Levels map to 0, 1, 2 so triggers can compare the sensor value"""
+        states = Illuminance.states_from_status(
+            {"illumination": level}, shows_lux=False
+        )
+        assert states[-1]["value"] == value
+
+    def test_lux_only_leaves_sensor_value(self):
+        """A lux-only update doesn't overwrite the level shown in the sensor value"""
+        assert Illuminance.states_from_status({"lux": 5}, shows_lux=False) == []
+
+    def test_unknown_level_skipped(self):
+        """A null level leaves the sensor value showing the last known level"""
+        assert (
+            Illuminance.states_from_status({"illumination": None}, shows_lux=False)
+            == []
+        )
+
+
 class TestShowsLux:
     def test_default_is_illumination(self):
         """New devices show the level, since every sensor reports one but some never report lux"""

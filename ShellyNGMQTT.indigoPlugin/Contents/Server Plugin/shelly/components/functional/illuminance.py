@@ -23,8 +23,7 @@ class Illuminance(Component):
     @classmethod
     def plugin_props(cls) -> dict:
         props = super().plugin_props()
-        # SupportsSensorValue follows the Display State setting, see sync_display_state
-        props.update(SupportsOnState=False)
+        props.update(SupportsOnState=False, SupportsSensorValue=True)
         return props
 
     @staticmethod
@@ -38,29 +37,9 @@ class Illuminance(Component):
         """
         return props.get("display-state", "illumination") == "lux"
 
-    def sync_display_state(self) -> bool:
-        """
-        Turn the sensor value on or off to match the Display State setting.
-
-        :return: Whether the device's props changed.
-        """
-        device = self.device
-        props = device.pluginProps
-        shows_lux = self.shows_lux(props)
-        if props.get("SupportsSensorValue") == shows_lux:
-            return False
-        props["SupportsSensorValue"] = shows_lux
-        device.replacePluginPropsOnServer(props)
-        return True
-
-    def get_device_display_state_id(self):
-        return (
-            "sensorValue" if self.shows_lux(self.device.pluginProps) else "illumination"
-        )
-
     def apply_settings(self):
-        if self.sync_display_state():
-            self.device.stateListOrDisplayStateIdChanged()
+        # Read the status again so the sensor value switches to the chosen reading now
+        self.get_status()
 
     def __init__(self, shelly, device_id, comp_id=0):
         """
@@ -70,8 +49,6 @@ class Illuminance(Component):
         :param comp_id: The integer identifier for the component
         """
         super().__init__(shelly, device_id, comp_id)
-        # The plugin rebuilds the state list once the main device is stored
-        self.sync_display_state()
 
     def get_device_state_list(self):
         states = super().get_device_state_list()
@@ -92,18 +69,23 @@ class Illuminance(Component):
         return states
 
     @staticmethod
-    def states_from_status(status) -> list:
+    def states_from_status(status, shows_lux=True) -> list:
         """
         Build the state updates for an Illuminance status.
 
+        Indigo's device list only shows a sensor device's sensor value, so the sensor
+        value holds whichever reading the Display State setting picks.
+
         :param status: The status of the component. A status notification only has
             the values that changed, so a value that is missing is left alone.
+        :param shows_lux: Whether the sensor value holds lux. Otherwise it holds the
+            illumination level as 0, 1, or 2 (dark, twilight, bright), shown by name.
         :return: The states to update. A null lux means the sensor couldn't be read,
             and shows as no reading. A null or unknown illumination is skipped, like
             the BLU light level, so the level keeps its last known value.
         """
         states = []
-        if "lux" in status:
+        if shows_lux and "lux" in status:
             lux = status["lux"]
             states.append(
                 {
@@ -121,6 +103,15 @@ class Illuminance(Component):
                     "uiValue": illumination.title(),
                 }
             )
+            if not shows_lux:
+                states.append(
+                    {
+                        "key": "sensorValue",
+                        "value": ILLUMINATION_LEVELS.index(illumination),
+                        "uiValue": illumination.title(),
+                        "decimalPlaces": 0,
+                    }
+                )
         return states
 
     @staticmethod
@@ -225,7 +216,9 @@ class Illuminance(Component):
             self.log_rpc_error("read status", error)
             return
 
-        updated_states = self.states_from_status(status)
+        updated_states = self.states_from_status(
+            status, self.shows_lux(self.device.pluginProps)
+        )
 
         self.device.updateStatesOnServer(updated_states)
         self.update_state_image()
