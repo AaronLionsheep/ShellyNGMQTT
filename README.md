@@ -53,7 +53,7 @@ See the [User Guide](docs/user-guide.md) for detailed setup, BLU devices, and tr
 
 ## Support
 
-- Questions and setup help: [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330)
+- Questions and setup help: [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376)
 - Bugs: [GitHub issues](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new/choose)
 
 ## License
