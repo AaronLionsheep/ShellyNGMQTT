@@ -107,7 +107,8 @@ class PlugsUI(Component):
 
         :param wanted: Whether LED Color Control is checked.
         :param has_device: Whether the Status LED device exists.
-        :param dependencies: The names of what depends on the Status LED device.
+        :param dependencies: What depends on the Status LED device. The plugin logs
+            them, so the alert only says there are some.
         :param confirming: Whether the user was already asked to Save again.
         :return: A tuple of whether to save, the alert to show (or None), and whether
             the user has now been asked to Save again.
@@ -117,10 +118,11 @@ class PlugsUI(Component):
         if dependencies:
             return (
                 False,
-                "The Status LED device can't be deleted because these depend on it:\n\n"
-                + "\n".join(dependencies)
-                + "\n\nRemove them first, or keep LED Color Control checked. "
-                "They're also listed in the Event Log.",
+                (
+                    "The Status LED device can't be deleted because other Indigo items "
+                    "depend on it. They're listed in the Event Log.\n\n"
+                    "Remove them first, or keep LED Color Control checked."
+                ),
                 False,
             )
         if not confirming:

@@ -385,12 +385,12 @@ class TestLedSaveCheck:
         assert PlugsUI.led_save_check(False, False, [], False) == (True, None, False)
 
     def test_dependencies_refuse(self):
-        """Something depending on the LED refuses the Save and lists what, with no confirmation pending"""
+        """Something depending on the LED refuses the Save and points to the Event Log, with no confirmation pending"""
         allow, alert, confirming = PlugsUI.led_save_check(
             False, True, ["Evening", "Panel"], True
         )
         assert not allow
-        assert "Evening" in alert and "Panel" in alert
+        assert "Event Log" in alert and "Evening" not in alert
         assert not confirming
 
     def test_first_save_asks_to_confirm(self):
