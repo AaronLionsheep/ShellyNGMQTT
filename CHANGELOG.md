@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.6.2](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.6.1...v1.6.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* keep the cover profile when reopening the device factory ([#365](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/365)) ([eb6c3c4](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/eb6c3c460de727f64eb74c62822e9efddb25feff))
+* register Shelly 2 PM and Pro 2 PM inputs on separate ids ([#364](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/364)) ([690bb48](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/690bb48965ae2beb7167ca905f2206c69061bc42))
+
+
+### Miscellaneous Chores
+
+* Add the Shelly API Docs MCP server ([#347](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/347)) ([dfdc2f0](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/dfdc2f09fee38f60c935aaaa0ecd185c49087480))
+
+
+### Docs
+
+* Use correct Indigo Forum section link ([#366](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/366)) ([1a69bc2](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/1a69bc2098cc8bbb38e1d86deb3d8aa9ad6081e2))
+
 ## [1.6.1](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.6.0...v1.6.1) (2026-12-12)
 
 
