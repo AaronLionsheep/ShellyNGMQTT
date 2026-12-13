@@ -1598,6 +1598,7 @@
 					<Option value="system">System</Option>
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
+					<Option value="plugs-ui">LEDs and Button</Option>
 				</List>
 			</Field>
 
@@ -1628,6 +1629,9 @@
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+			<!-- PLUGS_UI / PLUGUK_UI -->
+			<Template file="ConfigTemplates/ConfigurePlugsUI.xml"/>
 
 		</ConfigUI>
 		<States>
@@ -1645,6 +1649,7 @@
 					<Option value="system">System</Option>
 					<Option value="wifi">WiFi</Option>
 					<Option value="ble">BLE</Option>
+					<Option value="plugs-ui">LEDs and Button</Option>
 				</List>
 			</Field>
 
@@ -1675,6 +1680,9 @@
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
+
+			<!-- PLUGS_UI / PLUGUK_UI -->
+			<Template file="ConfigTemplates/ConfigurePlugsUI.xml"/>
 
 		</ConfigUI>
 		<States>
