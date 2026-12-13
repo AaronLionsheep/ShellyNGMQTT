@@ -49,9 +49,18 @@ class Illuminance(Component):
         :param comp_id: The integer identifier for the component
         """
         super().__init__(shelly, device_id, comp_id)
+        device = self.device
+        if device.subType != indigo.kSensorDeviceSubType.Illuminance:
+            device.subType = indigo.kSensorDeviceSubType.Illuminance
+            device.replaceOnServer()
 
     def get_device_state_list(self):
         states = super().get_device_state_list()
+        states.append(
+            indigo.activePlugin.getDeviceStateDictForRealType(
+                "lux", "Lux Changed", "Lux"
+            )
+        )
         states.append(
             indigo.activePlugin.getDeviceStateDictForEnumType(
                 "illumination", "Illumination Changed", "Illumination"
@@ -80,8 +89,9 @@ class Illuminance(Component):
             the values that changed, so a value that is missing is left alone.
         :param shows_lux: Whether the sensor value holds lux. Otherwise it holds the
             illumination level as 0, 1, or 2 (dark, twilight, bright), shown by name.
-        :return: The states to update. A null lux means the sensor couldn't be read,
-            and shows as no reading. A null or unknown illumination is skipped, like
+        :return: The states to update. The lux state always gets a lux reading. A
+            null lux means the sensor couldn't be read: the sensor value shows no
+            reading and the lux state keeps its last value. A null or unknown illumination is skipped, like
             the BLU light level, so the level keeps its last known value.
         """
         states = []
@@ -112,6 +122,8 @@ class Illuminance(Component):
                         "decimalPlaces": 0,
                     }
                 )
+        if (lux := status.get("lux")) is not None:
+            states.append({"key": "lux", "value": lux, "uiValue": f"{lux} lux"})
         return states
 
     @staticmethod

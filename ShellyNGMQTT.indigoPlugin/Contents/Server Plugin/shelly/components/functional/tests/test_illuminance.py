@@ -14,6 +14,7 @@ class TestStatesFromStatus:
                 "decimalPlaces": 0,
             },
             {"key": "illumination", "value": "bright", "uiValue": "Bright"},
+            {"key": "lux", "value": 350, "uiValue": "350 lux"},
         ]
 
     def test_fractional_lux(self):
@@ -51,7 +52,13 @@ class TestStatesFromStatus:
     def test_partial_status(self):
         """A notification with only one changed value leaves the other state alone"""
         assert Illuminance.states_from_status({"lux": 10}) == [
-            {"key": "sensorValue", "value": 10, "uiValue": "10 lux", "decimalPlaces": 0}
+            {
+                "key": "sensorValue",
+                "value": 10,
+                "uiValue": "10 lux",
+                "decimalPlaces": 0,
+            },
+            {"key": "lux", "value": 10, "uiValue": "10 lux"},
         ]
         assert Illuminance.states_from_status({"illumination": "dark"}) == [
             {"key": "illumination", "value": "dark", "uiValue": "Dark"}
@@ -60,7 +67,7 @@ class TestStatesFromStatus:
     def test_errors_ignored(self):
         """Errors in the status don't change the states, the reading is still shown"""
         status = {"lux": 350, "illumination": "bright", "errors": ["out_of_range"]}
-        assert len(Illuminance.states_from_status(status)) == 2
+        assert len(Illuminance.states_from_status(status)) == 3
 
     def test_empty_status(self):
         """A status without readings updates nothing"""
@@ -93,6 +100,7 @@ class TestStatesFromStatusIllumination:
                 "uiValue": "Twilight",
                 "decimalPlaces": 0,
             },
+            {"key": "lux", "value": 350, "uiValue": "350 lux"},
         ]
 
     @pytest.mark.parametrize(
@@ -106,8 +114,10 @@ class TestStatesFromStatusIllumination:
         assert states[-1]["value"] == value
 
     def test_lux_only_leaves_sensor_value(self):
-        """A lux-only update doesn't overwrite the level shown in the sensor value"""
-        assert Illuminance.states_from_status({"lux": 5}, shows_lux=False) == []
+        """A lux-only update fills the lux state but doesn't overwrite the level shown in the sensor value"""
+        assert Illuminance.states_from_status({"lux": 5}, shows_lux=False) == [
+            {"key": "lux", "value": 5, "uiValue": "5 lux"}
+        ]
 
     def test_unknown_level_skipped(self):
         """A null level leaves the sensor value showing the last known level"""
