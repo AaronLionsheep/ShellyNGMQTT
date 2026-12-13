@@ -692,8 +692,11 @@ class Plugin(indigo.PluginBase):
             and str(values_dict.get(led_ui.led_prop, False)).lower() != "true"
             and "LED" in led_ui.shelly.component_devices
         ):
-            # validateDeviceConfigUi only lets this through once it's confirmed
-            indigo.device.delete(led_ui.shelly.component_devices.pop("LED"))
+            # validateDeviceConfigUi only lets this through once it's confirmed.
+            # Deleting a grouped device deletes its whole group, so ungroup it first.
+            led = led_ui.shelly.component_devices.pop("LED")
+            indigo.device.ungroupDevice(led)
+            indigo.device.delete(led)
         for component in self.device_components(dev_id):
             if not user_cancelled:
                 component.apply_settings()
