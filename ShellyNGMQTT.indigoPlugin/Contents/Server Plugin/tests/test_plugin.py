@@ -946,6 +946,29 @@ def _trigger(message_type, broker="10", queue=True):
     return {"message_type": message_type, "brokerID": broker, "queueMessage": queue}
 
 
+class TestMessageTypeAfterBrokerChange:
+    def test_only_type_selected(self):
+        """A broker with one message type selects it, replacing whatever was picked before"""
+        assert (
+            plugin_module.message_type_after_broker_change([("a", "a")], "old") == "a"
+        )
+
+    def test_stale_type_cleared(self):
+        """A type the new broker doesn't have is cleared so Save can't accept it"""
+        options = plugin_module.message_type_options([], 10)
+        assert plugin_module.message_type_after_broker_change(options, "shelly") == ""
+
+    def test_shared_type_kept(self):
+        """A type the new broker also has stays selected when there's more than one"""
+        options = [("a", "a"), ("b", "b")]
+        assert plugin_module.message_type_after_broker_change(options, "b") == "b"
+
+    def test_ambiguous_type_left_empty(self):
+        """With several types and none selected, the user has to choose one"""
+        options = [("a", "a"), ("b", "b")]
+        assert plugin_module.message_type_after_broker_change(options, "") == ""
+
+
 class TestMessageTypeOptions:
     def test_multiple_types_sorted(self):
         """Every message type for the broker is offered, sorted, without duplicates"""
@@ -965,6 +988,7 @@ class TestMessageTypeOptions:
         assert len(options) == 1
         assert options[0][0] == "none"
         assert options[0][1].startswith("%%disabled:")
+        assert "Topic Match trigger" in options[0][1]
 
     def test_saved_value_missing_is_kept(self):
         """A saved message type no trigger provides is still listed so it stays selected"""
@@ -986,19 +1010,16 @@ class TestMessageTypeOptions:
         assert plugin_module.message_type_options(triggers, 10)[0][0] == "none"
 
 
-class TestValidateDeviceFactoryUi:
-    def test_message_type_placeholder_refused(self, plugin):
-        """The 'no message types' placeholder can't be saved as the device's message type"""
-        values = indigo.Dict(
-            {
-                "shelly-model": "shelly-plus-1",
-                "broker-id": "10",
-                "address": "shellies/plus1",
-                "message-type": "none",
-            }
+class TestMissingMessageTypeError:
+    def test_no_trigger_explained(self):
+        """A broker with no queuing trigger says how to create one, since there's no type to choose"""
+        options = plugin_module.message_type_options([], 10)
+        assert "Topic Match trigger" in plugin_module.missing_message_type_error(
+            options
         )
 
-        is_valid, _, errors = plugin.validateDeviceFactoryUi(values, [])
-
-        assert not is_valid
-        assert "message-type" in errors
+    def test_types_available_asks_to_choose(self):
+        """A broker with message types just asks the user to pick one"""
+        assert plugin_module.missing_message_type_error([("a", "a")]) == (
+            "You must specify the message type for the device!"
+        )

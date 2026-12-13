@@ -35,8 +35,46 @@ def message_type_options(trigger_props, broker_id, saved=""):
     if saved:
         types.add(saved)
     if not types:
-        return [("none", "%%disabled:No message types for this broker%%")]
+        return [
+            (
+                "none",
+                (
+                    "%%disabled:No message types: add an MQTT Connector Topic Match "
+                    "trigger with Queue Message checked for this broker%%"
+                ),
+            )
+        ]
     return [(message_type, message_type) for message_type in sorted(types)]
+
+
+def missing_message_type_error(options):
+    """
+    Explains why the Message Type can't be empty.
+
+    :param options: the broker's menu options, from message_type_options without a saved value
+    :return: how to create a trigger when the broker has no message types, otherwise a request to choose one
+    """
+    if options[0][0] == "none":
+        return (
+            "No MQTT Connector trigger queues messages for this broker. "
+            "Create a Topic Match trigger with Queue Message checked, "
+            "then select the broker again."
+        )
+    return "You must specify the message type for the device!"
+
+
+def message_type_after_broker_change(options, current):
+    """
+    Picks the Message Type to select after the broker changes.
+
+    :param options: the new broker's menu options, from message_type_options without a saved value
+    :param current: the message type selected before the change
+    :return: the only type when there's one, the current type if the new broker has it, otherwise ""
+    """
+    types = [value for value, _ in options if value != "none"]
+    if len(types) == 1:
+        return types[0]
+    return current if current in types else ""
 
 
 class Plugin(indigo.PluginBase):
@@ -474,8 +512,10 @@ class Plugin(indigo.PluginBase):
             # Ensure the message type is supplied
             if values_dict["message-type"] in ("", "none"):
                 valid = False
-                errors_dict["message-type"] = (
-                    "You must specify the message type for the device!"
+                errors_dict["message-type"] = missing_message_type_error(
+                    message_type_options(
+                        self._connector_trigger_props(), values_dict["broker-id"]
+                    )
                 )
         elif values_dict.get("is-blu-model", False):
             address = values_dict.get("mac-address", None)
@@ -1064,12 +1104,13 @@ class Plugin(indigo.PluginBase):
         ]
 
     def broker_changed(self, valuesDict, typeId, devId):
-        """Selects the message type automatically when the broker has only one."""
+        """Selects the broker's only message type, and clears one the new broker doesn't have."""
         options = message_type_options(
             self._connector_trigger_props(), valuesDict.get("broker-id", "")
         )
-        if len(options) == 1 and options[0][0] != "none":
-            valuesDict["message-type"] = options[0][0]
+        valuesDict["message-type"] = message_type_after_broker_change(
+            options, valuesDict.get("message-type", "")
+        )
         return valuesDict
 
     def get_discovered_blu_addresses(

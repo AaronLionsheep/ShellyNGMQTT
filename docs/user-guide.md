@@ -50,7 +50,7 @@ This guide puts every Shelly under a `shellies-ng/` topic prefix and uses `shell
    5. Check **Queue Message**, and set the **Message Type** to `shellies-ng`.
    6. Optionally, check **Hide trigger executions in Event Log**. The trigger runs for every message, and a single device update can produce several messages.
 
-If you change the message type, choose the same value in every ShellyNGMQTT device's **Message Type** menu. Create the trigger before the devices, since the menu is built from your triggers.
+If you change the message type, choose the same value in every ShellyNGMQTT device's **Message Type** menu. Create the trigger before the devices, since the menu is built from your triggers. If you create the trigger while a device's dialog is open, select the broker again, or reopen the dialog, to refresh the menu.
 
 ### Shelly Device
 
