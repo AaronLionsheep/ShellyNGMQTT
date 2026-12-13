@@ -380,6 +380,10 @@
     "name": "Shelly PM Mini Gen3",
     "verified_by": []
   },
+  "shelly-plug-pm-gen3": {
+    "name": "Shelly Plug PM Gen3",
+    "verified_by": []
+  },
   "shelly-2l-gen3": {
     "name": "Shelly 2L Gen3",
     "verified_by": []
@@ -390,6 +394,26 @@
   },
   "shelly-shutter-gen3": {
     "name": "Shelly Shutter Gen3",
+    "verified_by": []
+  },
+  "shelly-plug-s-gen3": {
+    "name": "Shelly Plug S Gen3",
+    "verified_by": []
+  },
+  "shelly-plug-m-gen3": {
+    "name": "Shelly Plug M Gen3",
+    "verified_by": []
+  },
+  "shelly-outdoor-plug-s-gen3": {
+    "name": "Shelly Outdoor Plug S Gen3",
+    "verified_by": []
+  },
+  "shelly-plug-cn-gen3": {
+    "name": "Shelly Plug CN Gen3",
+    "verified_by": []
+  },
+  "shelly-plug-us-gen4": {
+    "name": "Shelly Plug US Gen4",
     "verified_by": []
   }
 }

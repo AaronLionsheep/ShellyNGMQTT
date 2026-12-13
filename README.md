@@ -17,8 +17,8 @@ Using Gen1 Shelly devices? Use the [ShellyMQTT](https://www.indigodomo.com/plugi
 ## Supported Devices
 
 - **Gen2:** Plus 0-10V Dimmer, Plus 1, Plus 1 PM, Plus 2 PM, Plus WallDimmer, Plus I4, Plus PM Mini, Plus H&T, Plus Plug (US/IT), Plus Plug S, Plus Plug UK, Pro 1, Pro 1 PM, Pro 2, Pro 2 PM, Pro 3, Pro 4 PM, Pro Dimmer 1 PM, Pro Dimmer 2 PM, Pro Dimmer 0/1-10V PM, Pro Dual Cover PM
-- **Gen3:** 1, 1 Mini, 1PM, 1PM Mini, 2PM, Dimmer, Dimmer 0/1-10V PM, I4, H&T, PM Mini, 1L, 2L, Shutter
-- **Gen4:** 1, 1 Mini, 1PM, 1PM Mini, 2PM, Dimmer, Dimmer US, Dimmer 0/1-10V PM, I4, 1L, 2L
+- **Gen3:** 1, 1 Mini, 1PM, 1PM Mini, 2PM, Dimmer, Dimmer 0/1-10V PM, I4, H&T, PM Mini, 1L, 2L, Shutter, Plug S, Plug M, Outdoor Plug S, Plug CN, Plug PM
+- **Gen4:** 1, 1 Mini, 1PM, 1PM Mini, 2PM, Dimmer, Dimmer US, Dimmer 0/1-10V PM, I4, 1L, 2L, Plug US
 - **BLU:** Button1, RC Button 4, Wall Switch 4, Door/Window, Motion, H&T
 - **BLU+ZB:** Button Tough 1 ZB, Distance, Door/Window ZB, H&T Display ZB, H&T ZB, Motion ZB, RC Button 4 ZB, Remote Control ZB, Wall Switch 4 ZB
 
@@ -53,7 +53,7 @@ See the [User Guide](docs/user-guide.md) for detailed setup, BLU devices, and tr
 
 ## Support
 
-- Questions and setup help: [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=330)
+- Questions and setup help: [Indigo forum](https://forums.indigodomo.com/viewforum.php?f=376)
 - Bugs: [GitHub issues](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/new/choose)
 
 ## License

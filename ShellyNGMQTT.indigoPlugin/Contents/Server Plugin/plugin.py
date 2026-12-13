@@ -6,12 +6,75 @@ from functools import partialmethod
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+from shelly.components.computed.status_led import StatusLED
+from shelly.components.system.plugs_ui import PlugsUI
 from shelly.devices.base import Shelly, verified_devices
 from shelly.devices.blu.base import MAX_BLE_EVENT_AGE, ShellyBLU
 from shelly.devices.catalog import DEVICE_CLASSES
 from shelly.devices.mqtt.base import ShellyMQTT
 from shelly.devices.registry import DeviceRegistry
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
+
+
+def message_type_options(trigger_props, broker_id, saved=""):
+    """
+    Builds the Message Type menu from MQTT Connector triggers that queue messages.
+
+    :param trigger_props: props of each MQTT Connector topic match trigger
+    :param broker_id: the selected broker device ID (triggers for all brokers always apply)
+    :param saved: the currently saved message type, kept in the list even when no trigger uses it
+    :return: a list of (value, label) tuples
+    """
+    types = {
+        props["message_type"]
+        for props in trigger_props
+        if props.get("queueMessage")
+        and props.get("message_type")
+        and props.get("brokerID") in ("-1", str(broker_id))
+    }
+    if saved:
+        types.add(saved)
+    if not types:
+        return [
+            (
+                "none",
+                (
+                    "%%disabled:No message types: add an MQTT Connector Topic Match "
+                    "trigger with Queue Message checked for this broker%%"
+                ),
+            )
+        ]
+    return [(message_type, message_type) for message_type in sorted(types)]
+
+
+def missing_message_type_error(options):
+    """
+    Explains why the Message Type can't be empty.
+
+    :param options: the broker's menu options, from message_type_options without a saved value
+    :return: how to create a trigger when the broker has no message types, otherwise a request to choose one
+    """
+    if options[0][0] == "none":
+        return (
+            "No MQTT Connector trigger queues messages for this broker. "
+            "Create a Topic Match trigger with Queue Message checked, "
+            "then select the broker again."
+        )
+    return "You must specify the message type for the device!"
+
+
+def message_type_after_broker_change(options, current):
+    """
+    Picks the Message Type to select after the broker changes.
+
+    :param options: the new broker's menu options, from message_type_options without a saved value
+    :param current: the message type selected before the change
+    :return: the only type when there's one, the current type if the new broker has it, otherwise ""
+    """
+    types = [value for value, _ in options if value != "none"]
+    if len(types) == 1:
+        return types[0]
+    return current if current in types else ""
 
 
 class Plugin(indigo.PluginBase):
@@ -42,6 +105,7 @@ class Plugin(indigo.PluginBase):
         """A mapping of MAC address to associated device IDs"""
 
         self.unwritten_warnings: dict[int, dict] = {}
+        self.led_delete_confirmations: set[int] = set()
         """The unwritten settings and values each open dialog was last warned about
         on Save"""
 
@@ -168,6 +232,12 @@ class Plugin(indigo.PluginBase):
         if model_class is not None:
             shelly = model_class(device.id)
             self.shellies[device.id] = shelly
+
+            # getDeviceStateList finds a component device's states through self.shellies,
+            # so they can only be built now. Component devices aren't restarted with the
+            # main device, so nothing else rebuilds them after a restart.
+            for component_device in shelly.component_devices.values():
+                component_device.stateListOrDisplayStateIdChanged()
 
             if not verified_devices[device.deviceTypeId]["verified_by"]:
                 self.logger.warning(
@@ -313,15 +383,13 @@ class Plugin(indigo.PluginBase):
         :param new_dev: The device after updates.
         :return: True or false whether the device had the communication properties changed.
         """
-        restart_fields = ["broker-id", "address", "message-type", "blu-relay"]
-
         # Only primary device models will have communication properties
         model_class = self.device_registry.for_type_id(new_dev.deviceTypeId)
         if model_class is None:
             return False
 
         # Detect if any of the communication fields changed
-        for field in restart_fields:
+        for field in model_class.restart_props():
             orig_value = orig_dev.pluginProps.get(field)
             new_value = new_dev.pluginProps.get(field)
             if new_value != orig_value:
@@ -353,8 +421,9 @@ class Plugin(indigo.PluginBase):
         Factory UI for a given device group.
 
         If a main device can be found in the group, then the Shelly device
-        model, broker-id, address, and message-type fields are populated from
-        the main device.
+        model, broker-id, address, message-type, and profile fields are
+        populated from the main device. The model and profile can't change
+        after setup, so they're shown but disabled.
 
         :param dev_id_list: The list of device id's in the device group.
         :return: Tuple of a dict of values to set in the UI and a dict of
@@ -376,23 +445,22 @@ class Plugin(indigo.PluginBase):
             return values_dict, errors_dict
 
         values_dict["shelly-model"] = main_device.deviceTypeId
-        values_dict["is-verified-model"] = bool(
-            verified_devices[main_device.deviceTypeId]["verified_by"]
+        # Show the same model-dependent fields as when the model was picked
+        values_dict = self.deviceFactoryModelChanged(
+            values_dict, main_device.deviceTypeId, main_device.id
         )
         values_dict["is-initial-setup"] = main_device.pluginProps.get(
             "is-initial-setup", False
         )
 
-        if main_device.deviceTypeId.startswith("shelly-blu"):
-            values_dict["is-mqtt-model"] = False
-            values_dict["is-blu-model"] = True
+        if values_dict["is-blu-model"]:
             values_dict["mac-address"] = main_device.pluginProps.get("address")
         else:
-            values_dict["is-mqtt-model"] = True
-            values_dict["is-blu-model"] = False
             values_dict["broker-id"] = main_device.pluginProps.get("broker-id")
             values_dict["address"] = main_device.pluginProps.get("address")
             values_dict["message-type"] = main_device.pluginProps.get("message-type")
+            # Without the saved profile the menu shows its default and saving reverts a cover to switch (#363)
+            values_dict["profile"] = main_device.pluginProps.get("profile", "switch")
 
         return values_dict, errors_dict
 
@@ -442,10 +510,12 @@ class Plugin(indigo.PluginBase):
                 errors_dict["address"] = "You must specify the base device address!"
 
             # Ensure the message type is supplied
-            if values_dict["message-type"] == "":
+            if values_dict["message-type"] in ("", "none"):
                 valid = False
-                errors_dict["message-type"] = (
-                    "You must specify the message type for the device!"
+                errors_dict["message-type"] = missing_message_type_error(
+                    message_type_options(
+                        self._connector_trigger_props(), values_dict["broker-id"]
+                    )
                 )
         elif values_dict.get("is-blu-model", False):
             address = values_dict.get("mac-address", None)
@@ -549,23 +619,16 @@ class Plugin(indigo.PluginBase):
 
     def deviceFactoryModelChanged(self, valuesDict, typeId, devId):
         model: str = valuesDict.get("shelly-model", "")
-        if model.startswith("shelly-blu"):
-            valuesDict["is-mqtt-model"] = False
-            valuesDict["is-blu-model"] = True
-        else:
-            valuesDict["is-mqtt-model"] = True
-            valuesDict["is-blu-model"] = False
-
-        # Separators and headers in the model menu aren't models, so they never show the warning
-        valuesDict["is-verified-model"] = model not in verified_devices or bool(
-            verified_devices[model]["verified_by"]
-        )
-
-        # Indigo matches visibleBindingValue lists by substring, so "shelly-pro-2" would match "shelly-pro-2-pm"
         model_class = self.device_registry.for_type_id(model)
-        valuesDict["supports-cover-profile"] = bool(
-            model_class and model_class.supports_cover_profile
-        )
+        if model_class is None:
+            self.logger.error(f"Unable to find class for device with type: '{model}'")
+            return valuesDict
+
+        valuesDict["is-mqtt-model"] = issubclass(model_class, ShellyMQTT)
+        valuesDict["is-blu-model"] = issubclass(model_class, ShellyBLU)
+        valuesDict["is-verified-model"] = bool(verified_devices[model]["verified_by"])
+        # Indigo matches visibleBindingValue lists by substring, so "shelly-pro-2" would match "shelly-pro-2-pm"
+        valuesDict["supports-cover-profile"] = model_class.supports_cover_profile
 
         return valuesDict
 
@@ -590,6 +653,35 @@ class Plugin(indigo.PluginBase):
         if errors:
             return False, values_dict, indigo.Dict(errors)
 
+        led_ui = self.led_ui(dev_id)
+        if led_ui:
+            led = led_ui.shelly.component_devices.get(StatusLED.model_name)
+            dependencies = (
+                led_ui.dependency_names(
+                    indigo.device.getDependencies(led.id).to_dict(),
+                    indigo.device.getGroupList(led.id),
+                )
+                if led
+                else []
+            )
+            allow, alert, confirming = led_ui.led_save_check(
+                str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
+                led is not None,
+                dependencies,
+                dev_id in self.led_delete_confirmations,
+            )
+            self.led_delete_confirmations.discard(dev_id)
+            if confirming:
+                self.led_delete_confirmations.add(dev_id)
+            if not allow and dependencies:
+                # The alert is gone once dismissed, so keep the list in the log
+                self.logger.warning(
+                    f'"{led.name}" wasn\'t deleted because these depend on it:\n  '
+                    + "\n  ".join(dependencies)
+                )
+            if not allow:
+                return False, values_dict, indigo.Dict({"showAlertText": alert})
+
         unwritten = self.unwritten_settings(values_dict, dev_id)
         if unwritten and self.unwritten_warnings.get(dev_id) != unwritten:
             self.unwritten_warnings[dev_id] = unwritten
@@ -603,6 +695,30 @@ class Plugin(indigo.PluginBase):
             return False, values_dict, indigo.Dict({"showAlertText": alert})
 
         return True, values_dict, indigo.Dict()
+
+    def led_ui(self, dev_id):
+        """
+        Find the PLUGS_UI component of a plug that can have an LED color device.
+
+        :param dev_id: The Indigo device.
+        :return: The component, or None for any other device.
+        """
+        return next(
+            (
+                component
+                for component in self.device_components(dev_id)
+                if isinstance(component, PlugsUI) and component.supports_led_device
+            ),
+            None,
+        )
+
+    def led_color_control_changed(self, values_dict, type_id, dev_id):
+        """
+        Callback for the LED Color Control checkbox. Changing it starts over the
+        confirmation to delete the Status LED device.
+        """
+        self.led_delete_confirmations.discard(dev_id)
+        return values_dict
 
     def unwritten_settings(self, values_dict, dev_id):
         """
@@ -639,7 +755,22 @@ class Plugin(indigo.PluginBase):
         """
 
         self.unwritten_warnings.pop(dev_id, None)
+        self.led_delete_confirmations.discard(dev_id)
+        led_ui = self.led_ui(dev_id)
+        if (
+            led_ui
+            and not user_cancelled
+            and str(values_dict.get(led_ui.led_prop, False)).lower() != "true"
+            and StatusLED.model_name in led_ui.shelly.component_devices
+        ):
+            # validateDeviceConfigUi only lets this through once it's confirmed.
+            # Deleting a grouped device deletes its whole group, so ungroup it first.
+            led = led_ui.shelly.component_devices.pop(StatusLED.model_name)
+            indigo.device.ungroupDevice(led)
+            indigo.device.delete(led)
         for component in self.device_components(dev_id):
+            if not user_cancelled:
+                component.apply_settings()
             component.get_config()
 
     def device_components(self, dev_id):
@@ -950,6 +1081,38 @@ class Plugin(indigo.PluginBase):
         brokers.sort(key=lambda tup: tup[1])
         return brokers
 
+    def get_message_types(self, filter="", valuesDict=None, typeId="", targetId=0):
+        """
+        Gets the message types MQTT Connector triggers queue for the selected broker.
+
+        :return: A list of message types.
+        """
+        values = valuesDict or {}
+        return message_type_options(
+            self._connector_trigger_props(),
+            values.get("broker-id", ""),
+            values.get("message-type", ""),
+        )
+
+    def _connector_trigger_props(self):
+        # pluginProps only holds this plugin's own props, so read the Connector's from globalProps
+        connector_id = "com.flyingdiver.indigoplugin.mqtt"
+        return [
+            trigger.globalProps[connector_id]
+            for trigger in indigo.triggers.iter(connector_id)
+            if trigger.pluginTypeId == "topicMatch"
+        ]
+
+    def broker_changed(self, valuesDict, typeId, devId):
+        """Selects the broker's only message type, and clears one the new broker doesn't have."""
+        options = message_type_options(
+            self._connector_trigger_props(), valuesDict.get("broker-id", "")
+        )
+        valuesDict["message-type"] = message_type_after_broker_change(
+            options, valuesDict.get("message-type", "")
+        )
+        return valuesDict
+
     def get_discovered_blu_addresses(
         self, filter="", valuesDict=None, typeId="", targetId=0
     ):
@@ -1096,6 +1259,25 @@ class Plugin(indigo.PluginBase):
     write_htui_configuration = partialmethod(
         write_component_configuration, component_type="ht_ui"
     )
+
+    def plugs_ui_color_changed(self, values_dict, type_id, dev_id):
+        """
+        Callback Indigo requires for the plugs' LED color pickers. The picked color is
+        already in the dialog values, so there is nothing to do.
+        """
+        return values_dict
+
+    def write_plugs_ui_configuration(self, values_dict, type_id, dev_id):
+        """
+        Handler for the plugs' LEDs and Button Write Configuration button, whose
+        component is PLUGS_UI, PLUGUK_UI or PLUGPM_UI depending on the model.
+        """
+        for component_type in ("plugs_ui", "pluguk_ui", "plugpm_ui"):
+            if self.get_component(dev_id, component_type):
+                return self.write_component_configuration(
+                    values_dict, type_id, dev_id, component_type=component_type
+                )
+        return None
 
     def action_handler(
         self, pluginAction=None, device=None, callerWaitingForResult=False

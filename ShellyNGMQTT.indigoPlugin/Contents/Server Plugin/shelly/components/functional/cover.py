@@ -13,6 +13,7 @@ class Cover(Component):
     """
 
     component_type = "cover"
+    reset_counters_namespace = "Cover"
     device_type_id = "component-cover"
     config_fields: ClassVar[dict[str, ConfigField]] = {
         "name": ConfigField(nullable=True),
