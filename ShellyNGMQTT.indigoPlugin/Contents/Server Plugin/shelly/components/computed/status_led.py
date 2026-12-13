@@ -40,14 +40,22 @@ class StatusLED(ComputedComponent):
         :param rgb: Red, green, and blue from 0 to 100, or None to keep the color.
         :param brightness: The brightness from 0 to 100, or None to keep it.
         :return: The config, such as {"leds": {"mode": "switch", "colors": ...}}.
+        :raises ValueError: When a level isn't a number (TypeError for None).
         """
+
+        # Indigo can send levels as strings, such as "50" from an action's fields
+        def level(value):
+            return min(100, max(0, round(float(value))))
+
+        if brightness is not None:
+            brightness = level(brightness)
         if on is False or brightness == 0:
             return {"leds": {"mode": "off"}}
         color = {}
         if rgb is not None:
-            color["rgb"] = [round(level) for level in rgb]
+            color["rgb"] = [level(value) for value in rgb]
         if brightness is not None:
-            color["brightness"] = round(brightness)
+            color["brightness"] = brightness
         leds = {"mode": "switch"}
         if color:
             leds["colors"] = {"switch:0": {"on": dict(color), "off": dict(color)}}
@@ -148,7 +156,13 @@ class StatusLED(ComputedComponent):
         :param brightness: The brightness from 0 to 100, or None.
         :return: None
         """
-        config = self.config_for_action(on, rgb, brightness)
+        try:
+            config = self.config_for_action(on, rgb, brightness)
+        except (ValueError, TypeError):
+            self.logger.error(
+                f'"{self.device.name}" color and brightness levels must be numbers from 0 to 100; nothing was sent'
+            )
+            return
 
         def callback(result, error=None):
             if error:

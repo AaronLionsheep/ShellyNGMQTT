@@ -68,6 +68,32 @@ class TestConfigForAction:
         color = config["leds"]["colors"]["switch:0"]["on"]
         assert color == {"rgb": [33, 67, 100], "brightness": 50}
 
+    def test_string_levels(self):
+        """Levels Indigo sends as strings, such as from an action's fields, are converted"""
+        config = StatusLED.config_for_action(rgb=["100", "50.4", "0"], brightness="70")
+        color = config["leds"]["colors"]["switch:0"]["on"]
+        assert color == {"rgb": [100, 50, 0], "brightness": 70}
+
+    def test_string_zero_brightness_is_off(self):
+        """A brightness of "0" turns the LED off, the same as 0"""
+        assert StatusLED.config_for_action(rgb=[1, 2, 3], brightness="0") == {
+            "leds": {"mode": "off"}
+        }
+
+    def test_levels_clamped(self):
+        """Levels outside 0-100 are clamped, so the Shelly doesn't reject the change"""
+        config = StatusLED.config_for_action(rgb=[150, -5, 50], brightness=120)
+        color = config["leds"]["colors"]["switch:0"]["on"]
+        assert color == {"rgb": [100, 0, 50], "brightness": 100}
+
+    @pytest.mark.parametrize(
+        "rgb, brightness", [(["red", 0, 0], None), (None, "bright"), ([None, 0, 0], 50)]
+    )
+    def test_malformed_levels_raise(self, rgb, brightness):
+        """A level that isn't a number raises ValueError or TypeError instead of sending a bad config"""
+        with pytest.raises((ValueError, TypeError)):
+            StatusLED.config_for_action(rgb=rgb, brightness=brightness)
+
 
 class TestStatesFromConfig:
     def test_switch_mode(self):
