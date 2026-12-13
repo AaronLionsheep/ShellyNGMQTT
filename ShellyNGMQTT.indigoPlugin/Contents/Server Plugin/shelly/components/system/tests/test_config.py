@@ -82,6 +82,7 @@ class TestSystem:
             "system-debug-mqtt": False,
             "system-debug-websocket": False,
             "system-debug-udp-address": "",
+            "system-sntp-server": "time.google.com",
             "version": "2.2.0-abcdef0",
         }
 
@@ -105,6 +106,7 @@ class TestSystem:
                 "websocket": {"enable": False},
                 "udp": {"addr": "192.168.1.10:514"},
             },
+            "sntp": {"server": "time.google.com"},
         }
 
     def test_unchanged_write_sends_nothing(self):
@@ -126,12 +128,36 @@ class TestSystem:
             "system-location-lat": "",
             "system-location-lon": "",
             "system-debug-udp-address": "",
+            "system-sntp-server": "",
         }
         config = System.config_from_props(props, SYS_REPORTED)
 
         assert config["device"]["name"] is None
         assert config["location"] == {"tz": None, "lat": None, "lon": None}
         assert config["debug"]["udp"]["addr"] is None
+        assert config["sntp"] == {"server": None}
+
+    def test_ntp_server_changed(self):
+        """Typing a new NTP server sends only that server, since nothing else changed"""
+        old = System.config_from_props(
+            System.props_from_config(SYS_CONFIG), SYS_REPORTED
+        )
+        props = {
+            **System.props_from_config(SYS_CONFIG),
+            "system-sntp-server": "pool.ntp.org:123",
+        }
+        new = System.config_from_props(props, SYS_REPORTED)
+        assert System.changed_config(new, old) == {
+            "sntp": {"server": "pool.ntp.org:123"}
+        }
+
+    def test_missing_ntp_server(self):
+        """A config without sntp gives a blank field and sends nothing for it"""
+        config = {k: v for k, v in SYS_CONFIG.items() if k != "sntp"}
+        assert System.props_from_config(config)["system-sntp-server"] == ""
+        reported = frozenset(Component.flatten_config(config))
+        props = {"system-sntp-server": "pool.ntp.org"}
+        assert "sntp" not in System.config_from_props(props, reported)
 
     def test_zero_coordinates_kept(self):
         """A location on the equator or prime meridian isn't mistaken for a blank one"""

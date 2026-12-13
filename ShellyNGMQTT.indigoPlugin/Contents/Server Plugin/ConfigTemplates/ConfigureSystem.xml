@@ -45,6 +45,16 @@
 		<Label>Longitude:</Label>
 	</Field>
 
+	<Field id="system-ntp-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="system"/>
+
+	<Field id="system-ntp" type="label" alignText="center" visibleBindingId="settings-section" visibleBindingValue="system">
+		<Label>Time</Label>
+	</Field>
+
+	<Field id="system-sntp-server" type="textfield" visibleBindingId="settings-section" visibleBindingValue="system">
+		<Label>NTP Server:</Label>
+	</Field>
+
 	<Field id="system-debug-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="system"/>
 
 	<Field id="system-debug" type="label" alignText="center" visibleBindingId="settings-section" visibleBindingValue="system">
