@@ -241,3 +241,16 @@ class PlugUKUI(PlugsUI):
     """
 
     component_type = "pluguk_ui"
+
+
+class PlugPMUI(PlugsUI):
+    """
+    The Plug PM Gen3's PLUGPM_UI component, which is PLUGS_UI under another name
+    with one LED color for the power meter and no button controls.
+    """
+
+    component_type = "plugpm_ui"
+    config_section_name = "LEDs"
+    color_ids = ("pm1:0",)
+    color_states = ("on",)
+    control_ids = ()

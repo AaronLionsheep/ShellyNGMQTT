@@ -1,6 +1,6 @@
 import pytest
 from shelly.components.component import Component
-from shelly.components.system.plugs_ui import PlugsUI, PlugUKUI
+from shelly.components.system.plugs_ui import PlugPMUI, PlugsUI, PlugUKUI
 from shelly.devices.mqtt.shelly_plug import (
     ShellyPlusPlug,
     ShellyPlusPlugS,
@@ -27,15 +27,6 @@ CONFIG = {
     "controls": {"switch:0": {"in_mode": "momentary"}},
 }
 REPORTED = frozenset(Component.flatten_config(CONFIG))
-
-
-class PlugPMUI(PlugsUI):
-    """The shape the Plug PM Gen3's PLUGPM_UI would take"""
-
-    component_type = "plugpm_ui"
-    color_ids = ("pm1:0",)
-    color_states = ("on",)
-    control_ids = ()
 
 
 class PowerStripUI(PlugsUI):
@@ -285,7 +276,7 @@ class TestSubclasses:
         }
 
     def test_pm_shape(self):
-        """A PLUGPM_UI style subclass keys colors by pm1:0, has only an on color, and no controls"""
+        """PLUGPM_UI keys colors by pm1:0, has only an on color, and no controls"""
         keys = set(PlugPMUI.config_fields)
         rgb = "leds.colors.pm1:0.on.rgb"
 
@@ -310,3 +301,71 @@ class TestModels:
         assert ShellyPlusPlug.ui_component is None
         assert ShellyPlusPlugS.ui_component is PlugsUI
         assert ShellyPlusPlugUK.ui_component is PlugUKUI
+
+
+# A GetConfig response shaped like the Plug PM Gen3 documentation example
+PM_CONFIG = {
+    "leds": {
+        "mode": "power",
+        "colors": {
+            "pm1:0": {"on": {"rgb": [0.0, 100.0, 0.0], "brightness": 100.0}},
+            "power": {"brightness": 100.0},
+        },
+        "night_mode": {
+            "enable": False,
+            "brightness": 10.0,
+            "active_between": ["22:00", "06:00"],
+        },
+    }
+}
+PM_REPORTED = frozenset(Component.flatten_config(PM_CONFIG))
+
+
+class TestPlugPMUI:
+    def test_component_type(self):
+        """The RPC method names come from the component type, so it must be PLUGPM_UI"""
+        assert PlugPMUI.component_type == "plugpm_ui"
+
+    def test_fields_match_documented_config(self):
+        """Every documented PLUGPM_UI setting is a config field, and nothing else is"""
+        assert set(PlugPMUI.config_fields) == set(PM_REPORTED)
+
+    def test_round_trip(self):
+        """Props read from a PLUGPM_UI config build the same config, so an unedited dialog writes nothing"""
+        props = PlugPMUI.props_from_config(PM_CONFIG)
+
+        config = PlugPMUI.config_from_props(props, PM_REPORTED)
+
+        assert props["plugs-ui-leds-colors-pm1-0-on-rgb"] == "00 FF 00"
+        assert PlugPMUI.changed_config(config, config) == {}
+        assert config["leds"]["colors"]["pm1:0"]["on"]["rgb"] == [0, 100, 0]
+
+    def test_payload(self):
+        """An edited dialog sends only the changed PLUGPM_UI keys, keyed by pm1:0"""
+        old = PlugPMUI.props_from_config(PM_CONFIG)
+        new = {
+            **old,
+            "plugs-ui-leds-mode": "switch",
+            "plugs-ui-leds-colors-pm1-0-on-rgb": "FF FF 00",
+        }
+
+        changed = PlugPMUI.changed_config(
+            PlugPMUI.config_from_props(new, PM_REPORTED),
+            PlugPMUI.config_from_props(old, PM_REPORTED),
+        )
+
+        assert changed == {
+            "leds": {
+                "mode": "switch",
+                "colors": {"pm1:0": {"on": {"rgb": [100, 100, 0]}}},
+            }
+        }
+
+    def test_invalid_rgb(self):
+        """A PLUGPM_UI color that is not hex is reported against its config key"""
+        props = PlugPMUI.props_from_config(PM_CONFIG)
+        props["plugs-ui-leds-colors-pm1-0-on-rgb"] = "GG 00 00"
+
+        errors = PlugPMUI.config_errors(props, PM_REPORTED)
+
+        assert list(errors) == ["leds.colors.pm1:0.on.rgb"]
