@@ -1677,6 +1677,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
@@ -1728,6 +1729,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
@@ -1779,6 +1781,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
@@ -2328,6 +2331,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
@@ -2379,6 +2383,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
@@ -2430,6 +2435,7 @@
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
+			<Template file="ConfigTemplates/ConfigureStatusLED.xml"/>
 
 			<!-- System -->
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
