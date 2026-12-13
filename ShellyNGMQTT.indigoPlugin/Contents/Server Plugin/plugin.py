@@ -16,6 +16,67 @@ from shelly.devices.registry import DeviceRegistry
 from shelly.scripts.blu_relay import MAX_BLE_PACKET_AGE
 
 
+def message_type_options(trigger_props, broker_id, saved=""):
+    """
+    Builds the Message Type menu from MQTT Connector triggers that queue messages.
+
+    :param trigger_props: props of each MQTT Connector topic match trigger
+    :param broker_id: the selected broker device ID (triggers for all brokers always apply)
+    :param saved: the currently saved message type, kept in the list even when no trigger uses it
+    :return: a list of (value, label) tuples
+    """
+    types = {
+        props["message_type"]
+        for props in trigger_props
+        if props.get("queueMessage")
+        and props.get("message_type")
+        and props.get("brokerID") in ("-1", str(broker_id))
+    }
+    if saved:
+        types.add(saved)
+    if not types:
+        return [
+            (
+                "none",
+                (
+                    "%%disabled:No message types: add an MQTT Connector Topic Match "
+                    "trigger with Queue Message checked for this broker%%"
+                ),
+            )
+        ]
+    return [(message_type, message_type) for message_type in sorted(types)]
+
+
+def missing_message_type_error(options):
+    """
+    Explains why the Message Type can't be empty.
+
+    :param options: the broker's menu options, from message_type_options without a saved value
+    :return: how to create a trigger when the broker has no message types, otherwise a request to choose one
+    """
+    if options[0][0] == "none":
+        return (
+            "No MQTT Connector trigger queues messages for this broker. "
+            "Create a Topic Match trigger with Queue Message checked, "
+            "then select the broker again."
+        )
+    return "You must specify the message type for the device!"
+
+
+def message_type_after_broker_change(options, current):
+    """
+    Picks the Message Type to select after the broker changes.
+
+    :param options: the new broker's menu options, from message_type_options without a saved value
+    :param current: the message type selected before the change
+    :return: the only type when there's one, the current type if the new broker has it, otherwise ""
+    """
+    types = [value for value, _ in options if value != "none"]
+    if len(types) == 1:
+        return types[0]
+    return current if current in types else ""
+
+
 class Plugin(indigo.PluginBase):
     def __init__(self, pluginId, pluginDisplayName, pluginVersion, pluginPrefs):
         super().__init__(pluginId, pluginDisplayName, pluginVersion, pluginPrefs)
@@ -449,10 +510,12 @@ class Plugin(indigo.PluginBase):
                 errors_dict["address"] = "You must specify the base device address!"
 
             # Ensure the message type is supplied
-            if values_dict["message-type"] == "":
+            if values_dict["message-type"] in ("", "none"):
                 valid = False
-                errors_dict["message-type"] = (
-                    "You must specify the message type for the device!"
+                errors_dict["message-type"] = missing_message_type_error(
+                    message_type_options(
+                        self._connector_trigger_props(), values_dict["broker-id"]
+                    )
                 )
         elif values_dict.get("is-blu-model", False):
             address = values_dict.get("mac-address", None)
@@ -1017,6 +1080,38 @@ class Plugin(indigo.PluginBase):
 
         brokers.sort(key=lambda tup: tup[1])
         return brokers
+
+    def get_message_types(self, filter="", valuesDict=None, typeId="", targetId=0):
+        """
+        Gets the message types MQTT Connector triggers queue for the selected broker.
+
+        :return: A list of message types.
+        """
+        values = valuesDict or {}
+        return message_type_options(
+            self._connector_trigger_props(),
+            values.get("broker-id", ""),
+            values.get("message-type", ""),
+        )
+
+    def _connector_trigger_props(self):
+        # pluginProps only holds this plugin's own props, so read the Connector's from globalProps
+        connector_id = "com.flyingdiver.indigoplugin.mqtt"
+        return [
+            trigger.globalProps[connector_id]
+            for trigger in indigo.triggers.iter(connector_id)
+            if trigger.pluginTypeId == "topicMatch"
+        ]
+
+    def broker_changed(self, valuesDict, typeId, devId):
+        """Selects the broker's only message type, and clears one the new broker doesn't have."""
+        options = message_type_options(
+            self._connector_trigger_props(), valuesDict.get("broker-id", "")
+        )
+        valuesDict["message-type"] = message_type_after_broker_change(
+            options, valuesDict.get("message-type", "")
+        )
+        return valuesDict
 
     def get_discovered_blu_addresses(
         self, filter="", valuesDict=None, typeId="", targetId=0

@@ -940,3 +940,86 @@ class TestClosedDeviceConfigUi:
 
         assert not hasattr(shelly.functional_components[0], "read")
         assert not hasattr(shelly.system_components["wifi"], "read")
+
+
+def _trigger(message_type, broker="10", queue=True):
+    return {"message_type": message_type, "brokerID": broker, "queueMessage": queue}
+
+
+class TestMessageTypeAfterBrokerChange:
+    def test_only_type_selected(self):
+        """A broker with one message type selects it, replacing whatever was picked before"""
+        assert (
+            plugin_module.message_type_after_broker_change([("a", "a")], "old") == "a"
+        )
+
+    def test_stale_type_cleared(self):
+        """A type the new broker doesn't have is cleared so Save can't accept it"""
+        options = plugin_module.message_type_options([], 10)
+        assert plugin_module.message_type_after_broker_change(options, "shelly") == ""
+
+    def test_shared_type_kept(self):
+        """A type the new broker also has stays selected when there's more than one"""
+        options = [("a", "a"), ("b", "b")]
+        assert plugin_module.message_type_after_broker_change(options, "b") == "b"
+
+    def test_ambiguous_type_left_empty(self):
+        """With several types and none selected, the user has to choose one"""
+        options = [("a", "a"), ("b", "b")]
+        assert plugin_module.message_type_after_broker_change(options, "") == ""
+
+
+class TestMessageTypeOptions:
+    def test_multiple_types_sorted(self):
+        """Every message type for the broker is offered, sorted, without duplicates"""
+        triggers = [_trigger("b"), _trigger("a"), _trigger("b")]
+        assert plugin_module.message_type_options(triggers, 10) == [
+            ("a", "a"),
+            ("b", "b"),
+        ]
+
+    def test_single_type(self):
+        """A broker with one message type yields exactly one option"""
+        assert plugin_module.message_type_options([_trigger("a")], "10") == [("a", "a")]
+
+    def test_none_is_disabled_placeholder(self):
+        """No message types gives one disabled option with a non-empty ID, which Indigo requires"""
+        options = plugin_module.message_type_options([], 10)
+        assert len(options) == 1
+        assert options[0][0] == "none"
+        assert options[0][1].startswith("%%disabled:")
+        assert "Topic Match trigger" in options[0][1]
+
+    def test_saved_value_missing_is_kept(self):
+        """A saved message type no trigger provides is still listed so it stays selected"""
+        options = plugin_module.message_type_options([_trigger("a")], 10, "old")
+        assert options == [("a", "a"), ("old", "old")]
+
+    def test_saved_value_alone(self):
+        """A saved message type is listed even when the broker has no triggers"""
+        assert plugin_module.message_type_options([], 10, "old") == [("old", "old")]
+
+    def test_unknown_broker_only_gets_all_broker_triggers(self):
+        """Triggers for other brokers are hidden; triggers for all brokers (-1) always apply"""
+        triggers = [_trigger("a", "99"), _trigger("any", "-1")]
+        assert plugin_module.message_type_options(triggers, "") == [("any", "any")]
+
+    def test_triggers_that_do_not_queue_are_ignored(self):
+        """Triggers without Queue Message or a message type don't produce options"""
+        triggers = [_trigger("a", queue=False), _trigger("")]
+        assert plugin_module.message_type_options(triggers, 10)[0][0] == "none"
+
+
+class TestMissingMessageTypeError:
+    def test_no_trigger_explained(self):
+        """A broker with no queuing trigger says how to create one, since there's no type to choose"""
+        options = plugin_module.message_type_options([], 10)
+        assert "Topic Match trigger" in plugin_module.missing_message_type_error(
+            options
+        )
+
+    def test_types_available_asks_to_choose(self):
+        """A broker with message types just asks the user to pick one"""
+        assert plugin_module.missing_message_type_error([("a", "a")]) == (
+            "You must specify the message type for the device!"
+        )

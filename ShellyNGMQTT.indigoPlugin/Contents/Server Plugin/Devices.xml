@@ -117,6 +117,7 @@
 			<Field id="broker-id" type="menu" visibleBindingId="is-mqtt-model" visibleBindingValue="true">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 			<Field id="broker-description" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="is-mqtt-model" visibleBindingValue="true">
 				<Label>The broker that this device communicates with.
@@ -131,8 +132,9 @@
 				</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="is-mqtt-model" visibleBindingValue="true">
+			<Field id="message-type" type="menu" visibleBindingId="is-mqtt-model" visibleBindingValue="true">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 			<Field id="message-type-description" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="is-mqtt-model" visibleBindingValue="true">
 				<Label>The message type from an MQTTConnector trigger that will be delivering messages for this device.
@@ -205,14 +207,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -252,14 +256,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -299,14 +305,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -346,14 +354,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -393,14 +403,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -440,14 +452,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -487,14 +501,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -534,14 +550,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -581,14 +599,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -628,14 +648,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -675,14 +697,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -722,14 +746,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -769,14 +795,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -816,14 +844,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -863,14 +893,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -910,14 +942,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -957,14 +991,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1004,14 +1040,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1051,14 +1089,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1098,14 +1138,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1145,14 +1187,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1192,14 +1236,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1238,14 +1284,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1284,14 +1332,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1330,14 +1380,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1377,14 +1429,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1424,14 +1478,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1472,14 +1528,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1522,14 +1580,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<!-- System -->
@@ -1570,14 +1630,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<!-- System -->
@@ -1618,14 +1680,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1666,14 +1730,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1718,14 +1784,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1770,14 +1838,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1822,14 +1892,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1873,14 +1945,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1924,14 +1998,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -1975,14 +2051,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2025,14 +2103,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2072,14 +2152,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2120,14 +2202,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2171,14 +2255,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2222,14 +2308,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2272,14 +2360,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2320,14 +2410,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2372,14 +2464,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2424,14 +2518,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2475,14 +2571,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2523,14 +2621,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2574,14 +2674,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
@@ -2625,14 +2727,16 @@
 			<Field id="broker-id" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>MQTT Broker:</Label>
 				<List class="self" filter="" method="get_broker_devices" dynamicReload="true"/>
+				<CallbackMethod>broker_changed</CallbackMethod>
 			</Field>
 
 			<Field id="address" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Base MQTT Topic:</Label>
 			</Field>
 
-			<Field id="message-type" type="textfield" visibleBindingId="settings-section" visibleBindingValue="indigo">
+			<Field id="message-type" type="menu" visibleBindingId="settings-section" visibleBindingValue="indigo">
 				<Label>Message Type:</Label>
+				<List class="self" filter="" method="get_message_types" dynamicReload="true"/>
 			</Field>
 
 			<Template file="ConfigTemplates/ConfigureBLURelay.xml"/>
