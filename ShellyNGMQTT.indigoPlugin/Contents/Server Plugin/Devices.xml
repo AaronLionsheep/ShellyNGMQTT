@@ -2577,7 +2577,7 @@
 		</States>
 	</Device>
 
-	<Device type="sensor" id="component-illuminance">
+	<Device type="sensor" subType="kSensorDeviceSubType.Illuminance" id="component-illuminance">
 		<Name>Illuminance Component</Name>
 		<ConfigUI>
 			<Field id="display-state" type="menu" defaultValue="illumination">

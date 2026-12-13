@@ -49,10 +49,6 @@ class Illuminance(Component):
         :param comp_id: The integer identifier for the component
         """
         super().__init__(shelly, device_id, comp_id)
-        device = self.device
-        if device.subType != indigo.kSensorDeviceSubType.Illuminance:
-            device.subType = indigo.kSensorDeviceSubType.Illuminance
-            device.replaceOnServer()
 
     def get_device_state_list(self):
         states = super().get_device_state_list()
