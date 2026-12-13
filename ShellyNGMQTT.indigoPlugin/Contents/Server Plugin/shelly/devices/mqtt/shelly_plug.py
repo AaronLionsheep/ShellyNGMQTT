@@ -44,7 +44,7 @@ class _ShellyPlugBase(ShellyMQTT):
             and ui.supports_led_device
             and self.device.pluginProps.get(ui.led_prop, False)
         ):
-            self.register_component(StatusLED, "LED")
+            self.register_component(StatusLED, StatusLED.model_name)
 
         self.switch = self.register_component(
             Switch,

@@ -6,6 +6,7 @@ from functools import partialmethod
 from queue import Queue
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+from shelly.components.computed.status_led import StatusLED
 from shelly.components.system.plugs_ui import PlugsUI
 from shelly.devices.base import Shelly, verified_devices
 from shelly.devices.blu.base import MAX_BLE_EVENT_AGE, ShellyBLU
@@ -593,7 +594,7 @@ class Plugin(indigo.PluginBase):
 
         led_ui = self.led_ui(dev_id)
         if led_ui:
-            led = led_ui.shelly.component_devices.get("LED")
+            led = led_ui.shelly.component_devices.get(StatusLED.model_name)
             allow, alert, confirming = led_ui.led_save_check(
                 str(values_dict.get(led_ui.led_prop, False)).lower() == "true",
                 led is not None,
@@ -644,7 +645,7 @@ class Plugin(indigo.PluginBase):
     def led_color_control_changed(self, values_dict, type_id, dev_id):
         """
         Callback for the LED Color Control checkbox. Changing it starts over the
-        confirmation to delete the LED device.
+        confirmation to delete the Status LED device.
         """
         self.led_delete_confirmations.discard(dev_id)
         return values_dict
@@ -690,11 +691,11 @@ class Plugin(indigo.PluginBase):
             led_ui
             and not user_cancelled
             and str(values_dict.get(led_ui.led_prop, False)).lower() != "true"
-            and "LED" in led_ui.shelly.component_devices
+            and StatusLED.model_name in led_ui.shelly.component_devices
         ):
             # validateDeviceConfigUi only lets this through once it's confirmed.
             # Deleting a grouped device deletes its whole group, so ungroup it first.
-            led = led_ui.shelly.component_devices.pop("LED")
+            led = led_ui.shelly.component_devices.pop(StatusLED.model_name)
             indigo.device.ungroupDevice(led)
             indigo.device.delete(led)
         for component in self.device_components(dev_id):

@@ -75,7 +75,7 @@ class PlugsUI(Component):
         List what depends on a device, from indigo.device.getDependencies().
 
         Indigo lists the other devices in the device's group as dependencies, so
-        they're left out: deleting the LED device doesn't affect them.
+        they're left out: deleting the Status LED device doesn't affect them.
 
         :param dependencies: getDependencies() as a plain dict, such as
             {"triggers": [{"ID": 1, "Name": "Evening lights"}], "devices": [], ...}.
@@ -97,8 +97,8 @@ class PlugsUI(Component):
         depends on it, and otherwise the first Save asks the user to Save again.
 
         :param wanted: Whether LED Color Control is checked.
-        :param has_device: Whether the LED device exists.
-        :param dependencies: The names of what depends on the LED device.
+        :param has_device: Whether the Status LED device exists.
+        :param dependencies: The names of what depends on the Status LED device.
         :param confirming: Whether the user was already asked to Save again.
         :return: A tuple of whether to save, the alert to show (or None), and whether
             the user has now been asked to Save again.
@@ -108,7 +108,7 @@ class PlugsUI(Component):
         if dependencies:
             return (
                 False,
-                "The LED device can't be deleted because these depend on it:\n\n"
+                "The Status LED device can't be deleted because these depend on it:\n\n"
                 + "\n".join(dependencies)
                 + "\n\nRemove them first, or keep LED Color Control checked.",
                 False,
@@ -117,7 +117,7 @@ class PlugsUI(Component):
             return (
                 False,
                 (
-                    "Unchecking LED Color Control deletes the LED device. "
+                    "Unchecking LED Color Control deletes the Status LED device. "
                     "Press Save again to confirm, or change the checkbox to keep it."
                 ),
                 True,

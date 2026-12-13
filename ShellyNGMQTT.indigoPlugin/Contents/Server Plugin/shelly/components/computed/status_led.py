@@ -13,6 +13,8 @@ class StatusLED(ComputedComponent):
     """
 
     device_type_id = "computed-status-led"
+    model_name = "Status LED"
+    """The grouped device's model, which is how the plug finds it"""
 
     @classmethod
     def plugin_props(cls) -> dict:
