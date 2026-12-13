@@ -313,11 +313,14 @@ class Shelly:
             device_props = device.pluginProps
             device_props.update(props)
             device.replacePluginPropsOnServer(device_props)
-            device.stateListOrDisplayStateIdChanged()
 
         # Create the component
         component = component_class(self, device.id, comp_id)
         self.functional_components.append(component)
+
+        # Indigo asks getDeviceStateList for the states, which needs the component to
+        # exist, or a new device gets the default states until the plugin restarts
+        device.stateListOrDisplayStateIdChanged()
         return component
 
     def get_component(self, component_class=None, component_type=None, comp_id=0):
