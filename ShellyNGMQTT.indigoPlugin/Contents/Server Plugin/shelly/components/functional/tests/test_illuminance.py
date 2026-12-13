@@ -65,3 +65,15 @@ class TestStatesFromStatus:
     def test_empty_status(self):
         """A status without readings updates nothing"""
         assert Illuminance.states_from_status({"id": 0}) == []
+
+
+class TestStateImage:
+    @pytest.mark.parametrize("level", ["twilight", "bright"])
+    def test_light_shows_lit_icon(self, indigo, level):
+        """Twilight and bright show the lit light sensor icon so a glance tells light from dark"""
+        assert Illuminance.state_image(level) == indigo.kStateImageSel.LightSensorOn
+
+    @pytest.mark.parametrize("level", ["dark", "", None])
+    def test_dark_or_unknown_shows_unlit_icon(self, indigo, level):
+        """Dark, or no level yet, shows the unlit icon rather than claiming there's light"""
+        assert Illuminance.state_image(level) == indigo.kStateImageSel.LightSensor

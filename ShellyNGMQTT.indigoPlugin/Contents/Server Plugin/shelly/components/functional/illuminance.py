@@ -85,13 +85,28 @@ class Illuminance(Component):
             )
         return states
 
+    @staticmethod
+    def state_image(illumination):
+        """
+        Pick the state image for an illumination level.
+
+        :param illumination: The current illumination level, which may be empty before the first reading.
+        :return: The lit light sensor image for twilight or bright, otherwise the unlit one.
+        """
+        if illumination in ("twilight", "bright"):
+            return indigo.kStateImageSel.LightSensorOn
+        return indigo.kStateImageSel.LightSensor
+
     def update_state_image(self):
         """
-        Update the state image for the device based on current properties.
+        Update the state image for the device based on its illumination level.
 
         :return: None
         """
-        self.device.updateStateImageOnServer(indigo.kStateImageSel.LightSensorOn)
+        device = self.device
+        device.updateStateImageOnServer(
+            self.state_image(device.states.get("illumination"))
+        )
 
     def handle_action(self, action):
         """
