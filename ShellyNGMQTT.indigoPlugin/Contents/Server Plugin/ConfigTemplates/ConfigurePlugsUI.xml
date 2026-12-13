@@ -8,9 +8,14 @@
 
     <Field id="led-color-control" type="checkbox" defaultValue="false" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
         <Label>LED Color Control:</Label>
-        <Description>Create an LED device that sets the LED color with Indigo's color controls</Description>
+        <Description>Create an LED device</Description>
         <CallbackMethod>led_color_control_changed</CallbackMethod>
     </Field>
+    <Field id="led-color-control-help" type="label" alignWithControl="true" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
+        <Label>An Indigo setting, not a Shelly one: it's applied when you press Save, not Write Configuration. Adds a grouped LED device so Indigo's color controls and actions can set the plug's LED color. Unchecking it deletes the LED device.</Label>
+    </Field>
+
+    <Field id="plugs-ui-shelly-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="plugs-ui"/>
 
     <Field id="plugs-ui-leds-mode" type="menu" defaultValue="power" visibleBindingId="settings-section" visibleBindingValue="plugs-ui">
         <Label>LED Mode:</Label>
