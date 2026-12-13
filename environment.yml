@@ -11,5 +11,5 @@ dependencies:
   - pip
   - pip:
     - -r ShellyNGMQTT.indigoPlugin/Contents/Server\ Plugin/requirements.txt
-    - git+https://github.com/AaronLionsheep/pytest-indigo.git@0.2.0
+    - git+https://github.com/AaronLionsheep/pytest-indigo.git@0.4.1
     #- -e ../pytest-indigo
