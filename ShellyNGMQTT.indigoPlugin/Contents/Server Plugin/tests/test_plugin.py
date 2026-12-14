@@ -721,6 +721,7 @@ class RecordingWiFi(WiFi):
 
     def write_config(self, values_dict):
         self.written = values_dict
+        return {}
 
     def get_config(self):
         self.read = True
@@ -736,6 +737,7 @@ class RecordingBLE(BLE):
 
     def write_config(self, values_dict):
         self.written = values_dict
+        return {}
 
     def get_config(self):
         self.read = True
@@ -769,6 +771,39 @@ class TestWriteComponentConfiguration:
         )
 
         assert shelly.get_component(component_type="switch").written == values
+
+    def test_companions(self, plugin, shelly):
+        """A component device's button also writes its companions with settings, which share its dialog"""
+        companion = RecordingBLE(shelly, SWITCH_DEVICE_ID)
+        no_settings = RecordingWiFi(shelly, SWITCH_DEVICE_ID)
+        no_settings.config_fields = {}
+        shelly.components += [companion, no_settings]
+        values = {"name": "Porch", "ble-enable": True}
+
+        plugin.write_component_configuration(
+            values, "component-switch", SWITCH_DEVICE_ID
+        )
+
+        assert shelly.get_component(component_type="switch").written == values
+        assert companion.written == values
+        assert not hasattr(no_settings, "written")
+        assert not hasattr(shelly.get_component(component_type="ble"), "written")
+
+    def test_companion_errors_shown_in_dialog(self, plugin, shelly):
+        """Errors from the device's component and its companions are all highlighted"""
+        shelly.get_component(component_type="switch").errors = {"name": "bad name"}
+        companion = RecordingSwitch(shelly, SWITCH_DEVICE_ID, comp_id=1)
+        shelly.components.append(companion)
+        companion.errors = {"auto-off-delay": "must be a number"}
+
+        result = plugin.write_component_configuration(
+            {}, "component-switch", SWITCH_DEVICE_ID
+        )
+
+        assert dict(result[1]) == {
+            "name": "bad name",
+            "auto-off-delay": "must be a number",
+        }
 
     def test_system_component(self, plugin, shelly):
         """A system button's alias writes only its own component on the Shelly's device"""

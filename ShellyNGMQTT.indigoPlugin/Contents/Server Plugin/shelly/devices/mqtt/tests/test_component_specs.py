@@ -355,6 +355,12 @@ class TestComponentSpecs:
         for spec in cls.component_specs(props):
             assert (spec.name is not None) == bool(spec.component_class.device_type_id)
 
+    def test_ethernet_has_wifi(self, cls, props, expected):
+        """Ethernet writes the ip-address state that WiFi declares, so a device with Ethernet must have WiFi too"""
+        for group in device_groups(cls.component_specs(props)):
+            classes = {spec.component_class for spec in group}
+            assert Ethernet not in classes or WiFi in classes
+
     def test_unique_child_device_names(self, cls, props, expected):
         """Child devices are found by name, so two components never share one by accident"""
         names = [spec.name for spec in cls.component_specs(props) if spec.name]

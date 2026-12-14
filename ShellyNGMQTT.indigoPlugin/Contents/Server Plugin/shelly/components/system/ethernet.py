@@ -55,7 +55,9 @@ class Ethernet(Component):
             self.log_rpc_error("read status", error)
             return
 
+        # The ip-address state is in WiFi's states, since every model with Ethernet has
+        # WiFi (test_component_specs checks this)
         if status and status.get("ip", None):
-            self.shelly.device.updateStatesOnServer(
+            self.device.updateStatesOnServer(
                 [{"key": "ip-address", "value": status.get("ip_address", None)}]
             )
