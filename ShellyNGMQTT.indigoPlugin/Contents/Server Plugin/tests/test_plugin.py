@@ -1023,3 +1023,43 @@ class TestMissingMessageTypeError:
         assert plugin_module.missing_message_type_error([("a", "a")]) == (
             "You must specify the message type for the device!"
         )
+
+
+class TestMqttRegistration:
+    def test_unregister_removes_what_was_registered(self, plugin):
+        """Stopping removes the registered topics and message type so nothing is left routed"""
+        plugin.register_mqtt_device(1, 5, ["a/#", "b/#"], "shelly")
+        plugin.unregister_mqtt_device(1)
+        assert plugin.broker_device_topics == {}
+        assert plugin.message_types == []
+        assert plugin.mqtt_registrations == {}
+
+    def test_unregister_unknown_device_removes_nothing(self, plugin):
+        """A device that stopped early in start has no record, so stop must not raise or touch others"""
+        plugin.register_mqtt_device(1, 5, ["a/#"], "shelly")
+        plugin.unregister_mqtt_device(2)
+        assert plugin.broker_device_topics == {5: {"a/#": [1]}}
+        assert plugin.message_types == ["shelly"]
+
+    def test_unregister_removes_one_message_type_occurrence(self, plugin):
+        """Devices sharing a message type each add one entry, so one stopping leaves the other's"""
+        plugin.register_mqtt_device(1, 5, ["a/#"], "shelly")
+        plugin.register_mqtt_device(2, 5, ["b/#"], "shelly")
+        plugin.unregister_mqtt_device(1)
+        assert plugin.message_types == ["shelly"]
+        assert plugin.broker_device_topics == {5: {"b/#": [2]}}
+
+    def test_shared_topic_keeps_other_device(self, plugin):
+        """Only the stopping device leaves a topic that another device still uses"""
+        plugin.register_mqtt_device(1, 5, ["a/#"], "shelly")
+        plugin.register_mqtt_device(2, 5, ["a/#"], "shelly")
+        plugin.unregister_mqtt_device(1)
+        assert plugin.broker_device_topics == {5: {"a/#": [2]}}
+
+    def test_unregister_uses_registered_values_after_change(self, plugin):
+        """Changing props after start can't matter because stop only uses the stored registration"""
+        plugin.register_mqtt_device(1, 5, ["old/#"], "old-type")
+        plugin.register_mqtt_device(2, 6, ["new/#"], "new-type")
+        plugin.unregister_mqtt_device(1)
+        assert plugin.message_types == ["new-type"]
+        assert plugin.broker_device_topics == {6: {"new/#": [2]}}

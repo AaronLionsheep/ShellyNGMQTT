@@ -86,6 +86,8 @@ class Plugin(indigo.PluginBase):
         self.shellies: dict[int, Shelly] = {}
         self.triggers = {}
         self.message_types = []
+        # {device id: (broker id, topics, message type)} exactly as registered at start
+        self.mqtt_registrations = {}
         self.message_queue = Queue()
         self.mqtt_plugin = indigo.server.getPlugin("com.flyingdiver.indigoplugin.mqtt")
 
@@ -273,21 +275,12 @@ class Plugin(indigo.PluginBase):
                     )
                     return False
 
-                # ensure that deviceSubscriptions has a dictionary of subscriptions for the broker
-                if shelly.get_broker_id() not in self.broker_device_topics:
-                    self.broker_device_topics[shelly.get_broker_id()] = {}
-
-                # Add the device id to each topic list
-                broker_topics = self.broker_device_topics[shelly.get_broker_id()]
-                for topic in shelly.get_topics():
-                    # See if there is a list of devices already listening to this subscription
-                    if topic not in broker_topics:
-                        # initialize a new list of devices for this subscription
-                        broker_topics[topic] = []
-                    broker_topics[topic].append(shelly.device.id)
-
-                # Store the message type
-                self.message_types.append(shelly.get_message_type())
+                self.register_mqtt_device(
+                    device.id,
+                    shelly.get_broker_id(),
+                    shelly.get_topics(),
+                    shelly.get_message_type(),
+                )
         else:
             # This is a component device starting
             # if none of the devices in the device group are in self.shellies yet,
@@ -336,38 +329,44 @@ class Plugin(indigo.PluginBase):
         :param device:
         :return:
         """
-        if device.id not in self.shellies:
+        shelly = self.shellies.get(device.id)
+        if shelly is None:
             return
 
-        shelly = self.shellies[device.id]
+        # Remove what was registered at start, not the device's current props
+        self.unregister_mqtt_device(device.id)
 
-        if isinstance(shelly, ShellyMQTT):
-            # make sure that the device's broker has subscriptions
-            if shelly.get_broker_id() in self.broker_device_topics:
-                broker_topics = self.broker_device_topics[shelly.get_broker_id()]
-                for topic in shelly.get_topics():
-                    if (
-                        topic in broker_topics
-                        and shelly.device.id in broker_topics[topic]
-                    ):
-                        broker_topics[topic].remove(shelly.device.id)
-
-                # remove the broker key if there are no more devices using it
-                if len(broker_topics) == 0:
-                    del self.broker_device_topics[shelly.get_broker_id()]
-
-            self.message_types.remove(shelly.get_message_type())
-        elif isinstance(shelly, ShellyBLU):
+        if isinstance(shelly, ShellyBLU):
             for device_ids in list(self.blu_address_devices.values()):
                 device_ids.discard(device.id)
 
-        try:
-            del self.shellies[device.id]
-        except KeyError:
-            self.logger.warning(
-                "Something went wrong! "
-                f"'{device.name}' could not be removed from internal shellies dictionary"
-            )
+        self.shellies.pop(device.id, None)
+
+    def register_mqtt_device(self, device_id, broker_id, topics, message_type):
+        """Routes the broker's topics and message type to the device, remembering them for deviceStopComm"""
+        broker_topics = self.broker_device_topics.setdefault(broker_id, {})
+        for topic in topics:
+            broker_topics.setdefault(topic, []).append(device_id)
+        self.message_types.append(message_type)
+        self.mqtt_registrations[device_id] = (broker_id, list(topics), message_type)
+
+    def unregister_mqtt_device(self, device_id):
+        """Removes exactly what register_mqtt_device added for the device; does nothing if it never registered"""
+        registration = self.mqtt_registrations.pop(device_id, None)
+        if registration is None:
+            return
+        broker_id, topics, message_type = registration
+        broker_topics = self.broker_device_topics.get(broker_id, {})
+        for topic in topics:
+            if device_id in broker_topics.get(topic, []):
+                broker_topics[topic].remove(device_id)
+                if not broker_topics[topic]:
+                    del broker_topics[topic]
+        if message_type in self.message_types:
+            self.message_types.remove(message_type)
+        # remove the broker key if there are no more devices using it
+        if broker_id in self.broker_device_topics and not broker_topics:
+            del self.broker_device_topics[broker_id]
 
     def didDeviceCommPropertyChange(self, orig_dev, new_dev):
         """
