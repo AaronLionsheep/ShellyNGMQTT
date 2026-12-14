@@ -111,6 +111,26 @@ class Humidity(Component):
             "Humidity.GetStatus", params, callback=self.process_status
         )
 
+    @staticmethod
+    def states_from_status(status) -> list:
+        """
+        Build the state updates for a Humidity status.
+
+        :param status: The status of the component. A status notification only has
+            the values that changed, so a reading that is missing or null is left alone.
+        :return: The states to update.
+        """
+        if (humidity := status.get("rh")) is None:
+            return []
+        return [
+            {
+                "key": "sensorValue",
+                "value": humidity,
+                "uiValue": f"{humidity}%",
+                "decimalPlaces": 1,
+            }
+        ]
+
     def process_status(self, status, error=None):
         """
         A method that processes the status of the input.
@@ -123,17 +143,7 @@ class Humidity(Component):
             self.log_rpc_error("read status", error)
             return
 
-        updated_states = []
-
-        humidity = status.get("rh", None)
-        updated_states.append(
-            {
-                "key": "sensorValue",
-                "value": humidity,
-                "uiValue": f"{humidity}%",
-                "decimalPlaces": 1,
-            }
-        )
+        updated_states = self.states_from_status(status)
 
         self.device.updateStatesOnServer(updated_states)
         self.update_state_image()

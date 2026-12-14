@@ -130,6 +130,39 @@ class Temperature(Component):
             "Temperature.GetStatus", params, callback=self.process_status
         )
 
+    @staticmethod
+    def states_from_status(status, unit="F") -> list:
+        """
+        Build the state updates for a Temperature status.
+
+        :param status: The status of the component. A status notification only has
+            the values that changed, so a reading that is missing or null (out of
+            range) is left alone.
+        :param unit: The unit the sensor value shows, F or C.
+        :return: The states to update.
+        """
+        states = []
+        for key, field, symbol in (
+            ("temperature_c", "tC", "C"),
+            ("temperature_f", "tF", "F"),
+        ):
+            if (value := status.get(field)) is None:
+                continue
+            ui_value = f"{value} °{symbol}"
+            states.append(
+                {"key": key, "value": value, "uiValue": ui_value, "decimalPlaces": 1}
+            )
+            if unit == symbol:
+                states.append(
+                    {
+                        "key": "sensorValue",
+                        "value": value,
+                        "uiValue": ui_value,
+                        "decimalPlaces": 1,
+                    }
+                )
+        return states
+
     def process_status(self, status, error=None):
         """
         A method that processes the status of the input.
@@ -142,51 +175,8 @@ class Temperature(Component):
             self.log_rpc_error("read status", error)
             return
 
-        updated_states = []
-
-        temp_c = status.get("tC", None)
-        if temp_c is not None:
-            updated_states.append(
-                {
-                    "key": "temperature_c",
-                    "value": temp_c,
-                    "uiValue": f"{temp_c} °C",
-                    "decimalPlaces": 1,
-                }
-            )
-
-        temp_f = status.get("tF", None)
-        if temp_f is not None:
-            updated_states.append(
-                {
-                    "key": "temperature_f",
-                    "value": temp_f,
-                    "uiValue": f"{temp_f} °F",
-                    "decimalPlaces": 1,
-                }
-            )
-
         # Indigo only saves the Devices.xml default when the dialog is saved, so a new
         # device has no unit until then
         unit = self.device.pluginProps.get("unit", "F")
-        if unit == "F":
-            updated_states.append(
-                {
-                    "key": "sensorValue",
-                    "value": temp_f,
-                    "uiValue": f"{temp_f} °F",
-                    "decimalPlaces": 1,
-                }
-            )
-        elif unit == "C":
-            updated_states.append(
-                {
-                    "key": "sensorValue",
-                    "value": temp_c,
-                    "uiValue": f"{temp_c} °C",
-                    "decimalPlaces": 1,
-                }
-            )
-
-        self.device.updateStatesOnServer(updated_states)
+        self.device.updateStatesOnServer(self.states_from_status(status, unit))
         self.update_state_image()

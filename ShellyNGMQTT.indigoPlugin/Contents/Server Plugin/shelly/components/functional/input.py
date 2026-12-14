@@ -99,6 +99,20 @@ class Input(Component):
 
         self.shelly.publish_rpc("Input.GetStatus", params, callback=self.process_status)
 
+    @staticmethod
+    def states_from_status(status) -> list:
+        """
+        Build the state updates for an Input status.
+
+        :param status: The status of the component. A status notification only has
+            the values that changed, and analog and count inputs never report a state.
+        :return: The states to update. A missing state is left alone, and so is a null
+            one, which is what an input in button mode reports.
+        """
+        if (state := status.get("state")) is None:
+            return []
+        return [{"key": "onOffState", "value": state}]
+
     def process_status(self, status, error=None):
         """
         A method that processes the status of the input.
@@ -112,6 +126,4 @@ class Input(Component):
             self.log_rpc_error("read status", error)
             return
 
-        state = status.get("state", False)
-        if state is not None:
-            self.device.updateStateOnServer(key="onOffState", value=state)
+        self.device.updateStatesOnServer(self.states_from_status(status))
