@@ -166,7 +166,10 @@ class Temperature(Component):
                 }
             )
 
-        if self.device.pluginProps["unit"] == "F":
+        # Indigo only saves the Devices.xml default when the dialog is saved, so a new
+        # device has no unit until then
+        unit = self.device.pluginProps.get("unit", "F")
+        if unit == "F":
             updated_states.append(
                 {
                     "key": "sensorValue",
@@ -175,7 +178,7 @@ class Temperature(Component):
                     "decimalPlaces": 1,
                 }
             )
-        elif self.device.pluginProps["unit"] == "C":
+        elif unit == "C":
             updated_states.append(
                 {
                     "key": "sensorValue",

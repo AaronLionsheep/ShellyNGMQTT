@@ -88,7 +88,8 @@ class _ShellyHTBase(ShellyMQTT):
 
         :return: None
         """
-        if self.device.states["external-power"]:
+        # A new device has no external-power state until the plugin builds its states
+        if self.device.states.get("external-power", False):
             self.device.updateStateImageOnServer(indigo.kStateImageSel.BatteryChargerOn)
         else:
             battery_level = self.device.batteryLevel or 0
