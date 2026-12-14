@@ -96,7 +96,7 @@ class StatusLED(ComputedComponent):
     @property
     def ui(self):
         """The PLUGS_UI component that holds the LED's config."""
-        return self.shelly.system_components["ui"]
+        return self.shelly.get_component(component_class=self.shelly.ui_component)
 
     def get_device_state_list(self):
         """

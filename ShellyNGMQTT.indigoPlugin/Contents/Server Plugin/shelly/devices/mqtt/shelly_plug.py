@@ -1,13 +1,13 @@
 from ...components.computed.status_led import StatusLED
 from ...components.functional.illuminance import Illuminance
 from ...components.functional.switch import Switch
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
 from ...components.system.plugs_ui import PlugsUI, PlugUKUI
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
 from .base import ShellyMQTT
 
 
@@ -27,39 +27,33 @@ class _ShellyPlugBase(ShellyMQTT):
         """The Status LED device is created or left out when the plug starts"""
         return [*super().restart_props(), PlugsUI.led_prop]
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
-        }
-        if self.ui_component:
-            self.system_components["ui"] = self.ui_component(self)
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        # The LED color device is optional, and set in the settings dialog
-        ui = self.system_components.get("ui")
-        if (
-            ui
-            and ui.supports_led_device
-            and self.device.pluginProps.get(ui.led_prop, False)
-        ):
-            self.register_component(StatusLED, StatusLED.model_name)
-
-        self.switch = self.register_component(
-            Switch,
-            "Switch",
-            props={
-                "SupportsPowerMeter": "true",
-                "SupportsEnergyMeter": "true",
-                "SupportsEnergyMeterCurPower": "true",
-            },
+    @classmethod
+    def component_specs(cls, props):
+        specs = [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+        ]
+        ui = cls.ui_component
+        if ui:
+            specs.append(ComponentSpec(ui))
+            # The LED color device is optional, and set in the settings dialog
+            if ui.supports_led_device and props.get(ui.led_prop, False):
+                specs.append(ComponentSpec(StatusLED, name=StatusLED.model_name))
+        specs.append(
+            ComponentSpec(
+                Switch,
+                name="Switch",
+                props={
+                    "SupportsPowerMeter": "true",
+                    "SupportsEnergyMeter": "true",
+                    "SupportsEnergyMeterCurPower": "true",
+                },
+            )
         )
+        return specs
 
 
 class ShellyPlusPlug(_ShellyPlugBase):
@@ -155,7 +149,9 @@ class ShellyPlugUSGen4(_ShellyPlugBase):
     models = ("S4PL-00116US",)
     ui_component = PlugsUI
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.illuminance = self.register_component(Illuminance, "Illuminance")
+    @classmethod
+    def component_specs(cls, props):
+        return [
+            *super().component_specs(props),
+            ComponentSpec(Illuminance, name="Illuminance"),
+        ]

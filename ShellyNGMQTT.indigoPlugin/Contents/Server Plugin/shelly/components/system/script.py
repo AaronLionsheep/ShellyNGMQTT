@@ -20,13 +20,11 @@ class Script(Component):
     component_type = "script"
     device_type_id = ""
 
-    def __init__(self, shelly):
+    def __init__(self, shelly, device_id=None, comp_id=0):
         """
-        Create a Script component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
+        Create a Script component, which handles every script ID (comp_id -1).
         """
-        super().__init__(shelly, comp_id=-1)
+        super().__init__(shelly, device_id, comp_id=-1)
         self.managed_scripts: list[ManagedScript] = []
 
     def create(self, name: str, callback):

@@ -1,10 +1,10 @@
 from ...components.functional.light import Light
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
 from .base import ShellyMQTT
 
 
@@ -13,28 +13,21 @@ class _ShellyWallDimmerBase(ShellyMQTT):
     Components shared by every generation of the Shelly WallDimmer.
     """
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
+    @classmethod
+    def component_specs(cls, props):
+        metering = {
+            "SupportsPowerMeter": "true",
+            "SupportsEnergyMeter": "true",
+            "SupportsEnergyMeterCurPower": "true",
         }
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        self.light = self.register_component(
-            Light,
-            "Light",
-            props={
-                "SupportsPowerMeter": "true",
-                "SupportsEnergyMeter": "true",
-                "SupportsEnergyMeterCurPower": "true",
-            },
-        )
+        return [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+            ComponentSpec(Light, name="Light", props=metering),
+        ]
 
 
 class ShellyPlusWallDimmer(_ShellyWallDimmerBase):

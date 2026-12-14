@@ -1,12 +1,12 @@
 from ...components.functional.cover import Cover
 from ...components.functional.input import Input
 from ...components.functional.switch import Switch
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
 from .base import ShellyMQTT
 
 
@@ -18,59 +18,34 @@ class _Shelly2PMBase(ShellyMQTT):
 
     supports_cover_profile = True
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
+    @classmethod
+    def component_specs(cls, props):
+        metering = {
+            "SupportsPowerMeter": "true",
+            "SupportsEnergyMeter": "true",
+            "SupportsEnergyMeterCurPower": "true",
         }
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        profile = self.device.pluginProps.get("profile", "switch")
-
+        specs = [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+        ]
+        profile = props.get("profile", "switch")
         if profile == "cover":
-            self.cover_0 = self.register_component(
-                Cover,
-                "Cover",
-                comp_id=0,
-                props={
-                    "SupportsPowerMeter": "true",
-                    "SupportsEnergyMeter": "true",
-                    "SupportsEnergyMeterCurPower": "true",
-                },
-            )
-            self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
-            self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
+            specs.append(ComponentSpec(Cover, name="Cover", props=metering))
         elif profile == "switch":
-            self.switch_0 = self.register_component(
-                Switch,
-                "Switch 1",
-                comp_id=0,
-                props={
-                    "SupportsPowerMeter": "true",
-                    "SupportsEnergyMeter": "true",
-                    "SupportsEnergyMeterCurPower": "true",
-                },
-            )
-            self.switch_1 = self.register_component(
-                Switch,
-                "Switch 2",
-                comp_id=1,
-                props={
-                    "SupportsPowerMeter": "true",
-                    "SupportsEnergyMeter": "true",
-                    "SupportsEnergyMeterCurPower": "true",
-                },
-            )
-            self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
-            self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
+            specs += [
+                ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=metering)
+                for n in range(2)
+            ]
         else:
             raise ValueError(f"Unknown profile: {profile}")
+        specs += [
+            ComponentSpec(Input, name=f"Input {n + 1}", comp_id=n) for n in range(2)
+        ]
+        return specs
 
 
 class ShellyPlus2PM(_Shelly2PMBase):

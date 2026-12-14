@@ -27,14 +27,8 @@ class System(Component):
         "sntp.server": ConfigField(nullable=True),
     }
 
-    def __init__(self, shelly):
-        """
-        Create a System component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
-        """
-
-        super().__init__(shelly)
+    def __init__(self, shelly, device_id=None, comp_id=0):
+        super().__init__(shelly, device_id, comp_id)
 
         self._last_ntp_sync_ts: float = None
 

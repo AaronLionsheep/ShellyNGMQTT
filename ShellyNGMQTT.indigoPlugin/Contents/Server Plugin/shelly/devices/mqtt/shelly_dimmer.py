@@ -1,11 +1,11 @@
 from ...components.functional.input import Input
 from ...components.functional.light import Light
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
 from .base import ShellyMQTT
 
 
@@ -22,29 +22,24 @@ class _ShellyDimmerBase(ShellyMQTT):
     power_metering = False
     """Whether the light measures power and energy (ex: the 0/1-10V PM models)"""
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
-        }
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        metering_props = {
+    @classmethod
+    def component_specs(cls, props):
+        metering = {
             "SupportsPowerMeter": "true",
             "SupportsEnergyMeter": "true",
             "SupportsEnergyMeterCurPower": "true",
         }
-        self.light = self.register_component(
-            Light, "Light", props=metering_props if self.power_metering else None
-        )
-        self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
-        self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
+        return [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+            ComponentSpec(
+                Light, name="Light", props=metering if cls.power_metering else None
+            ),
+            *(ComponentSpec(Input, name=f"Input {n + 1}", comp_id=n) for n in range(2)),
+        ]
 
 
 class ShellyPlus010VDimmer(_ShellyDimmerBase):

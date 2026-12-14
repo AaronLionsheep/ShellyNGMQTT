@@ -19,15 +19,6 @@ class BLE(Component):
         "rpc.enable": ConfigField(bool),
     }
 
-    def __init__(self, shelly):
-        """
-        Create a WiFi component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
-        """
-
-        super().__init__(shelly)
-
     def get_config(self):
         """
         Get the configuration of the BLE.

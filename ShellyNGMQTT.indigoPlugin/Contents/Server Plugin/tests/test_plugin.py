@@ -751,11 +751,11 @@ def shelly(plugin):
     shelly = object.__new__(ShellyMQTT)
     shelly.device_id = SHELLY_DEVICE_ID
     shelly.logger = logging.getLogger("Plugin.ShellyNGMQTT")
-    shelly.system_components = {
-        "wifi": RecordingWiFi(shelly),
-        "ble": RecordingBLE(shelly),
-    }
-    shelly.functional_components = [RecordingSwitch(shelly, SWITCH_DEVICE_ID)]
+    shelly.components = [
+        RecordingSwitch(shelly, SWITCH_DEVICE_ID),
+        RecordingWiFi(shelly),
+        RecordingBLE(shelly),
+    ]
     plugin.shellies[SHELLY_DEVICE_ID] = shelly
     return shelly
 
@@ -768,7 +768,7 @@ class TestWriteComponentConfiguration:
             values, "component-switch", SWITCH_DEVICE_ID
         )
 
-        assert shelly.functional_components[0].written == values
+        assert shelly.get_component(component_type="switch").written == values
 
     def test_system_component(self, plugin, shelly):
         """A system button's alias writes only its own component on the Shelly's device"""
@@ -776,19 +776,21 @@ class TestWriteComponentConfiguration:
             {"ble-enable": True}, "shelly-plus-1", SHELLY_DEVICE_ID
         )
 
-        assert shelly.system_components["ble"].written == {"ble-enable": True}
-        assert not hasattr(shelly.system_components["wifi"], "written")
+        assert shelly.get_component(component_type="ble").written == {
+            "ble-enable": True
+        }
+        assert not hasattr(shelly.get_component(component_type="wifi"), "written")
 
     def test_shelly_device_without_type(self, plugin, shelly):
         """The Shelly's device has no main component, so nothing is written without a type"""
         plugin.write_component_configuration({}, "shelly-plus-1", SHELLY_DEVICE_ID)
 
-        assert not hasattr(shelly.system_components["wifi"], "written")
-        assert not hasattr(shelly.system_components["ble"], "written")
+        assert not hasattr(shelly.get_component(component_type="wifi"), "written")
+        assert not hasattr(shelly.get_component(component_type="ble"), "written")
 
     def test_errors_shown_in_dialog(self, plugin, shelly):
         """Settings that can't be written come back with the dialog values, so Indigo highlights them"""
-        switch = shelly.functional_components[0]
+        switch = shelly.get_component(component_type="switch")
         switch.errors = {"auto-off-delay": "auto_off_delay must be a number"}
         values = {"auto-off-delay": "soon"}
 
@@ -836,8 +838,8 @@ class TestUnwrittenChanges:
 
     def test_first_save_warns(self, plugin, shelly):
         """Unwritten settings stop the first Save with an alert naming each by section"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
-        shelly.system_components["ble"].unwritten = {"rpc.enable": False}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="ble").unwritten = {"rpc.enable": False}
 
         is_valid, _, errors = self.save(plugin)
 
@@ -846,7 +848,7 @@ class TestUnwrittenChanges:
 
     def test_second_save_discards(self, plugin, shelly):
         """Saving again with the same unwritten settings closes the dialog, discarding them"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
         self.save(plugin)
 
         is_valid, _, _ = self.save(plugin)
@@ -855,9 +857,9 @@ class TestUnwrittenChanges:
 
     def test_new_change_warns_again(self, plugin, shelly):
         """A setting changed after the warning gets its own warning"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
         self.save(plugin)
-        shelly.system_components["ble"].unwritten = {"rpc.enable": False}
+        shelly.get_component(component_type="ble").unwritten = {"rpc.enable": False}
 
         is_valid, _, errors = self.save(plugin)
 
@@ -866,7 +868,7 @@ class TestUnwrittenChanges:
 
     def test_changed_value_warns_again(self, plugin, shelly):
         """A setting given a different value after the warning is warned about again, so a new edit isn't discarded silently"""
-        wifi = shelly.system_components["wifi"]
+        wifi = shelly.get_component(component_type="wifi")
         wifi.unwritten = {"roam.interval": 45}
         self.save(plugin)
         wifi.unwritten = {"roam.interval": "soon"}
@@ -878,7 +880,7 @@ class TestUnwrittenChanges:
 
     def test_close_forgets_warning(self, plugin, shelly):
         """Reopening the dialog warns again, because the warning was for the closed one"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
         self.save(plugin)
         plugin.closedDeviceConfigUi({}, True, "shelly-plus-1", SHELLY_DEVICE_ID)
 
@@ -888,7 +890,7 @@ class TestUnwrittenChanges:
 
     def test_component_device(self, plugin, shelly):
         """A component device's dialog has no sections, so its settings are named by key alone"""
-        shelly.functional_components[0].unwritten = {"auto_off": True}
+        shelly.get_component(component_type="switch").unwritten = {"auto_off": True}
 
         is_valid, _, errors = self.save(plugin, SWITCH_DEVICE_ID, "component-switch")
 
@@ -897,7 +899,7 @@ class TestUnwrittenChanges:
 
     def test_other_device_ignored(self, plugin, shelly):
         """Only the saved device's components are compared"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
 
         is_valid, _, _ = self.save(plugin, SWITCH_DEVICE_ID, "component-switch")
 
@@ -905,7 +907,7 @@ class TestUnwrittenChanges:
 
     def test_model_errors_first(self, plugin, shelly):
         """Invalid model settings are shown on their own, without the unwritten warning"""
-        shelly.system_components["wifi"].unwritten = {"roam.interval": 45}
+        shelly.get_component(component_type="wifi").unwritten = {"roam.interval": 45}
 
         is_valid, _, errors = plugin.validateDeviceConfigUi(
             indigo.Dict({"temp-offset": "abc"}), "shelly-blu-ht", SHELLY_DEVICE_ID
@@ -922,24 +924,24 @@ class TestClosedDeviceConfigUi:
         """Closing a component's dialog re-reads only that device's components, so unwritten settings show the device's values"""
         plugin.closedDeviceConfigUi({}, cancelled, "component-switch", SWITCH_DEVICE_ID)
 
-        assert shelly.functional_components[0].read
-        assert not hasattr(shelly.system_components["wifi"], "read")
-        assert not hasattr(shelly.system_components["ble"], "read")
+        assert shelly.get_component(component_type="switch").read
+        assert not hasattr(shelly.get_component(component_type="wifi"), "read")
+        assert not hasattr(shelly.get_component(component_type="ble"), "read")
 
     def test_shelly_device(self, plugin, shelly):
         """Closing the Shelly's dialog re-reads its system components but not the components on other devices"""
         plugin.closedDeviceConfigUi({}, False, "shelly-plus-1", SHELLY_DEVICE_ID)
 
-        assert shelly.system_components["wifi"].read
-        assert shelly.system_components["ble"].read
-        assert not hasattr(shelly.functional_components[0], "read")
+        assert shelly.get_component(component_type="wifi").read
+        assert shelly.get_component(component_type="ble").read
+        assert not hasattr(shelly.get_component(component_type="switch"), "read")
 
     def test_unknown_device(self, plugin, shelly):
         """Closing the dialog of a device the plugin hasn't started reads nothing"""
         plugin.closedDeviceConfigUi({}, False, "shelly-plus-1", 999)
 
-        assert not hasattr(shelly.functional_components[0], "read")
-        assert not hasattr(shelly.system_components["wifi"], "read")
+        assert not hasattr(shelly.get_component(component_type="switch"), "read")
+        assert not hasattr(shelly.get_component(component_type="wifi"), "read")
 
 
 def _trigger(message_type, broker="10", queue=True):

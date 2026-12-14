@@ -5,6 +5,8 @@ from urllib.parse import urlencode
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
+from ..components.spec import ComponentSpec
+
 # Every model keyed by device type id, with the people who confirmed it works on a real device.
 # Models with an empty "verified_by" list were built from Shelly's API docs alone.
 # Loaded here rather than in plugin.py, which Indigo runs without defining __file__.
@@ -35,6 +37,8 @@ class Shelly:
         self.device_id = device_id
         self._device = None
         self.component_devices = {}
+        self.components = []
+        """Every component of the Shelly, whichever device it lives on"""
         self.logger = logging.getLogger("Plugin.ShellyNGMQTT")
 
         # Inspect devices in the group to find all components
@@ -44,6 +48,7 @@ class Shelly:
                 device = indigo.devices[dev_id]
                 self.component_devices[device.model] = device
 
+        self.register_components()
         self.update_state_image()
 
     @classmethod
@@ -59,6 +64,19 @@ class Shelly:
             "SupportsOnState": False,
             "SupportsSensorValue": False,
         }
+
+    @classmethod
+    def component_specs(cls, props) -> list[ComponentSpec]:
+        """
+        Every component the model has, and the child device of each one that gets its own.
+
+        The device factory saves the profile before the model is built, and it can't
+        change after setup, so the components never need to be rebuilt.
+
+        :param props: The main device's pluginProps, such as its profile.
+        :return: The model's components.
+        """
+        return []
 
     @classmethod
     def restart_props(cls) -> list[str]:
@@ -125,13 +143,6 @@ class Shelly:
         self.logger.error(
             f'"{device_name}" failed to {action}: {message} (code {error.get("code")})'
         )
-
-    @property
-    def components(self):
-        """
-        Getter for all device components.
-        """
-        return []
 
     def get_config(self):
         """
@@ -251,8 +262,9 @@ class Shelly:
         """
         if action.deviceAction == indigo.kDeviceAction.RequestStatus:
             self.get_config()
-            for component in self.system_components.values():
-                component.get_status()
+            for component in self.components:
+                if component.device_id == self.device_id:
+                    component.get_status()
 
     #
     # Utilities
@@ -280,54 +292,48 @@ class Shelly:
         if indigo.activePlugin.pluginPrefs.get("log-device-activity", True):
             self.logger.info(f'received "{self.device.name}" {message}')
 
-    def register_component(self, component_class, name, comp_id=0, props=None):
+    def register_components(self):
         """
-        Find or create the Indigo device for the functional component.
+        Create every component in component_specs(), each on the device it lives on.
 
-        This is used for functional components that have their own Indigo
-        devices. This just performs the association of an indigo device with a
-        component object and the main shelly object.
+        A companion lives on its host's device, and its plugin_props() are added to the
+        host device's props. A component with a device_type_id gets its own grouped
+        device, found by its spec's name (the device's model) or created. Any other
+        component lives on the Shelly's device.
 
-        :param component_class: The class of the component to create.
-        :param name: The name of the component (device model).
-        :param comp_id: The identifier for the component.
-        :param props: Properties to set for the device, on top of the component's plugin_props().
-        :return: The created component object.
+        The plugin rebuilds the child devices' states once the main device is stored,
+        since getDeviceStateList can't find the components before then.
+
+        :return: None
         """
+        for spec in self.component_specs(self.device.pluginProps):
+            component_class = spec.component_class
+            device_id = self.device_id
+            if component_class.device_type_id:
+                device = self.component_devices.get(spec.name)
+                if device is None:
+                    device = indigo.device.create(
+                        indigo.kProtocol.Plugin,
+                        name=f"{self.device.name} {spec.name}",
+                        deviceTypeId=component_class.device_type_id,
+                        groupWithDevice=self.device.id,
+                    )
+                    device.model = spec.name
+                    device.replaceOnServer()
+                    self.component_devices[spec.name] = device
 
-        props = {**component_class.plugin_props(), **(props or {})}
-        if name not in self.component_devices:
-            # The component name we are trying to register is new, so we did
-            # not find a device with that name already in the group. Create it
-            # and add it to the group.
-            ui_name = f"{self.device.name} {name}"
-            device = indigo.device.create(
-                indigo.kProtocol.Plugin,
-                name=ui_name,
-                deviceTypeId=component_class.device_type_id,
-                groupWithDevice=self.device.id,
-            )
-            device.model = name
-            device.replaceOnServer()
-            self.component_devices[name] = device
+                props = device.pluginProps
+                props.update(component_class.plugin_props())
+                for companion in spec.companions:
+                    props.update(companion.component_class.plugin_props())
+                props.update(spec.props or {})
+                device.replacePluginPropsOnServer(props)
+                device_id = device.id
 
-        device = self.component_devices.get(name, None)
-        if device is None:
-            raise KeyError(
-                f"component '{name}' not found in '{self.device.name}' when it should..."
-            )
-
-        # Force any device properties
-        if len(props) > 0:
-            device_props = device.pluginProps
-            device_props.update(props)
-            device.replacePluginPropsOnServer(device_props)
-
-        # Create the component. The plugin rebuilds the device's states once the
-        # main device is stored, since getDeviceStateList can't find it before then.
-        component = component_class(self, device.id, comp_id)
-        self.functional_components.append(component)
-        return component
+            for each in (spec, *spec.companions):
+                self.components.append(
+                    each.component_class(self, device_id, each.comp_id)
+                )
 
     def get_component(self, component_class=None, component_type=None, comp_id=0):
         """

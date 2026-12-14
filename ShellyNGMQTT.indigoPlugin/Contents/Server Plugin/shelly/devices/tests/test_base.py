@@ -2,8 +2,11 @@ import logging
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from shelly.components.computed.status_led import StatusLED
 from shelly.components.functional.switch import Switch
 from shelly.components.system.ble import BLE
+from shelly.components.system.plugs_ui import PlugUKUI
+from shelly.components.system.script import Script
 from shelly.components.system.wifi import WiFi
 from shelly.devices.base import Shelly
 from shelly.devices.blu.shelly_blu_ht import ShellyBLUHT
@@ -148,8 +151,7 @@ def bare_shelly():
     shelly = object.__new__(ShellyMQTT)
     shelly.device_id = SHELLY_DEVICE_ID
     shelly.logger = logging.getLogger("Plugin.ShellyNGMQTT")
-    shelly.system_components = {"wifi": WiFi(shelly), "ble": BLE(shelly)}
-    shelly.functional_components = [Switch(shelly, SWITCH_DEVICE_ID)]
+    shelly.components = [Switch(shelly, SWITCH_DEVICE_ID), WiFi(shelly), BLE(shelly)]
     return shelly
 
 
@@ -157,14 +159,13 @@ class TestGetComponentForDevice:
     def test_system_components_share_shelly_device(self):
         """System components have no device of their own, so they belong to the Shelly's"""
         shelly = bare_shelly()
-        assert shelly.system_components["wifi"].device_id == SHELLY_DEVICE_ID
+        assert shelly.get_component(component_type="wifi").device_id == SHELLY_DEVICE_ID
 
     def test_functional_component(self):
         """A component device finds the component it was created for without a type"""
         shelly = bare_shelly()
-        assert (
-            shelly.get_component_for_device(SWITCH_DEVICE_ID)
-            is (shelly.functional_components[0])
+        assert shelly.get_component_for_device(SWITCH_DEVICE_ID) is (
+            shelly.get_component(component_type="switch")
         )
 
     def test_shelly_device_has_no_main_component(self):
@@ -176,14 +177,13 @@ class TestGetComponentForDevice:
         """A type picks the matching system component on the Shelly's device"""
         shelly = bare_shelly()
         component = shelly.get_component_for_device(SHELLY_DEVICE_ID, component_type)
-        assert component is shelly.system_components[component_type]
+        assert component is shelly.get_component(component_type=component_type)
 
     def test_functional_component_by_type(self):
         """A type also finds the component a device was created for"""
         shelly = bare_shelly()
-        assert (
-            shelly.get_component_for_device(SWITCH_DEVICE_ID, "switch")
-            is (shelly.functional_components[0])
+        assert shelly.get_component_for_device(SWITCH_DEVICE_ID, "switch") is (
+            shelly.get_component(component_type="switch")
         )
 
     @pytest.mark.parametrize(
@@ -193,3 +193,25 @@ class TestGetComponentForDevice:
     def test_not_on_device(self, device_id, component_type):
         """A component on another device, or an unknown device, isn't returned"""
         assert bare_shelly().get_component_for_device(device_id, component_type) is None
+
+
+class TestComponentLookups:
+    def test_clock_untrusted_without_system(self):
+        """A Shelly without a System component can't vouch for its clock"""
+        assert bare_shelly().clock_trusted() is False
+
+    def test_script_handles_any_id(self):
+        """The Script component is found for every script id, since it manages them all"""
+        shelly = bare_shelly()
+        script = Script(shelly, SHELLY_DEVICE_ID, comp_id=0)
+        shelly.components.append(script)
+        assert shelly.get_component(component_type="script", comp_id=3) is script
+
+    def test_status_led_finds_plug_ui(self):
+        """The Status LED reads and writes the config of its plug's own UI component"""
+        shelly = bare_shelly()
+        shelly.ui_component = PlugUKUI
+        ui = PlugUKUI(shelly)
+        led = StatusLED(shelly, 102)
+        shelly.components += [ui, led]
+        assert led.ui is ui
