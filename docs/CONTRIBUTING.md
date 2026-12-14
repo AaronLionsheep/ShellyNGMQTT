@@ -159,8 +159,12 @@ A Wi-Fi/Ethernet model lists every component it has, in one list of `ComponentSp
 - **Companion:** a spec in another spec's `companions` lives on that component's device, and its `plugin_props()` are added to that device's props.
 
 ```python
-ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=metering)
+ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=POWER_METERING_PROPS)
 ```
+
+A component that measures power and energy uses `POWER_METERING_PROPS` from `shelly/devices/mqtt/base.py` as its `props`.
+
+Each family lists its system components (System, WiFi, BLE, and so on) itself, even though most families share them. That way a model's whole component list can be read in its own file and checked against the components on the device's page in Shelly's API docs. Use a class attribute like `power_metering` only to vary components between the models in one family file.
 
 Tests in `shelly/devices/mqtt/tests/test_component_specs.py` check every model's components, so add the new model's expected list there.
 

@@ -8,7 +8,7 @@ from ...components.system.plugs_ui import PlugsUI, PlugUKUI
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class _ShellyPlugBase(ShellyMQTT):
@@ -42,17 +42,7 @@ class _ShellyPlugBase(ShellyMQTT):
             # The LED color device is optional, and set in the settings dialog
             if ui.supports_led_device and props.get(ui.led_prop, False):
                 specs.append(ComponentSpec(StatusLED, name=StatusLED.model_name))
-        specs.append(
-            ComponentSpec(
-                Switch,
-                name="Switch",
-                props={
-                    "SupportsPowerMeter": "true",
-                    "SupportsEnergyMeter": "true",
-                    "SupportsEnergyMeterCurPower": "true",
-                },
-            )
-        )
+        specs.append(ComponentSpec(Switch, name="Switch", props=POWER_METERING_PROPS))
         return specs
 
 

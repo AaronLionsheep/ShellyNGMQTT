@@ -6,7 +6,7 @@ from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class _Shelly1Base(ShellyMQTT):
@@ -19,11 +19,6 @@ class _Shelly1Base(ShellyMQTT):
 
     @classmethod
     def component_specs(cls, props):
-        metering = {
-            "SupportsPowerMeter": "true",
-            "SupportsEnergyMeter": "true",
-            "SupportsEnergyMeterCurPower": "true",
-        }
         return [
             ComponentSpec(System),
             ComponentSpec(WiFi),
@@ -31,7 +26,9 @@ class _Shelly1Base(ShellyMQTT):
             ComponentSpec(MQTT),
             ComponentSpec(Script),
             ComponentSpec(
-                Switch, name="Switch", props=metering if cls.power_metering else None
+                Switch,
+                name="Switch",
+                props=POWER_METERING_PROPS if cls.power_metering else None,
             ),
             ComponentSpec(Input, name="Input"),
         ]

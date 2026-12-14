@@ -7,7 +7,7 @@ from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class _Shelly2PMBase(ShellyMQTT):
@@ -20,11 +20,6 @@ class _Shelly2PMBase(ShellyMQTT):
 
     @classmethod
     def component_specs(cls, props):
-        metering = {
-            "SupportsPowerMeter": "true",
-            "SupportsEnergyMeter": "true",
-            "SupportsEnergyMeterCurPower": "true",
-        }
         specs = [
             ComponentSpec(System),
             ComponentSpec(WiFi),
@@ -34,10 +29,15 @@ class _Shelly2PMBase(ShellyMQTT):
         ]
         profile = props.get("profile", "switch")
         if profile == "cover":
-            specs.append(ComponentSpec(Cover, name="Cover", props=metering))
+            specs.append(ComponentSpec(Cover, name="Cover", props=POWER_METERING_PROPS))
         elif profile == "switch":
             specs += [
-                ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=metering)
+                ComponentSpec(
+                    Switch,
+                    name=f"Switch {n + 1}",
+                    comp_id=n,
+                    props=POWER_METERING_PROPS,
+                )
                 for n in range(2)
             ]
         else:

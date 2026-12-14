@@ -7,7 +7,7 @@ from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class ShellyProDimmer2PM(ShellyMQTT):
@@ -22,11 +22,6 @@ class ShellyProDimmer2PM(ShellyMQTT):
 
     @classmethod
     def component_specs(cls, props):
-        metering = {
-            "SupportsPowerMeter": "true",
-            "SupportsEnergyMeter": "true",
-            "SupportsEnergyMeterCurPower": "true",
-        }
         return [
             ComponentSpec(System),
             ComponentSpec(WiFi),
@@ -35,7 +30,9 @@ class ShellyProDimmer2PM(ShellyMQTT):
             ComponentSpec(MQTT),
             ComponentSpec(Script),
             *(
-                ComponentSpec(Light, name=f"Light {n + 1}", comp_id=n, props=metering)
+                ComponentSpec(
+                    Light, name=f"Light {n + 1}", comp_id=n, props=POWER_METERING_PROPS
+                )
                 for n in range(2)
             ),
             *(ComponentSpec(Input, name=f"Input {n + 1}", comp_id=n) for n in range(4)),

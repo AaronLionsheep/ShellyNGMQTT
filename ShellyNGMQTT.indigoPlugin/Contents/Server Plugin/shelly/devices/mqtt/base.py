@@ -8,6 +8,14 @@ from ...components.system.system import System
 from ...scripts.blu_relay import BluRelayScript
 from ..base import Shelly
 
+POWER_METERING_PROPS = {
+    "SupportsPowerMeter": "true",
+    "SupportsEnergyMeter": "true",
+    "SupportsEnergyMeterCurPower": "true",
+}
+"""The ComponentSpec props for a component device that measures power and energy. Switch
+and Light compare SupportsPowerMeter with "true", so the values stay strings."""
+
 
 class ShellyMQTT(Shelly):
     """
