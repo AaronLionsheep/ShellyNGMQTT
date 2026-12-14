@@ -16,7 +16,7 @@ bluetooth-adapters==2.4.0
     #   bleak-retry-connector
     #   bluetooth-auto-recovery
     #   habluetooth
-bluetooth-auto-recovery==1.6.4
+bluetooth-auto-recovery==1.7.2
     # via habluetooth
 bluetooth-data-tools==1.29.24
     # via
@@ -44,7 +44,7 @@ dbus-fast==5.2.0 ; sys_platform == 'linux'
     #   bleak-retry-connector
     #   bluetooth-adapters
     #   habluetooth
-habluetooth==7.3.0
+habluetooth==9.0.0
     # via
     #   -r requirements.in
     #   bluetooth-sensor-state-data
