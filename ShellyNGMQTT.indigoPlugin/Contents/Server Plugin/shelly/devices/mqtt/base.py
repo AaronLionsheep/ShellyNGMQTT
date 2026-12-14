@@ -35,6 +35,25 @@ class ShellyMQTT(Shelly):
         """
         return self.functional_components + list(self.system_components.values())
 
+    def remove_component_device(self, device_id):
+        """
+        Forget the components of a deleted component device, so messages for them
+        are ignored like those for components the model doesn't declare.
+
+        :param device_id: The Indigo device id of the deleted component device.
+        :return: None
+        """
+        self.functional_components = [
+            component
+            for component in self.functional_components
+            if component.device_id != device_id
+        ]
+        self.component_devices = {
+            model: device
+            for model, device in self.component_devices.items()
+            if device.id != device_id
+        }
+
     #
     # Property getters
     #

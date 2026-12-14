@@ -369,6 +369,19 @@ class Plugin(indigo.PluginBase):
                 f"'{device.name}' could not be removed from internal shellies dictionary"
             )
 
+    def deviceDeleted(self, dev):
+        """
+        Remove a deleted component device's components from its Shelly, so their
+        messages don't fail looking up the missing Indigo device.
+
+        :param dev: The deleted Indigo device.
+        :return: None
+        """
+        super().deviceDeleted(dev)
+        for shelly in list(self.shellies.values()):
+            if isinstance(shelly, ShellyMQTT) and shelly.device_id != dev.id:
+                shelly.remove_component_device(dev.id)
+
     def didDeviceCommPropertyChange(self, orig_dev, new_dev):
         """
         This method gets called by the default implementation of deviceUpdated() to determine if
