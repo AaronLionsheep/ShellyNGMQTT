@@ -1,5 +1,6 @@
 from shelly.components.component import Component
 from shelly.components.system.ble import BLE
+from shelly.components.system.ethernet import Ethernet
 from shelly.components.system.ht_ui import HT_UI
 from shelly.components.system.system import System
 from shelly.components.system.wifi import WiFi
@@ -65,6 +66,18 @@ WIFI_PROPS = {
     "wifi-1-password": "home-secret",
     "wifi-2-password": "backup-secret",
 }
+
+# A Pro 1 on a static address, as Eth.GetConfig returns it
+ETH_CONFIG = {
+    "enable": True,
+    "server_mode": False,
+    "ipv4mode": "static",
+    "ip": "192.168.1.60",
+    "netmask": "255.255.255.0",
+    "gw": "192.168.1.1",
+    "nameserver": None,
+}
+ETH_REPORTED = frozenset(Component.flatten_config(ETH_CONFIG))
 
 
 class TestSystem:
@@ -647,3 +660,46 @@ def test_profile_mismatch_not_repeated_when_unchanged():
         System.profile_mismatch(current="cover", previous="cover", configured="switch")
         is False
     )
+
+
+class TestEthernet:
+    def test_props(self):
+        """Each reported setting fills its existing dialog field, with a null name server blank"""
+        assert Ethernet.props_from_config(ETH_CONFIG) == {
+            "ethernet-enable": True,
+            "ethernet-ipv4-mode": "static",
+            "ethernet-ip-address": "192.168.1.60",
+            "ethernet-network-mask": "255.255.255.0",
+            "ethernet-gateway": "192.168.1.1",
+            "ethernet-nameserver": "",
+        }
+
+    def test_config_from_props(self):
+        """Props build the config again, sending a blank name server as null to clear it and never server_mode"""
+        props = Ethernet.props_from_config(ETH_CONFIG)
+        assert Ethernet.config_from_props(props, ETH_REPORTED) == {
+            "enable": True,
+            "ipv4mode": "static",
+            "ip": "192.168.1.60",
+            "netmask": "255.255.255.0",
+            "gw": "192.168.1.1",
+            "nameserver": None,
+        }
+
+    def test_changed_config(self):
+        """Only the changed setting is sent, so writing doesn't resend settings that need a restart"""
+        old = Ethernet.config_from_props(
+            Ethernet.props_from_config(ETH_CONFIG), ETH_REPORTED
+        )
+        props = {
+            **Ethernet.props_from_config(ETH_CONFIG),
+            "ethernet-gateway": "10.0.0.1",
+        }
+        new = Ethernet.config_from_props(props, ETH_REPORTED)
+        assert Ethernet.changed_config(new, old) == {"gw": "10.0.0.1"}
+
+    def test_unreported_settings_not_sent(self):
+        """A device that reports only some settings never gets the others written"""
+        reported = frozenset({"enable"})
+        props = Ethernet.props_from_config(ETH_CONFIG)
+        assert Ethernet.config_from_props(props, reported) == {"enable": True}

@@ -1253,6 +1253,9 @@ class Plugin(indigo.PluginBase):
     write_wifi_configuration = partialmethod(
         write_component_configuration, component_type="wifi"
     )
+    write_ethernet_configuration = partialmethod(
+        write_component_configuration, component_type="eth"
+    )
     write_ble_configuration = partialmethod(
         write_component_configuration, component_type="ble"
     )
