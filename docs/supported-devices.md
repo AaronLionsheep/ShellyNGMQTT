@@ -108,7 +108,7 @@ Each component type is a standard Indigo device type, so it works with Indigo's 
 | Component | Indigo device type | Main state | Other states |
 | --- | --- | --- | --- |
 | Switch | Relay | On/off | Device temperature (°C and °F); with power metering: power, energy, voltage, current, power factor |
-| Light | Dimmer | On/off and brightness | Device temperature (°C and °F); with power metering: power, energy, voltage, current, power factor |
+| Light | Dimmer | On/off and brightness | Device temperature (°C and °F); with power metering: power, energy, voltage, current |
 | Cover | Dimmer | Position (0-100%, 0 is closed) | Cover state (opening, closing, stopped, ...), device temperature (°C and °F); with power metering: power, energy, voltage |
 | Power Meter | Sensor | Power (W) | Energy (kWh), returned energy (kWh), voltage, current, frequency |
 | Input | Sensor | On/off (pressed or switch closed) | :heavy_minus_sign: |

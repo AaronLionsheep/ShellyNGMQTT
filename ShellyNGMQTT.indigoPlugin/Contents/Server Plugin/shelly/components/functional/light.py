@@ -73,9 +73,6 @@ class Light(Component):
                     indigo.activePlugin.getDeviceStateDictForNumberType(
                         "current", "Current (Amps)", "Current (Amps)"
                     ),
-                    indigo.activePlugin.getDeviceStateDictForNumberType(
-                        "power", "Power (Watts)", "Power (Watts)"
-                    ),
                 ]
             )
 
@@ -212,11 +209,6 @@ class Light(Component):
             updated_states.append(
                 {"key": "current", "value": current, "uiValue": f"{current} A"}
             )
-
-        # Process Power Factor
-        power_factor = status.get("pf", None)
-        if power_factor is not None and "power_factor" in self.device.states:
-            updated_states.append({"key": "power_factor", "value": power_factor})
 
         # Process Energy. The device reports watt-hours, but Indigo's
         # accumEnergyTotal is defined in kilowatt-hours.
