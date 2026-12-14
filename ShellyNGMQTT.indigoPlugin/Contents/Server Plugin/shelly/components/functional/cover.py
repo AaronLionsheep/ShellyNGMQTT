@@ -1,3 +1,4 @@
+from functools import partial
 from typing import ClassVar
 
 import indigo  # pyright: ignore[reportMissingImports]
@@ -70,10 +71,36 @@ class Cover(Component):
 
     def get_status(self):
         self.shelly.publish_rpc(
-            "Cover.GetStatus", {"id": self.comp_id}, callback=self.process_status
+            "Cover.GetStatus",
+            {"id": self.comp_id},
+            callback=partial(self.process_status, full=True),
         )
 
-    def process_status(self, status, error=None):
+    @staticmethod
+    def error_state_to_set(status, full, current):
+        """
+        Decide the Indigo error state for a status.
+
+        A NotifyStatus only carries changed fields, so a partial status without
+        `errors` says nothing about them. `errors` is a list while errors are
+        present, and Shelly doesn't document how a partial status reports that
+        they cleared, so an empty list or null counts as cleared.
+
+        :param status: The status dict
+        :param full: True for a Cover.GetStatus result or NotifyFullStatus
+        :param current: The device's current error state ("" when none)
+        :return: The error state to set ("" clears it), or None when no call is needed
+        """
+
+        if "errors" not in status and not full:
+            return None
+        errors = status.get("errors")
+        new = ", ".join(errors) if isinstance(errors, list) else ""
+        return new if new != current else None
+
+    def process_status(self, status, error=None, full=None):
+        if full is None:
+            full = self.shelly.notify_full_status
         if error:
             self.log_rpc_error("read status", error)
             return
@@ -109,11 +136,9 @@ class Cover(Component):
                 }
             )
 
-        errors = status.get("errors")
-        if isinstance(errors, list) and errors:
-            self.device.setErrorStateOnServer(", ".join(errors))
-        else:
-            self.device.setErrorStateOnServer(None)
+        error_state = self.error_state_to_set(status, full, self.device.errorState)
+        if error_state is not None:
+            self.device.setErrorStateOnServer(error_state or None)
 
         apower = status.get("apower", None)
         if apower is not None and "curEnergyLevel" in self.device.states:
