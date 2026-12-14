@@ -1,4 +1,5 @@
 [pytest]
+indigo_plugin = "ShellyNGMQTT.indigoPlugin"
 addopts = [
     "-v",
     "-p pytest_cov",
