@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, timedelta
 from typing import ClassVar
 
+import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+
 from ..component import Component, ConfigField
 
 
@@ -31,6 +33,36 @@ class System(Component):
         super().__init__(shelly, device_id, comp_id)
 
         self._last_ntp_sync_ts: float = None
+
+    def get_device_state_list(self):
+        """
+        The device and firmware states, which process_status and process_config update.
+
+        :return: The System states.
+        """
+        return [
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "mac-address", "Mac Address", "Mac Address"
+            ),
+            indigo.activePlugin.getDeviceStateDictForNumberType(
+                "uptime", "Uptime (seconds)", "Uptime (seconds)"
+            ),
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "available-firmware",
+                "Available Firmware Version",
+                "Available Firmware Version",
+            ),
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "available-beta-firmware",
+                "Available Beta Firmware Version",
+                "Available Beta Firmware Version",
+            ),
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "current-firmware",
+                "Current Firmware Version",
+                "Current Firmware Version",
+            ),
+        ]
 
     @classmethod
     def props_from_config(cls, config) -> dict:
@@ -161,7 +193,7 @@ class System(Component):
             )
 
         if states:
-            self.shelly.device.updateStatesOnServer(states)
+            self.device.updateStatesOnServer(states)
 
     def clock_trusted(self) -> bool:
         """

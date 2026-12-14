@@ -83,56 +83,16 @@ class ShellyMQTT(Shelly):
 
     def get_device_state_list(self):
         """
-        Build the device state list for the device.
+        The model's own states: online, from the MQTT online topic. The other states of
+        the Shelly's device come from its components, such as WiFi and System.
 
-        Possible state helpers are:
-        - getDeviceStateDictForNumberType
-        - getDeviceStateDictForRealType
-        - getDeviceStateDictForStringType
-        - getDeviceStateDictForBoolOnOffType
-        - getDeviceStateDictForBoolYesNoType
-        - getDeviceStateDictForBoolOneZeroType
-        - getDeviceStateDictForBoolTrueFalseType
-
-        :return: The device state list.
+        :return: The model's states.
         """
         states = super().get_device_state_list()
-        states.extend(
-            [
-                indigo.activePlugin.getDeviceStateDictForBoolYesNoType(
-                    "online", "Online", "Online"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "ip-address", "IP Address", "IP Address"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "ssid", "Connected SSID", "Connected SSID"
-                ),
-                indigo.activePlugin.getDeviceStateDictForNumberType(
-                    "rssi", "WiFi Signal Strength (dBms)", "WiFi Signal Strength (dBms)"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "mac-address", "Mac Address", "Mac Address"
-                ),
-                indigo.activePlugin.getDeviceStateDictForNumberType(
-                    "uptime", "Uptime (seconds)", "Uptime (seconds)"
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "available-firmware",
-                    "Available Firmware Version",
-                    "Available Firmware Version",
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "available-beta-firmware",
-                    "Available Beta Firmware Version",
-                    "Available Beta Firmware Version",
-                ),
-                indigo.activePlugin.getDeviceStateDictForStringType(
-                    "current-firmware",
-                    "Current Firmware Version",
-                    "Current Firmware Version",
-                ),
-            ]
+        states.append(
+            indigo.activePlugin.getDeviceStateDictForBoolYesNoType(
+                "online", "Online", "Online"
+            )
         )
         return states
 

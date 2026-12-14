@@ -779,7 +779,8 @@ class Plugin(indigo.PluginBase):
 
         :param dev_id: The Indigo device.
         :return: The components on that device: the component a component device was
-            created for, or the system components for a Shelly's own device.
+            created for and its companions, or the system components for a Shelly's
+            own device.
         """
         return [
             component
@@ -873,22 +874,20 @@ class Plugin(indigo.PluginBase):
         """
         Generate a list of states for the Indigo device.
 
-        The method ``get_device_state_list()`` is called on the Shelly or
-        Component associated with the device. If the device was not found to be
-        associated with an object, then a default state list is returned.
+        The Shelly that the device belongs to (its own device, or one of its component
+        devices) builds the list with ``device_state_list()``. If the device was not
+        found to be associated with a Shelly, then a default state list is returned.
 
         :param device: The Indigo device.
         :return: A list of states for the device.
         """
         shelly = self.shellies.get(device.id, None)
-        if shelly:
-            return shelly.get_device_state_list()
-        else:
+        if shelly is None:
             component = self.get_component(device.id)
-            if component:
-                return component.get_device_state_list()
-            else:
-                return indigo.PluginBase.getDeviceStateList(self, device)
+            shelly = component.shelly if component else None
+        if shelly is None:
+            return indigo.PluginBase.getDeviceStateList(self, device)
+        return shelly.device_state_list(device)
 
     def getDeviceDisplayStateId(self, device):
         """
@@ -1226,9 +1225,10 @@ class Plugin(indigo.PluginBase):
         Handler for the Write Configuration buttons.
 
         A functional component's device calls this directly, and the button writes
-        the component the device was created for. The Shelly device's dialog has a
-        button for each system component, and Indigo doesn't say which button was
-        pressed, so each one calls an alias below that sets the component_type.
+        every component on the device that has settings (the component the device was
+        created for and its companions). The Shelly device's dialog has a button for
+        each system component, and Indigo doesn't say which button was pressed, so
+        each one calls an alias below that sets the component_type.
 
         :param values_dict: The settings dialog values.
         :param type_id: The device type.
@@ -1242,7 +1242,17 @@ class Plugin(indigo.PluginBase):
         if component is None:
             return None
 
-        errors = component.write_config(values_dict)
+        components = [component]
+        if component_type is None:
+            components += [
+                companion
+                for companion in self.device_components(dev_id)
+                if companion is not component and companion.config_fields
+            ]
+
+        errors = {}
+        for each in components:
+            errors.update(each.write_config(values_dict))
         if errors:
             return values_dict, indigo.Dict(errors)
         return None

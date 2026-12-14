@@ -1,5 +1,7 @@
 from typing import ClassVar
 
+import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+
 from ..component import Component, ConfigField
 
 
@@ -158,6 +160,25 @@ class WiFi(Component):
             errors[key] = "must be 8 to 63 characters from a standard US keyboard"
         return errors
 
+    def get_device_state_list(self):
+        """
+        The connection states, which process_status updates. Ethernet also writes
+        ip-address on devices that have it.
+
+        :return: The WiFi states.
+        """
+        return [
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "ip-address", "IP Address", "IP Address"
+            ),
+            indigo.activePlugin.getDeviceStateDictForStringType(
+                "ssid", "Connected SSID", "Connected SSID"
+            ),
+            indigo.activePlugin.getDeviceStateDictForNumberType(
+                "rssi", "WiFi Signal Strength (dBms)", "WiFi Signal Strength (dBms)"
+            ),
+        ]
+
     def get_config(self):
         """
         Get the configuration of the wifi.
@@ -205,7 +226,7 @@ class WiFi(Component):
             return
 
         if status and status.get("ssid", None):
-            self.shelly.device.updateStatesOnServer(
+            self.device.updateStatesOnServer(
                 [
                     {"key": "ssid", "value": status.get("ssid", None)},
                     {"key": "rssi", "value": status.get("rssi", None)},

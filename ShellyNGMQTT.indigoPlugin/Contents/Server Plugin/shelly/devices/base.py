@@ -217,9 +217,32 @@ class Shelly:
                 return component
         return None
 
+    def device_state_list(self, device):
+        """
+        Build the state list of the Shelly's device or one of its component devices.
+
+        The list starts with the states of the device's type in Devices.xml. The
+        Shelly's device adds the model's own states, and every component on the device
+        (a component device's host and its companions) adds its states.
+
+        :param device: The Indigo device, the Shelly's or a component device's.
+        :return: The device state list.
+        """
+        # A copy, so the Devices.xml list is never extended in place
+        states = list(
+            indigo.PluginBase.getDeviceStateList(indigo.activePlugin, device) or []
+        )
+        if device.id == self.device_id:
+            states += self.get_device_state_list()
+        for component in self.components:
+            if component.device_id == device.id:
+                states += component.get_device_state_list()
+        return states
+
     def get_device_state_list(self):
         """
-        Build the device state list for the device.
+        The model's own states on the Shelly's device, which device_state_list() adds
+        to the states of the components on it.
 
         Possible state helpers are:
         - getDeviceStateDictForNumberType
@@ -230,7 +253,7 @@ class Shelly:
         - getDeviceStateDictForBoolOneZeroType
         - getDeviceStateDictForBoolTrueFalseType
 
-        :return: The device state list.
+        :return: The model's states.
         """
         return []
 

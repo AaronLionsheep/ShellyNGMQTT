@@ -417,7 +417,9 @@ class Component:
 
     def get_device_state_list(self):
         """
-        Build the device state list for the device.
+        The states this component adds to the device it lives on. The Shelly's
+        device_state_list() combines them with the states of the device's other
+        components.
 
         Possible state helpers are:
         - getDeviceStateDictForNumberType
@@ -428,9 +430,9 @@ class Component:
         - getDeviceStateDictForBoolOneZeroType
         - getDeviceStateDictForBoolTrueFalseType
 
-        :return: The device state list.
+        :return: The component's states.
         """
-        return indigo.PluginBase.getDeviceStateList(indigo.activePlugin, self.device)
+        return []
 
     def get_device_display_state_id(self):
         """
@@ -446,12 +448,17 @@ class Component:
         """
         The default handler for an action.
 
+        Actions on a component device come to the component it was created for, so a
+        status request asks every component on the device, including its companions.
+
         :param action: The Indigo action to handle.
         :return: None
         """
 
         if action.deviceAction == indigo.kDeviceAction.RequestStatus:
-            self.get_status()
+            for component in self.shelly.components:
+                if component.device_id == self.device_id:
+                    component.get_status()
         elif action.deviceAction == indigo.kUniversalAction.EnergyReset:
             self.reset_energy()
 

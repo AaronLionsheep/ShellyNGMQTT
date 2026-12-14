@@ -1,3 +1,5 @@
+import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+
 from ..component import Component
 
 
@@ -8,6 +10,22 @@ class DevicePower(Component):
 
     component_type = "devicepower"
     device_type_id = ""
+
+    def get_device_state_list(self):
+        """
+        The battery states, which process_status updates along with Indigo's own
+        batteryLevel state.
+
+        :return: The DevicePower states.
+        """
+        return [
+            indigo.activePlugin.getDeviceStateDictForRealType(
+                "battery-voltage", "Battery Voltage (V)", "Battery Voltage (V)"
+            ),
+            indigo.activePlugin.getDeviceStateDictForBoolYesNoType(
+                "external-power", "External Power", "External Power"
+            ),
+        ]
 
     def get_config(self):
         """
@@ -75,7 +93,7 @@ class DevicePower(Component):
         level = status.get("battery", {}).get("percent", None)
         external = status.get("external", {}).get("present", False)
 
-        self.shelly.device.updateStatesOnServer(
+        self.device.updateStatesOnServer(
             [
                 {
                     "key": "battery-voltage",

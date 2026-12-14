@@ -38,34 +38,6 @@ class _ShellyHTBase(ShellyMQTT):
             ComponentSpec(Humidity, name="Humidity", props=sleeping_props),
         ]
 
-    def get_device_state_list(self):
-        """
-        Build the device state list for the device.
-
-        Possible state helpers are:
-        - getDeviceStateDictForNumberType
-        - getDeviceStateDictForRealType
-        - getDeviceStateDictForStringType
-        - getDeviceStateDictForBoolOnOffType
-        - getDeviceStateDictForBoolYesNoType
-        - getDeviceStateDictForBoolOneZeroType
-        - getDeviceStateDictForBoolTrueFalseType
-
-        :return: The device state list.
-        """
-        states = super().get_device_state_list()
-        states.extend(
-            [
-                indigo.activePlugin.getDeviceStateDictForRealType(
-                    "battery-voltage", "Battery Voltage (V)", "Battery Voltage (V)"
-                ),
-                indigo.activePlugin.getDeviceStateDictForBoolYesNoType(
-                    "external-power", "External Power", "External Power"
-                ),
-            ]
-        )
-        return states
-
     def get_device_display_state_id(self):
         """
         Determine which device state should be shown in the device list.

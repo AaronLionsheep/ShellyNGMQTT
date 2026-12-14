@@ -156,7 +156,9 @@ A Wi-Fi/Ethernet model lists every component it has, in one list of `ComponentSp
 
 - **Own device:** a component class with a `device_type_id` (switch, input, light, cover, and so on) gets a grouped child device, found by the spec's `name` or created with it. `name` becomes the device's model, so it can't change once released. `props` are added to the child device's props, on top of the component's `plugin_props()`, and numbered components set `comp_id`.
 - **Main device:** any other component (System, WiFi, BLE, and so on) lives on the Shelly's own device.
-- **Companion:** a spec in another spec's `companions` lives on that component's device, and its `plugin_props()` are added to that device's props.
+- **Companion:** a spec in another spec's `companions` lives on that component's device, and its `plugin_props()` are added to that device's props. Its states and settings are on that device too: Request Status and the device's Write Configuration button cover every component on it. Other actions go only to the component the device was created for, which passes on any its companions handle.
+
+Each device's state list is built from the components on it: every component's `get_device_state_list()` returns only the states it adds, so a component's states follow it to whichever device it lives on. The Shelly's own device also gets the model's `get_device_state_list()` (the online state).
 
 ```python
 ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=POWER_METERING_PROPS)
@@ -177,7 +179,7 @@ When a new model adds a system component that the rest of its family doesn't hav
 - **Some models in several families:** add a class attribute on the family base, like `power_metering`, that defaults to `None` or `False` and adds the component when a model class sets it.
 - **Depends on the device's mode, firmware, or settings:** the class can't decide this, so the component must handle being absent. Treat the device's "method not found" error as "not present" instead of logging an RPC error, or check which components the device reports before adding it.
 
-In every case, put the component's settings in a `ConfigTemplates/` file, include it only in the `Devices.xml` device types that have the component, and write it with a single handler in `plugin.py`. If the component adds Indigo states, override `get_device_state_list()` in the classes (or mixin) that have it.
+In every case, put the component's settings in a `ConfigTemplates/` file, include it only in the `Devices.xml` device types that have the component, and write it with a single handler in `plugin.py`. If the component adds Indigo states, return them from the component's `get_device_state_list()`; they appear on the device it lives on.
 
 ### Device Verification
 
