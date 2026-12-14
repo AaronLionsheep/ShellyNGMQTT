@@ -3,8 +3,18 @@ import uuid
 
 import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
 
+from ...components.system.script import Script
 from ...components.system.system import System
+from ...scripts.blu_relay import BluRelayScript
 from ..base import Shelly
+
+POWER_METERING_PROPS = {
+    "SupportsPowerMeter": "true",
+    "SupportsEnergyMeter": "true",
+    "SupportsEnergyMeterCurPower": "true",
+}
+"""The ComponentSpec props for a component device that measures power and energy. Switch
+and Light compare SupportsPowerMeter with "true", so the values stay strings."""
 
 
 class ShellyMQTT(Shelly):
@@ -19,21 +29,14 @@ class ShellyMQTT(Shelly):
 
         :param device_id: The indigo device id.
         """
-        super().__init__(device_id)
-
-        self.functional_components = []
-        self.system_components = {}
         self.rpc_callbacks = {}
         self._detected_profile = None  # the profile the Shelly last announced
+        super().__init__(device_id)
 
-    @property
-    def components(self):
-        """
-        Getter for all functional and system components.
-
-        :return: A list of all functional and system components.
-        """
-        return self.functional_components + list(self.system_components.values())
+        # Sleeping models like the H&T have no scripts
+        script = self.get_component(component_class=Script)
+        if script:
+            BluRelayScript(script).sync()
 
     #
     # Property getters
@@ -239,7 +242,7 @@ class ShellyMQTT(Shelly):
             self.device.updateStateOnServer(key="online", value=is_online)
 
             # Script RPCs are lost while the device is offline, so re-sync on reconnect
-            script = self.system_components.get("script")
+            script = self.get_component(component_class=Script)
             if script and is_online and not was_online:
                 for managed_script in script.managed_scripts:
                     managed_script.sync()
@@ -337,19 +340,6 @@ class ShellyMQTT(Shelly):
                 f"to pass event '{event['name']}' to!"
             )
 
-    def handle_action(self, action):
-        """
-        The default handler for an action.
-
-        :param action: The Indigo action to handle.
-        :return: None
-        """
-
-        if action.deviceAction == indigo.kDeviceAction.RequestStatus:
-            self.get_config()
-            for component in self.system_components.values():
-                component.get_status()
-
     def check_for_update(self):
         """
         Execute the Shelly.CheckForUpdate RPC command.
@@ -397,11 +387,5 @@ class ShellyMQTT(Shelly):
         """
         Determine if the system clock has been synchronized recently.
         """
-        system = self.system_components.get("system")
-        if system is None:
-            return False
-
-        if not isinstance(system, System):
-            return False
-
-        return system.clock_trusted()
+        system = self.get_component(component_class=System)
+        return system is not None and system.clock_trusted()

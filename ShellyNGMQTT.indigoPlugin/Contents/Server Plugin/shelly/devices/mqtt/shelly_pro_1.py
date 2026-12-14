@@ -1,13 +1,13 @@
 from ...components.functional.input import Input
 from ...components.functional.switch import Switch
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.ethernet import Ethernet
 from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class _ShellyPro1Base(ShellyMQTT):
@@ -18,30 +18,22 @@ class _ShellyPro1Base(ShellyMQTT):
     power_metering = False
     """Whether the switch measures power and energy (the PM models)"""
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ethernet": Ethernet(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
-        }
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        metering_props = {
-            "SupportsPowerMeter": "true",
-            "SupportsEnergyMeter": "true",
-            "SupportsEnergyMeterCurPower": "true",
-        }
-        self.switch = self.register_component(
-            Switch, "Switch", props=metering_props if self.power_metering else None
-        )
-        self.input_0 = self.register_component(Input, "Input 1", comp_id=0)
-        self.input_1 = self.register_component(Input, "Input 2", comp_id=1)
+    @classmethod
+    def component_specs(cls, props):
+        return [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(Ethernet),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+            ComponentSpec(
+                Switch,
+                name="Switch",
+                props=POWER_METERING_PROPS if cls.power_metering else None,
+            ),
+            *(ComponentSpec(Input, name=f"Input {n + 1}", comp_id=n) for n in range(2)),
+        ]
 
 
 class ShellyPro1(_ShellyPro1Base):

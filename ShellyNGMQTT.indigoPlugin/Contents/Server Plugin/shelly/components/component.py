@@ -46,7 +46,7 @@ class Component:
         """
         Default pluginProps that every device of this component will have.
 
-        Models can override these with the props they pass to register_component.
+        Models can override these with the props in their ComponentSpec.
         Indigo only fills in the hidden Supports* fields from Devices.xml when the
         settings dialog is saved, so props the component always needs belong here.
         """

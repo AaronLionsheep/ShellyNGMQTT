@@ -1,12 +1,12 @@
 from ...components.functional.input import Input
 from ...components.functional.switch import Switch
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.mqtt import MQTT
 from ...components.system.script import Script
 from ...components.system.system import System
 from ...components.system.wifi import WiFi
-from ...scripts.blu_relay import BluRelayScript
-from .base import ShellyMQTT
+from .base import POWER_METERING_PROPS, ShellyMQTT
 
 
 class _Shelly1Base(ShellyMQTT):
@@ -17,28 +17,21 @@ class _Shelly1Base(ShellyMQTT):
     power_metering = False
     """Whether the switch measures power and energy (the PM models)"""
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "script": Script(self),
-        }
-        self.blu_relay = BluRelayScript(self.system_components["script"])
-        self.blu_relay.sync()
-
-        metering_props = {
-            "SupportsPowerMeter": "true",
-            "SupportsEnergyMeter": "true",
-            "SupportsEnergyMeterCurPower": "true",
-        }
-        self.switch = self.register_component(
-            Switch, "Switch", props=metering_props if self.power_metering else None
-        )
-        self.input = self.register_component(Input, "Input")
+    @classmethod
+    def component_specs(cls, props):
+        return [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(Script),
+            ComponentSpec(
+                Switch,
+                name="Switch",
+                props=POWER_METERING_PROPS if cls.power_metering else None,
+            ),
+            ComponentSpec(Input, name="Input"),
+        ]
 
 
 class ShellyPlus1(_Shelly1Base):
