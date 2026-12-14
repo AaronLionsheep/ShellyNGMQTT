@@ -1,4 +1,5 @@
 import ast
+import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -10,7 +11,8 @@ from shelly.devices.mqtt.shelly_ht import _ShellyHTBase
 from shelly.devices.registry import DeviceRegistry
 
 DEVICES_DIR = Path(__file__).resolve().parents[1]
-DEVICES_XML = DEVICES_DIR.parents[1] / "Devices.xml"
+PLUGIN_DIR = DEVICES_DIR.parents[1]
+DEVICES_XML = PLUGIN_DIR / "Devices.xml"
 
 MQTT_CLASSES = [cls for cls in DEVICE_CLASSES if issubclass(cls, ShellyMQTT)]
 
@@ -39,6 +41,18 @@ class TestCatalog:
         }
 
         assert device_types == DeviceRegistry(DEVICE_CLASSES).type_ids()
+
+    def test_template_files_exist(self):
+        """A template name in the wrong case only loads on a case-insensitive disk"""
+        for node in ET.parse(DEVICES_XML).getroot().iter("Template"):
+            path = PLUGIN_DIR / node.get("file")
+
+            assert path.is_file(), (
+                f"Devices.xml points at {node.get('file')}, "
+                f"but {path.parent.name}/ has {path.name!r} under another name"
+            )
+            # is_file() is case-insensitive on macOS; the listing is not
+            assert path.name in os.listdir(path.parent)
 
     def test_no_family_bases(self):
         """Family bases only share component setup and must never be offered as a model"""
