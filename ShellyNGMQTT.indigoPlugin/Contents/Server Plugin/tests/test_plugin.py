@@ -1,4 +1,5 @@
 import logging
+import types
 from typing import ClassVar
 
 import indigo  # pyright: ignore[reportMissingModuleSource]
@@ -1023,3 +1024,28 @@ class TestMissingMessageTypeError:
         assert plugin_module.missing_message_type_error([("a", "a")]) == (
             "You must specify the message type for the device!"
         )
+
+
+class TestActionHandler:
+    def _action(self, action_id, props=None):
+        return types.SimpleNamespace(pluginTypeId=action_id, props=props or {})
+
+    def test_no_device_selected_logs_one_error(self, plugin, caplog):
+        """The menu can send no device, or one that was deleted since. Raising logged a traceback."""
+        with caplog.at_level(logging.ERROR):
+            plugin.action_handler(pluginAction=self._action("Shelly.CheckForUpdate"))
+
+        assert len(caplog.records) == 1
+        assert "Shelly.CheckForUpdate" in caplog.text
+        assert "no started Shelly device" in caplog.text
+
+    def test_unknown_device_id_logs_one_error(self, plugin, caplog):
+        """A non-numeric or unknown device id must give the same message, not a ValueError"""
+        for props in ({"device-id": "abc"}, {"device-id": "424242"}):
+            caplog.clear()
+
+            with caplog.at_level(logging.ERROR):
+                plugin.action_handler(pluginAction=self._action("Shelly.Update", props))
+
+            assert len(caplog.records) == 1
+            assert str(props["device-id"]) in caplog.text

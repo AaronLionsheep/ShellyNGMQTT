@@ -1292,15 +1292,22 @@ class Plugin(indigo.PluginBase):
         action = pluginAction.pluginTypeId
 
         # Helper code to extract a shelly device from a menu
-        device_id = pluginAction.props.get("device-id", None)
+        raw_device_id = pluginAction.props.get("device-id", None)
+        device_id = raw_device_id
         if device_id:
             try:
                 device_id = int(device_id)
-            except TypeError:
+            except (TypeError, ValueError):
                 device_id = None
         shelly = self.shellies.get(device_id, None)
         if not shelly:
-            raise ValueError(f"No shelly object found for device id {device_id}")
+            # Indigo logs a raised error as a traceback, which hides the cause
+            # on a screen the user is reading. Say what to do instead.
+            self.logger.error(
+                f"{action}: no started Shelly device for device id {raw_device_id!r}. "
+                "Select a device in the action's menu and try again."
+            )
+            return
 
         # Handle individual actions
         if action == "Shelly.CheckForUpdate":
