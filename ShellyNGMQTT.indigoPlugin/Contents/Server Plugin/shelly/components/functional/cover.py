@@ -109,11 +109,11 @@ class Cover(Component):
                 }
             )
 
-        errors = status.get("errors")
-        if isinstance(errors, list) and errors:
-            self.device.setErrorStateOnServer(", ".join(errors))
-        else:
-            self.device.setErrorStateOnServer(None)
+        # A partial status only has errors when they change ([] once cleared).
+        # A full status (it has an id) leaves errors out when there are none.
+        if "errors" in status or "id" in status:
+            errors = status.get("errors") or []
+            self.device.setErrorStateOnServer(", ".join(errors) or None)
 
         apower = status.get("apower", None)
         if apower is not None and "curEnergyLevel" in self.device.states:
