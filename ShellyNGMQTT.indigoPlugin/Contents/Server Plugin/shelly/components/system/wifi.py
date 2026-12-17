@@ -42,15 +42,6 @@ class WiFi(Component):
         "roam.interval": ConfigField(float, prop="wifi-roaming-interval"),
     }
 
-    def __init__(self, shelly):
-        """
-        Create a WiFi component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
-        """
-
-        super().__init__(shelly)
-
     @classmethod
     def props_from_config(cls, config) -> dict:
         """

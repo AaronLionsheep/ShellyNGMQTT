@@ -16,15 +16,6 @@ class HT_UI(Component):
         "temperature_unit": ConfigField(),
     }
 
-    def __init__(self, shelly):
-        """
-        Create a HT_UI component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
-        """
-
-        super().__init__(shelly)
-
     def get_config(self):
         """
         Get the configuration of the HT_UI.

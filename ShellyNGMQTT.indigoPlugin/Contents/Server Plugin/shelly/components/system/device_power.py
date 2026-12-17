@@ -9,15 +9,6 @@ class DevicePower(Component):
     component_type = "devicepower"
     device_type_id = ""
 
-    def __init__(self, shelly):
-        """
-        Create a System component and assign it to a Shelly device.
-
-        :param shelly: The Shelly device object.
-        """
-
-        super().__init__(shelly)
-
     def get_config(self):
         """
         Get the configuration of the input.

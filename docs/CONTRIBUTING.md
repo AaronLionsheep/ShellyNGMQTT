@@ -104,8 +104,8 @@ CI runs the suite on Linux with Python 3.11 and 3.13, so keep tests platform-ind
 ## Adding a New Device
 
 1. **Collect the device's data.** Save the output of `Shelly.GetDeviceInfo`, `Shelly.GetConfig`, and `Shelly.GetStatus` (or sample BTHome advertisements for BLU devices). You'll need them to choose components and write tests.
-2. **Create the model class.** For a new generation of an existing family (for example a Shelly 1 Gen4), add a class to the family's file that subclasses its `_<Family>Base`, and override only what differs. For a variant of an existing BLU model (for example a ZB version), add a class to that model's file that subclasses it. Otherwise create a file starting from the closest existing model: `shelly/devices/mqtt/shelly_<model>.py` with a `ShellyMQTT` subclass for Wi-Fi/Ethernet devices, or `shelly/devices/blu/shelly_blu_<model>.py` with a `ShellyBLU` subclass for BLU devices. Every class sets `display_name` and `indigo_type_id`. Wi-Fi/Ethernet classes also set `generation` and `models`, the `model` values from `Shelly.GetDeviceInfo` for every hardware revision of the product (see [Model Variants](#model-variants)). Register the system and functional components the device has, and add any model-specific classmethods.
-3. **Add the device to `Devices.xml`.** The `id` is the Indigo device type ID (for example `shelly-plus-1`), and its `<Name>` must match `display_name`. Also add an `<Option>` for it to the **Shelly Model** menu at the top of the file, under its generation's heading. The menu is grouped by generation, so leave the generation out of the option's label (`Shelly 1`, not `Shelly 1 Gen3`); the label is only shown in the menu. Don't add hidden `Supports*` fields: Indigo only applies their defaults when the settings dialog is saved, so set them in the model's `plugin_props()` (or a component's, or the `props` passed to `register_component`) instead.
+2. **Create the model class.** For a new generation of an existing family (for example a Shelly 1 Gen4), add a class to the family's file that subclasses its `_<Family>Base`, and override only what differs. For a variant of an existing BLU model (for example a ZB version), add a class to that model's file that subclasses it. Otherwise create a file starting from the closest existing model: `shelly/devices/mqtt/shelly_<model>.py` with a `ShellyMQTT` subclass for Wi-Fi/Ethernet devices, or `shelly/devices/blu/shelly_blu_<model>.py` with a `ShellyBLU` subclass for BLU devices. Every class sets `display_name` and `indigo_type_id`. Wi-Fi/Ethernet classes also set `generation` and `models`, the `model` values from `Shelly.GetDeviceInfo` for every hardware revision of the product (see [Model Variants](#model-variants)). List every component the device has in a `component_specs(cls, props)` classmethod (see [Declaring Components](#declaring-components)), and add any model-specific classmethods.
+3. **Add the device to `Devices.xml`.** The `id` is the Indigo device type ID (for example `shelly-plus-1`), and its `<Name>` must match `display_name`. Also add an `<Option>` for it to the **Shelly Model** menu at the top of the file, under its generation's heading. The menu is grouped by generation, so leave the generation out of the option's label (`Shelly 1`, not `Shelly 1 Gen3`); the label is only shown in the menu. Don't add hidden `Supports*` fields: Indigo only applies their defaults when the settings dialog is saved, so set them in the model's `plugin_props()` (or a component's, or the `props` of its `ComponentSpec`) instead.
 4. **Register the class** by adding it to `DEVICE_CLASSES` in `shelly/devices/catalog.py`. Tests check that `DEVICE_CLASSES` and the device types in `Devices.xml` match.
 5. **Add the model to the verification registry.** Add an entry to `Contents/Resources/verified_devices.json` with the model's `display_name` as `name`, and add the name to the model menu in [.github/ISSUE_TEMPLATE/device-verification.yml](../.github/ISSUE_TEMPLATE/device-verification.yml). Leave `verified_by` empty unless you've tested the model on a real device (see [Device Verification](#device-verification)). Then run `python3 scripts/device_verification.py --docs` to add the model to the Community Verifications table in [Supported Devices](supported-devices.md#community-verifications).
 6. **Add tests** in the matching `tests/` folder. At minimum, cover `display_name`, the plugin props, and any parsing or state logic. See `shelly/devices/blu/tests/test_shelly_blu_motion.py` for an example.
@@ -150,12 +150,30 @@ Each Shelly product gets its own Indigo device type, named the way Shelly names 
 
 A few Gen2 types already cover more than one product: the Plus Plug (US and IT), the Plus 1 and Plus 1 PM (with their Minis), and the Plus I4 (with the I4DC). Splitting them would mean migrating existing Indigo devices, so they stay as they are. Don't add new products to them.
 
+### Declaring Components
+
+A Wi-Fi/Ethernet model lists every component it has, in one list of `ComponentSpec`s returned by its `component_specs(cls, props)` classmethod. `props` are the main device's pluginProps, so a model can choose its components from its profile or settings (see `shelly_2_pm.py`). The plugin decides which Indigo device each component lives on:
+
+- **Own device:** a component class with a `device_type_id` (switch, input, light, cover, and so on) gets a grouped child device, found by the spec's `name` or created with it. `name` becomes the device's model, so it can't change once released. `props` are added to the child device's props, on top of the component's `plugin_props()`, and numbered components set `comp_id`.
+- **Main device:** any other component (System, WiFi, BLE, and so on) lives on the Shelly's own device.
+- **Companion:** a spec in another spec's `companions` lives on that component's device, and its `plugin_props()` are added to that device's props.
+
+```python
+ComponentSpec(Switch, name=f"Switch {n + 1}", comp_id=n, props=POWER_METERING_PROPS)
+```
+
+A component that measures power and energy uses `POWER_METERING_PROPS` from `shelly/devices/mqtt/base.py` as its `props`.
+
+Each family lists its system components (System, WiFi, BLE, and so on) itself, even though most families share them. That way a model's whole component list can be read in its own file and checked against the components on the device's page in Shelly's API docs. Use a class attribute like `power_metering` only to vary components between the models in one family file.
+
+Tests in `shelly/devices/mqtt/tests/test_component_specs.py` check every model's components, so add the new model's expected list there.
+
 ### Components Only Some Models Have
 
 When a new model adds a system component that the rest of its family doesn't have (for example, a Gen5 model with a new component), the registry and catalog don't change. Choose where to add the component based on which models have it:
 
-- **One model:** override `__init__` in that model's class, call `super().__init__(device_id)`, then add the component to `self.system_components`. The plugin calls `get_config()` and `get_status()` on every component after the device object is created, so a component added after `super().__init__()` is queried at startup like the others.
-- **A whole generation, across families:** add a mixin, such as `_Gen5`, whose `__init__` calls `super().__init__(device_id)` and then adds the component. List it before the family base (`class Shelly1Gen5(_Gen5, _Shelly1Base)`) so the family's components are registered first. Add a catalog test that every class of that generation subclasses the mixin.
+- **One model:** override `component_specs` in that model's class and add the component's spec to `super().component_specs(props)` (see `ShellyPlugUSGen4`). The plugin calls `get_config()` and `get_status()` on every component at startup.
+- **A whole generation, across families:** add a mixin, such as `_Gen5`, whose `component_specs` adds the component's spec to `super().component_specs(props)`. List it before the family base (`class Shelly1Gen5(_Gen5, _Shelly1Base)`) so the family's components are registered first. Add a catalog test that every class of that generation subclasses the mixin.
 - **Some models in several families:** add a class attribute on the family base, like `power_metering`, that defaults to `None` or `False` and adds the component when a model class sets it.
 - **Depends on the device's mode, firmware, or settings:** the class can't decide this, so the component must handle being absent. Treat the device's "method not found" error as "not present" instead of logging an RPC error, or check which components the device reports before adding it.
 

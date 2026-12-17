@@ -33,7 +33,9 @@ class TestNewGenerations:
     ):
         """Newer generations have the same switch and input as the Plus 1, so they reuse its setup"""
         assert issubclass(model_class, _Shelly1Base)
-        assert model_class.__init__ is ShellyPlus1.__init__
+        assert (
+            model_class.component_specs.__func__ is ShellyPlus1.component_specs.__func__
+        )
 
     def test_no_power_metering(
         self, model_class, display_name, type_id, generation, model
