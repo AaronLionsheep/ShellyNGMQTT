@@ -155,7 +155,7 @@ The battery-powered **Shelly Plus H&T** also has:
 | Energy | `accumEnergyTotal` | Switch, Light, Cover with power metering | Total energy used, in kWh |
 | Voltage | `voltage` | Switch, Light, Cover with power metering | Supply voltage |
 | Current | `current` | Switch, Light with power metering | Current draw in amps |
-| Power Factor | `power_factor` | Switch, Light with power metering | Power factor of the load |
+| Power Factor | `power_factor` | Switch with power metering | Power factor of the load |
 
 See [Supported Devices](supported-devices.md#gen2) for which models have power metering.
 
