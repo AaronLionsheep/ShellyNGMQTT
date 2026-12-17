@@ -6,7 +6,7 @@ class Ethernet(Component):
     The Ethernet component handles the ethernet interface of devices.
     """
 
-    component_type = "ethernet"
+    component_type = "eth"
     device_type_id = ""
 
     def __init__(self, shelly):
@@ -39,6 +39,19 @@ class Ethernet(Component):
         # TODO: set the config
         return
 
+    @staticmethod
+    def states_from_status(status) -> list:
+        """
+        Build the state updates for an Ethernet status.
+
+        :param status: The status of the component.
+        :return: The IP address state, or nothing when the status has no IP so it
+            doesn't blank the Wi-Fi IP address.
+        """
+        if status and status.get("ip"):
+            return [{"key": "ip-address", "value": status["ip"]}]
+        return []
+
     def get_status(self):
         """
         The status of the Ethernet component contains the IP address which can
@@ -64,7 +77,5 @@ class Ethernet(Component):
             self.log_rpc_error("read status", error)
             return
 
-        if status and status.get("ip", None):
-            self.shelly.device.updateStatesOnServer(
-                [{"key": "ip-address", "value": status.get("ip_address", None)}]
-            )
+        if states := self.states_from_status(status):
+            self.shelly.device.updateStatesOnServer(states)

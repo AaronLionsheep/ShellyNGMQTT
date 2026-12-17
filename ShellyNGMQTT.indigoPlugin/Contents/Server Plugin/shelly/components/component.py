@@ -28,6 +28,7 @@ class Component:
     """
 
     component_type = None
+    """Shelly's component type, such as "switch" or "eth": the part before the colon in a component key like "switch:0". Status notifications and events are routed by it."""
     reset_counters_namespace = None
     """The RPC namespace with a ResetCounters method, such as "Switch", for components with an energy counter."""
     device_type_id = None
