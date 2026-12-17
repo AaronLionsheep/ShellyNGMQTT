@@ -229,6 +229,7 @@ class Switch(Component):
             )
 
         self.device.updateStatesOnServer(updated_states)
+        self.update_error_state(status)
 
     def set(self, on, toggle_after=None):
         """

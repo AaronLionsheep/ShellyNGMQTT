@@ -109,12 +109,6 @@ class Cover(Component):
                 }
             )
 
-        # A partial status only has errors when they change ([] once cleared).
-        # A full status (it has an id) leaves errors out when there are none.
-        if "errors" in status or "id" in status:
-            errors = status.get("errors") or []
-            self.device.setErrorStateOnServer(", ".join(errors) or None)
-
         apower = status.get("apower", None)
         if apower is not None and "curEnergyLevel" in self.device.states:
             updated_states.append(
@@ -146,6 +140,7 @@ class Cover(Component):
 
         if updated_states:
             self.device.updateStatesOnServer(updated_states)
+        self.update_error_state(status)
 
     def handle_notify_status(self, status):
         self.process_status(status)

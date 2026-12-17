@@ -195,3 +195,4 @@ class Temperature(Component):
         unit = self.device.pluginProps.get("unit", "F")
         self.device.updateStatesOnServer(self.states_from_status(status, unit))
         self.update_state_image()
+        self.update_error_state(status)
