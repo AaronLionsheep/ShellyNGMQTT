@@ -88,6 +88,8 @@ class Plugin(indigo.PluginBase):
         self.message_types = []
         self.message_queue = Queue()
         self.mqtt_plugin = indigo.server.getPlugin("com.flyingdiver.indigoplugin.mqtt")
+        self.mqtt_plugin_enabled = True
+        """Whether MQTT Connector was enabled the last time it was checked"""
 
         # {
         #   <brokerId>: {
@@ -136,8 +138,20 @@ class Plugin(indigo.PluginBase):
 
         try:
             while True:
-                if not self.mqtt_plugin.isEnabled():
-                    self.logger.error("MQTT Connector plugin not enabled, aborting.")
+                enabled = self.mqtt_plugin.isEnabled()
+                if enabled != self.mqtt_plugin_enabled:
+                    self.mqtt_plugin_enabled = enabled
+                    if enabled:
+                        self.logger.info(
+                            "MQTT Connector plugin is enabled, resuming message processing."
+                        )
+                    else:
+                        self.logger.error(
+                            "MQTT Connector plugin is not installed or not enabled, "
+                            "so messages from Shelly devices aren't being processed. "
+                            "Install or enable it to continue."
+                        )
+                if not enabled:
                     self.sleep(60)
                 else:
                     self.process_messages()
