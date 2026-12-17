@@ -120,16 +120,16 @@ class Humidity(Component):
             the values that changed, so a reading that is missing or null is left alone.
         :return: The states to update.
         """
-        if (humidity := status.get("rh")) is None:
-            return []
-        return [
-            {
+        states = []
+        if (humidity := status.get("rh")) is not None:
+            states.append({
                 "key": "sensorValue",
                 "value": humidity,
                 "uiValue": f"{humidity}%",
                 "decimalPlaces": 1,
-            }
-        ]
+            })
+        
+        return states
 
     def process_status(self, status, error=None):
         """

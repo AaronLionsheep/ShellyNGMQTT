@@ -142,25 +142,34 @@ class Temperature(Component):
         :return: The states to update.
         """
         states = []
-        for key, field, symbol in (
-            ("temperature_c", "tC", "C"),
-            ("temperature_f", "tF", "F"),
-        ):
-            if (value := status.get(field)) is None:
-                continue
-            ui_value = f"{value} °{symbol}"
-            states.append(
-                {"key": key, "value": value, "uiValue": ui_value, "decimalPlaces": 1}
-            )
-            if unit == symbol:
-                states.append(
-                    {
-                        "key": "sensorValue",
-                        "value": value,
-                        "uiValue": ui_value,
-                        "decimalPlaces": 1,
-                    }
-                )
+        temp_f = status.get("tF")
+        temp_c = status.get("tC")
+        temp_sensor = {"F": temp_f, "C": temp_c}.get(unit)
+
+        if temp_f is not None:
+            states.append({
+                "key": "temperature_f",
+                "value": temp_f,
+                "uiValue": f"{temp_f} °F",
+                "decimalPlaces": 1
+            })
+            
+        if temp_c is not None:
+            states.append({
+                "key": "temperature_c",
+                "value": temp_c,
+                "uiValue": f"{temp_c} °C",
+                "decimalPlaces": 1
+            })
+            
+        if temp_sensor is not None:
+            states.append({
+                "key": "sensorValue",
+                "value": temp_sensor,
+                "uiValue": f"{temp_sensor} °{unit}",
+                "decimalPlaces": 1
+            })
+            
         return states
 
     def process_status(self, status, error=None):

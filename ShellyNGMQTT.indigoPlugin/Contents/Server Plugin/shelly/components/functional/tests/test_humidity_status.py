@@ -15,7 +15,14 @@ class TestStatesFromStatus:
 
     def test_zero_humidity(self):
         """Zero is a real reading, not a missing one"""
-        assert Humidity.states_from_status({"rh": 0})[0]["value"] == 0
+        assert Humidity.states_from_status({"rh": 0}) == [
+            {
+                "key": "sensorValue",
+                "value": 0,
+                "uiValue": "0%",
+                "decimalPlaces": 1,
+            }
+        ]
 
     def test_partial_status(self):
         """A status without rh leaves the sensor value alone"""

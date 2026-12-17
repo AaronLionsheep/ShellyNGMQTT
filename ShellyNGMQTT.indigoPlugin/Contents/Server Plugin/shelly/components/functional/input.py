@@ -109,9 +109,11 @@ class Input(Component):
         :return: The states to update. A missing state is left alone, and so is a null
             one, which is what an input in button mode reports.
         """
-        if (state := status.get("state")) is None:
-            return []
-        return [{"key": "onOffState", "value": state}]
+        states = []
+        if (state := status.get("state")) is not None:
+            states.append({"key": "onOffState", "value": state})
+            
+        return states
 
     def process_status(self, status, error=None):
         """
