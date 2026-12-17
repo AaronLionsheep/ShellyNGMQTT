@@ -6,3 +6,4 @@ addopts = [
     "--cov=scripts",
     "--cov-report=term-missing"
 ]
+indigo_plugin = "ShellyNGMQTT.indigoPlugin"
