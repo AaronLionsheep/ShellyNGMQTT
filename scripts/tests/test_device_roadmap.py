@@ -120,13 +120,22 @@ def test_status(refs, ignored, states, expected):
     assert Device(PATH, "Shelly 1 Gen3", refs, ignored).status(states) == expected
 
 
-def test_line_round_trip():
+TRACKED = Device(PATH, "Shelly 1 Gen3", [213, 223], False, "Waiting on data")
+
+
+@pytest.mark.parametrize(
+    "device, status",
+    [
+        (TRACKED, UNTRACKED),
+        (TRACKED, IN_PROGRESS),
+        (TRACKED, SUPPORTED),
+        (Device(PATH, "Shelly 1 Gen3", [], True, "Not planned"), IGNORED),
+    ],
+    ids=["untracked", "in-progress", "supported", "ignored"],
+)
+def test_line_round_trip(device, status):
     """Each status's line reads back as the same device"""
-    device = Device(PATH, "Shelly 1 Gen3", [213, 223], False, "Waiting on data")
-    for status in (UNTRACKED, IN_PROGRESS, SUPPORTED):
-        assert Device.from_line(device.line(status, True)) == device
-    ignored = Device(PATH, "Shelly 1 Gen3", [], True, "Not planned")
-    assert Device.from_line(ignored.line(IGNORED, True)) == ignored
+    assert Device.from_line(device.line(status, True)) == device
 
 
 def test_line_checkbox_per_status():

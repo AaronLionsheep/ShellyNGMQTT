@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+import pytest
 from shelly.devices.base import verified_devices
 from shelly.devices.catalog import DEVICE_CLASSES
 
@@ -17,25 +18,26 @@ def test_every_model_in_registry():
     assert set(verified_devices) == {cls.indigo_type_id for cls in DEVICE_CLASSES}
 
 
-def test_registry_names_match_display_names():
+@pytest.mark.parametrize("cls", DEVICE_CLASSES, ids=lambda cls: cls.__name__)
+def test_registry_names_match_display_names(cls):
     """The verification workflow finds models by display name, so the names must match"""
-    for cls in DEVICE_CLASSES:
-        assert verified_devices[cls.indigo_type_id]["name"] == cls.display_name, cls
+    assert verified_devices[cls.indigo_type_id]["name"] == cls.display_name
 
 
-def test_registry_entries_have_all_fields():
+@pytest.mark.parametrize("type_id", verified_devices)
+def test_registry_entries_have_all_fields(type_id):
     """Every verification records the same fields, so the registry stays consistent"""
-    for type_id, model in verified_devices.items():
-        assert set(model) == {"name", "verified_by"}, type_id
-        for entry in model["verified_by"]:
-            assert set(entry) == {
-                "github_username",
-                "indigo_username",
-                "anonymous",
-                "firmware",
-                "plugin_version",
-                "issue",
-            }, type_id
+    model = verified_devices[type_id]
+    assert set(model) == {"name", "verified_by"}
+    for entry in model["verified_by"]:
+        assert set(entry) == {
+            "github_username",
+            "indigo_username",
+            "anonymous",
+            "firmware",
+            "plugin_version",
+            "issue",
+        }
 
 
 def test_issue_form_lists_every_model():
