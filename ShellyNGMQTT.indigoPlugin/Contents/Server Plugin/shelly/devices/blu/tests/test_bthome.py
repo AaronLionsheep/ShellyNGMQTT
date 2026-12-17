@@ -19,6 +19,7 @@ class TestBTHomeMeasTypes:
         ],
     )
     def test_device_info_meas_types(self, object_id, data_length, data_format):
+        """The backported device information objects have the lengths and formats the parser expects"""
         meas_type = BTHOME_MEAS_TYPES[object_id]
         assert meas_type.data_length == data_length
         assert meas_type.data_format == data_format
@@ -32,11 +33,13 @@ class TestBTHomeMeasTypes:
 
 class TestBTHomeDeviceInfo:
     def test_defaults(self):
+        """Fields default to None so payloads without device information report nothing"""
         info = BTHomeDeviceInfo()
         assert info.device_type_id is None
         assert info.firmware_version is None
 
     def test_frozen(self):
+        """Parsed device information can't be changed after it is read from a packet"""
         info = BTHomeDeviceInfo()
         with pytest.raises(AttributeError):
             info.firmware_version = "1.0.0"  # pyright: ignore[reportAttributeAccessIssue]
@@ -62,6 +65,7 @@ class TestBTHomeDeviceInfo:
             assert parse("44f101020301f2040506").firmware_version == "1.3.2.1"
 
         def test_missing_firmware_version(self):
+            """Sensor-only payloads leave the firmware version unset instead of guessing one"""
             assert parse(SENSOR_PAYLOAD).firmware_version is None
 
     class TestDeviceTypeId:
@@ -81,18 +85,22 @@ class TestBTHomeDeviceInfo:
             assert parse(payload) == BTHomeDeviceInfo(device_type_id=expected)
 
         def test_first_device_type_id_is_used(self):
+            """The first device type id object wins when more than one is sent"""
             assert parse("44f00100f00200").device_type_id == 1
 
         def test_missing_device_type_id(self):
+            """Sensor-only payloads leave the device type id unset instead of guessing one"""
             assert parse(SENSOR_PAYLOAD).device_type_id is None
 
     class TestCombined:
         def test_device_type_id_and_firmware_version(self):
+            """Both device information objects are read from a payload that also has sensors"""
             assert parse(SENSOR_PAYLOAD + "f00100" + "f101020301") == BTHomeDeviceInfo(
                 device_type_id=1, firmware_version="1.3.2.1"
             )
 
         def test_all_device_information_objects(self):
+            """With both firmware version objects sent, the first one sets the version"""
             assert parse(
                 "44" + "f00900" + "f101020301" + "f2040506"
             ) == BTHomeDeviceInfo(device_type_id=9, firmware_version="1.3.2.1")
@@ -126,48 +134,58 @@ class TestBTHomeDeviceInfo:
             assert parse(device_info + "f00100f101020301") == BTHomeDeviceInfo()
 
         def test_empty_payload(self):
+            """An empty payload has no device information byte to read, so nothing is parsed"""
             assert parse("") == BTHomeDeviceInfo()
 
         def test_device_info_byte_only(self):
+            """A payload with no objects after the device information byte parses as empty"""
             assert parse("44") == BTHomeDeviceInfo()
 
     class TestObjectIdInData:
         """A device information object id within another object's data is not mistaken for an object"""
 
         def test_fixed_length_object_containing_firmware_version_id(self):
+            """A firmware version object id in a temperature value isn't read as a version"""
             # Temperature (0x45) with a value of f1 02
             assert parse("4445f102") == BTHomeDeviceInfo()
 
         def test_fixed_length_object_containing_device_type_id(self):
+            """A device type id object id in a temperature value isn't read as a type id"""
             # Temperature (0x45) with a value of f0 01
             assert parse("4445f001") == BTHomeDeviceInfo()
 
         def test_fixed_length_object_before_firmware(self):
+            """Skipping a fixed length object lands on the real firmware version object after it"""
             assert parse("4445f102" + "f2010203").firmware_version == "3.2.1"
 
         def test_multi_byte_object_hides_object_ids(self):
+            """Object ids inside consecutive objects' data are skipped along with that data"""
             # Packet id (0x00) of f1, then a temperature (0x45) of f2 f0
             assert parse("4400f145f2f0" + "f101020301") == BTHomeDeviceInfo(
                 firmware_version="1.3.2.1"
             )
 
         def test_device_info_object_hides_object_ids(self):
+            """Object ids inside a device type id's value are read as its value, not as objects"""
             # A device type id with a value containing the f1 and f2 object ids
             assert parse("44f0f1f2" + "f2010203") == BTHomeDeviceInfo(
                 device_type_id=0xF2F1, firmware_version="3.2.1"
             )
 
         def test_string_object(self):
+            """A string object's length prefix is used to skip an object id in its text"""
             # Text (0x53) with a length of 4 containing an f1 object
             assert parse("4453" + "04" + "f1010203") == BTHomeDeviceInfo()
 
         def test_string_object_before_firmware(self):
+            """Skipping a string object lands on the real firmware version object after it"""
             assert (
                 parse("4453" + "04" + "f1010203" + "f2040506").firmware_version
                 == "6.5.4"
             )
 
         def test_raw_object_before_device_info(self):
+            """A raw object's length prefix is used to skip a device type id in its data"""
             # Raw (0x54) with a length of 3 containing an f0 object
             payload = "4454" + "03" + "f00100" + "f00200" + "f101020301"
             assert parse(payload) == BTHomeDeviceInfo(
@@ -175,6 +193,7 @@ class TestBTHomeDeviceInfo:
             )
 
         def test_empty_string_object(self):
+            """A zero length string object is skipped without consuming the next object"""
             assert parse("4453" + "00" + "f2010203").firmware_version == "3.2.1"
 
     class TestMalformedPayload:
@@ -198,13 +217,16 @@ class TestBTHomeDeviceInfo:
             assert parse("44f00100" + "f10102") == BTHomeDeviceInfo(device_type_id=1)
 
         def test_truncated_object_before_device_information(self):
+            """A truncated object's remaining bytes aren't read as device information"""
             # Temperature (0x45) expects 2 bytes, leaving only 1 byte of an f2 object
             assert parse("4445f2") == BTHomeDeviceInfo()
 
         def test_string_object_missing_length(self):
+            """A string object cut off before its length prefix stops parsing without an error"""
             assert parse("4453") == BTHomeDeviceInfo()
 
         def test_string_object_length_exceeds_payload(self):
+            """A string object longer than the payload stops parsing instead of reading its text"""
             assert parse("4453" + "0a" + "f2010203") == BTHomeDeviceInfo()
 
         def test_unknown_object_before_device_information(self):

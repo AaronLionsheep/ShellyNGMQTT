@@ -6,6 +6,7 @@ from shelly.devices.blu.bthome import BTHomeDeviceInfo
 class TestBLERelayPacket:
     @pytest.mark.parametrize("address", ["b0:c7:de:04:1c:ff", "B0:C7:DE:04:1C:FF"])
     def test_from_mqtt_event(self, address):
+        """Relayed events are parsed with a lowercase address so devices match by address"""
         packet = BLERelayPacket.from_mqtt_event(
             relay_device_id=1,
             timestamp=0,
@@ -30,6 +31,7 @@ class TestBLERelayPacket:
         )
 
     def test_from_mqtt_event_converts_bthome_uuid(self):
+        """The short BTHome service id is expanded to the full UUID the parser looks up"""
         packet = BLERelayPacket.from_mqtt_event(
             relay_device_id=1,
             timestamp=0,
@@ -70,6 +72,7 @@ class TestBLERelayPacket:
         }
 
     def test_str(self):
+        """Service data is shown as hex so logged packets stay readable"""
         packet = BLERelayPacket.from_mqtt_event(
             relay_device_id=1,
             timestamp=0,
@@ -118,12 +121,15 @@ class TestBleData:
         )
 
     def test_address(self, data):
+        """The address comes from the relayed packet, since the payload doesn't include it"""
         assert data.address == "b0:c7:de:04:1c:ff"
 
     def test_rssi(self, data):
+        """The signal strength comes from the relayed packet, since the payload doesn't include it"""
         assert data.rssi == -77
 
     def test_device_info(self, data):
+        """The parsed device information is kept for updating the device's props"""
         assert data.device_info == BTHomeDeviceInfo(
             device_type_id=1, firmware_version="1.3.2.1"
         )
@@ -143,6 +149,7 @@ class TestShellyBLU:
         ],
     )
     def test_normalize_address(self, address):
+        """Case and surrounding whitespace are ignored so a typed address matches relayed packets"""
         assert ShellyBLU.normalize_address(address) == "b0:c7:de:04:1c:ff"
 
 

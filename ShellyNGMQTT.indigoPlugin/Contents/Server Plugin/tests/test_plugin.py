@@ -46,6 +46,7 @@ class TestGetPrefsConfigUiValues:
         {"ble-max-packet-age": "", "ble-max-event-age": "  "}
     )
     def test_blank_ble_ages_show_defaults(self, plugin):
+        """Blank BLE ages show the defaults, since blank isn't a usable age"""
         values_dict, _ = plugin.get_prefs_config_ui_values()
 
         assert values_dict["ble-max-packet-age"] == "60"
@@ -55,6 +56,7 @@ class TestGetPrefsConfigUiValues:
         {"ble-max-packet-age": "30", "ble-max-event-age": "1.5"}
     )
     def test_saved_ble_ages_kept(self, plugin):
+        """Saved BLE ages are shown as is, not replaced by the defaults"""
         values_dict, _ = plugin.get_prefs_config_ui_values()
 
         assert values_dict["ble-max-packet-age"] == "30"
@@ -62,6 +64,7 @@ class TestGetPrefsConfigUiValues:
 
     @pytest.mark.indigo_plugin_prefs({"log-level": "debug"})
     def test_other_prefs_kept(self, plugin):
+        """Filling in the BLE age defaults leaves the other saved preferences alone"""
         values_dict, _ = plugin.get_prefs_config_ui_values()
 
         assert values_dict["log-level"] == "debug"
@@ -82,6 +85,7 @@ class TestValidatePrefsConfigUi:
 
     @pytest.mark.parametrize("age", ["60", "3", "0.5", "1e3", " 5 "])
     def test_valid_ble_ages(self, plugin, age):
+        """Any positive number is accepted and saved as entered"""
         is_valid, values_dict, errors = self.validate(
             plugin, packet_age=age, event_age=age
         )
@@ -93,6 +97,7 @@ class TestValidatePrefsConfigUi:
 
     @pytest.mark.parametrize("age", ["", "   "])
     def test_blank_ble_ages_save_defaults(self, plugin, age):
+        """Clearing a BLE age saves its default instead of showing an error"""
         is_valid, values_dict, errors = self.validate(
             plugin, packet_age=age, event_age=age
         )
@@ -103,6 +108,7 @@ class TestValidatePrefsConfigUi:
         assert errors == {}
 
     def test_missing_ble_ages_save_defaults(self, plugin):
+        """Missing BLE ages save their defaults so the saved preferences are always complete"""
         is_valid, values_dict, errors = plugin.validate_prefs_config_ui(indigo.Dict())
 
         assert is_valid
@@ -112,6 +118,7 @@ class TestValidatePrefsConfigUi:
 
     @pytest.mark.parametrize("age", ["abc", "0", "-1", "-0.5", "nan", "1,5", "5s"])
     def test_invalid_packet_age(self, plugin, age):
+        """A packet age that isn't a positive number is rejected and left for the user to fix"""
         is_valid, values_dict, errors = self.validate(plugin, packet_age=age)
 
         assert not is_valid
@@ -120,6 +127,7 @@ class TestValidatePrefsConfigUi:
 
     @pytest.mark.parametrize("age", ["abc", "0", "-1", "-0.5", "nan", "1,5", "5s"])
     def test_invalid_event_age(self, plugin, age):
+        """An event age that isn't a positive number is rejected and left for the user to fix"""
         is_valid, values_dict, errors = self.validate(plugin, event_age=age)
 
         assert not is_valid
@@ -127,12 +135,14 @@ class TestValidatePrefsConfigUi:
         assert values_dict["ble-max-event-age"] == age
 
     def test_both_invalid(self, plugin):
+        """Both ages are checked so every invalid field is shown at once"""
         is_valid, _, errors = self.validate(plugin, packet_age="abc", event_age="0")
 
         assert not is_valid
         assert errors == {"ble-max-packet-age": ERROR, "ble-max-event-age": ERROR}
 
     def test_returns_values_dict(self, plugin):
+        """The dialog's own values dict is returned, so Indigo saves the filled in defaults"""
         values = indigo.Dict({"ble-max-packet-age": "60", "ble-max-event-age": "3"})
 
         _, values_dict, _ = plugin.validate_prefs_config_ui(values)
