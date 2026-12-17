@@ -40,6 +40,20 @@ class TestCatalog:
 
         assert device_types == DeviceRegistry(DEVICE_CLASSES).type_ids()
 
+    def test_templates_exist(self):
+        """Template paths must match a file's exact case, or they fail to load on case-sensitive disks"""
+        plugin_dir = DEVICES_XML.parent
+        templates = {
+            template.get("file")
+            for template in ET.parse(DEVICES_XML).getroot().iter("Template")
+        }
+        files = {
+            path.relative_to(plugin_dir).as_posix()
+            for path in (plugin_dir / "ConfigTemplates").glob("*.xml")
+        }
+
+        assert templates - files == set()
+
     def test_no_family_bases(self):
         """Family bases only share component setup and must never be offered as a model"""
         assert not [cls for cls in DEVICE_CLASSES if cls.__name__.startswith("_")]
