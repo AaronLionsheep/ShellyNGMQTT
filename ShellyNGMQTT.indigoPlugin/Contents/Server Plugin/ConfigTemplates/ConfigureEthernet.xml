@@ -34,4 +34,15 @@
     <Field id="ethernet-nameserver" type="textfield" visibleBindingId="ethernet-ipv4-mode" visibleBindingValue="static">
         <Label>Name Server:</Label>
     </Field>
+
+    <Field id="ethernet-config-write-sep" type="separator" visibleBindingId="settings-section" visibleBindingValue="ethernet"/>
+
+	<Field id="ethernet-config-write-help" type="label" fontColor="darkgray" visibleBindingId="settings-section" visibleBindingValue="ethernet">
+		<Label>Write the current configuration to the device for this section only. Saving or closing this dialog doesn't write anything, and settings that weren't written are replaced with the device's values. Press Tab after typing in a field before choosing another section, or the change is lost. Be mindful about empty fields and check the log for error messages. Changing Ethernet settings can disconnect the device, and it may need a restart to apply them.</Label>
+	</Field>
+
+	<Field id="ethernet-config-write" type="button" tooltip="Click this button to write the Ethernet configuration" visibleBindingId="settings-section" visibleBindingValue="ethernet">
+		<Title>Write Configuration</Title>
+		<CallbackMethod>write_ethernet_configuration</CallbackMethod>
+	</Field>
 </Template>

@@ -1,4 +1,6 @@
-from ..component import Component
+from typing import ClassVar
+
+from ..component import Component, ConfigField
 
 
 class Ethernet(Component):
@@ -8,6 +10,16 @@ class Ethernet(Component):
 
     component_type = "eth"
     device_type_id = ""
+    config_prop_prefix = "ethernet-"
+    config_section_name = "Ethernet"
+    config_fields: ClassVar[dict[str, ConfigField]] = {
+        "enable": ConfigField(bool),
+        "ipv4mode": ConfigField(prop="ethernet-ipv4-mode"),
+        "ip": ConfigField(nullable=True, prop="ethernet-ip-address"),
+        "netmask": ConfigField(nullable=True, prop="ethernet-network-mask"),
+        "gw": ConfigField(nullable=True, prop="ethernet-gateway"),
+        "nameserver": ConfigField(nullable=True),
+    }
 
     def __init__(self, shelly):
         """
@@ -22,22 +34,22 @@ class Ethernet(Component):
         """
         Get the configuration of the Ethernet.
 
-        :return: config
+        :return: None
         """
 
-        # TODO: get the config
-        return
+        self.shelly.publish_rpc("Eth.GetConfig", {}, callback=self.process_config)
 
     def set_config(self, config):
         """
         Set the configuration for the Ethernet.
 
-        :param config: An InputConfig object to upload to the device.
+        :param config: An Ethernet config to upload to the device.
         :return: None
         """
 
-        # TODO: set the config
-        return
+        self.shelly.publish_rpc(
+            "Eth.SetConfig", {"config": config}, callback=self.process_set_config
+        )
 
     @staticmethod
     def states_from_status(status) -> list:
