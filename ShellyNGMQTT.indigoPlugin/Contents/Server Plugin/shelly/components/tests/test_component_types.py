@@ -17,8 +17,8 @@ from shelly.components.system.script import Script
 from shelly.components.system.system import System
 from shelly.components.system.wifi import WiFi
 
-# Computed components have no Shelly component, so they have no key to check
-SHELLY_KEYS = [
+# Computed components have no Shelly component, so they have no type to check
+SHELLY_TYPES = [
     (Switch, "switch"),
     (Light, "light"),
     (Cover, "cover"),
@@ -42,8 +42,10 @@ SHELLY_KEYS = [
 
 
 @pytest.mark.parametrize(
-    ("component_class", "key"), SHELLY_KEYS, ids=lambda v: getattr(v, "__name__", v)
+    ("component_class", "shelly_type"),
+    SHELLY_TYPES,
+    ids=lambda v: getattr(v, "__name__", v),
 )
-def test_component_type_is_shelly_key(component_class, key):
-    """Status notifications are routed by Shelly's component key, so a mismatched component_type silently drops them"""
-    assert component_class.component_type == key
+def test_component_type_is_shelly_type(component_class, shelly_type):
+    """Status notifications are routed by Shelly's component type, so a mismatched component_type silently drops them"""
+    assert component_class.component_type == shelly_type
