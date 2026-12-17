@@ -129,3 +129,4 @@ class Input(Component):
             return
 
         self.device.updateStatesOnServer(self.states_from_status(status))
+        self.update_error_state(status)

@@ -159,6 +159,8 @@ The battery-powered **Shelly Plus H&T** also has:
 
 See [Supported Devices](supported-devices.md#gen2) for which models have power metering.
 
+When a Shelly reports an error on a component, such as `overvoltage` on a switch or `out_of_range` on a temperature sensor, its Indigo device shows the error, and the error clears when the Shelly reports it's gone. A Shelly often refuses commands while an error is present, so check the device for one when it won't turn on.
+
 ### BLU Devices
 
 Every BLU device has:

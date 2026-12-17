@@ -528,3 +528,38 @@ class TestNumberFromProp:
     def test_not_a_number(self):
         """Text that isn't a number is kept as typed, so invalid_numbers can stop the write"""
         assert Component.number_from_prop(" abc ") == "abc"
+
+
+class TestErrorsFromStatus:
+    @pytest.mark.parametrize(
+        "status",
+        [
+            {"id": 0, "output": False, "errors": ["overvoltage"]},
+            {"output": False, "errors": ["overvoltage"]},
+        ],
+    )
+    def test_errors(self, status):
+        """Errors in a full or partial status are returned so the device shows them"""
+        assert Component.errors_from_status(status) == ["overvoltage"]
+
+    def test_several_errors(self):
+        """Every reported error is kept, in the device's order"""
+        status = {"id": 0, "errors": ["overtemp", "overpower"]}
+        assert Component.errors_from_status(status) == ["overtemp", "overpower"]
+
+    def test_full_status_without_errors(self):
+        """A full status leaves errors out when there are none, so it clears them"""
+        assert Component.errors_from_status({"id": 0, "output": True}) == []
+
+    def test_errors_cleared(self):
+        """A partial status sends an empty list once errors clear, so it clears them"""
+        assert Component.errors_from_status({"errors": []}) == []
+
+    def test_null_errors(self):
+        """A null errors value means no errors instead of failing to join"""
+        assert Component.errors_from_status({"errors": None}) == []
+
+    @pytest.mark.parametrize("status", [{"apower": 0.0}, {}])
+    def test_partial_status_without_errors(self, status):
+        """A partial status without errors says nothing, so the error state is left alone"""
+        assert Component.errors_from_status(status) is None

@@ -207,3 +207,4 @@ class PM1(Component):
 
         self.device.updateStatesOnServer(updated_states)
         self.update_state_image()
+        self.update_error_state(status)

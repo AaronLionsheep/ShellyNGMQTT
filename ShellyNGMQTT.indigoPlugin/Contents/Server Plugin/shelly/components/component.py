@@ -359,6 +359,8 @@ class Component:
         self.reported_config_keys = frozenset()
         # The settings last sent by write_config, for process_set_config to log
         self.written_config = {}
+        # The errors from the last status that reported them, for update_error_state
+        self.reported_errors = []
 
     @property
     def device(self):
@@ -547,6 +549,39 @@ class Component:
         """
 
         raise NotImplementedError("No default implementation for process_status")
+
+    @staticmethod
+    def errors_from_status(status):
+        """
+        Read the errors in a component's status.
+
+        A partial status only has errors when they change ([] once cleared). A full
+        status (it has an id) leaves them out when there are none.
+
+        :param status: A full or partial status.
+        :return: The errors, or None when the status doesn't say.
+        """
+        if "errors" in status or "id" in status:
+            return status.get("errors") or []
+        return None
+
+    def update_error_state(self, status):
+        """
+        Show the errors in a status as the Indigo device's error state.
+
+        Call it after the status's states are saved, because Indigo clears the error
+        state when states are updated. Known errors are set again after a status that
+        doesn't mention them for the same reason.
+
+        :param status: A full or partial status.
+        :return: None
+        """
+        errors = self.errors_from_status(status)
+        if errors is not None:
+            self.reported_errors = errors
+        elif not self.reported_errors:
+            return
+        self.device.setErrorStateOnServer(", ".join(self.reported_errors) or None)
 
     def get_config(self):
         """
