@@ -6,8 +6,8 @@ class TestStatesFromStatus:
         """A full status updates both readings and shows Fahrenheit as the sensor value"""
         states = Temperature.states_from_status({"id": 0, "tC": 20.0, "tF": 68.0}, "F")
         assert [s["key"] for s in states] == [
-            "temperature_c",
             "temperature_f",
+            "temperature_c",
             "sensorValue",
         ]
         assert states[-1]["value"] == 68.0

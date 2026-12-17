@@ -122,13 +122,15 @@ class Humidity(Component):
         """
         states = []
         if (humidity := status.get("rh")) is not None:
-            states.append({
-                "key": "sensorValue",
-                "value": humidity,
-                "uiValue": f"{humidity}%",
-                "decimalPlaces": 1,
-            })
-        
+            states.append(
+                {
+                    "key": "sensorValue",
+                    "value": humidity,
+                    "uiValue": f"{humidity}%",
+                    "decimalPlaces": 1,
+                }
+            )
+
         return states
 
     def process_status(self, status, error=None):

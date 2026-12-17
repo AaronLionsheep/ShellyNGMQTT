@@ -147,29 +147,35 @@ class Temperature(Component):
         temp_sensor = {"F": temp_f, "C": temp_c}.get(unit)
 
         if temp_f is not None:
-            states.append({
-                "key": "temperature_f",
-                "value": temp_f,
-                "uiValue": f"{temp_f} °F",
-                "decimalPlaces": 1
-            })
-            
+            states.append(
+                {
+                    "key": "temperature_f",
+                    "value": temp_f,
+                    "uiValue": f"{temp_f} °F",
+                    "decimalPlaces": 1,
+                }
+            )
+
         if temp_c is not None:
-            states.append({
-                "key": "temperature_c",
-                "value": temp_c,
-                "uiValue": f"{temp_c} °C",
-                "decimalPlaces": 1
-            })
-            
+            states.append(
+                {
+                    "key": "temperature_c",
+                    "value": temp_c,
+                    "uiValue": f"{temp_c} °C",
+                    "decimalPlaces": 1,
+                }
+            )
+
         if temp_sensor is not None:
-            states.append({
-                "key": "sensorValue",
-                "value": temp_sensor,
-                "uiValue": f"{temp_sensor} °{unit}",
-                "decimalPlaces": 1
-            })
-            
+            states.append(
+                {
+                    "key": "sensorValue",
+                    "value": temp_sensor,
+                    "uiValue": f"{temp_sensor} °{unit}",
+                    "decimalPlaces": 1,
+                }
+            )
+
         return states
 
     def process_status(self, status, error=None):

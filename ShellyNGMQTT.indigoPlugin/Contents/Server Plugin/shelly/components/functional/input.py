@@ -112,7 +112,7 @@ class Input(Component):
         states = []
         if (state := status.get("state")) is not None:
             states.append({"key": "onOffState", "value": state})
-            
+
         return states
 
     def process_status(self, status, error=None):
