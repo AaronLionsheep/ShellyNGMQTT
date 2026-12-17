@@ -1301,14 +1301,16 @@ class Plugin(indigo.PluginBase):
         shelly = self.shellies.get(device_id, None)
         if not shelly:
             dev = indigo.devices.get(device_id, None) if device_id else None
-            self.logger.error(
-                f'Unable to run action "{action}": '
-                + (
-                    f'device "{dev.name}" is not started'
-                    if dev
-                    else "no started Shelly device is selected"
+            if dev:
+                self.logger.error(
+                    f"Unable to run action: {action}. "
+                    f"Device '{dev.name}' is not running!"
                 )
-            )
+            else:
+                self.logger.error(
+                    f"Unable to run action: {action}. "
+                    f"No running Shelly device was selected!"
+                )
             return
 
         # Handle individual actions
