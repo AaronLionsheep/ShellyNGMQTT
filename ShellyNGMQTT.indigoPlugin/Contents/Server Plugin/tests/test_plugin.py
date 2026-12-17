@@ -166,7 +166,7 @@ class TestInit:
         """No devices, triggers, or messages are tracked until devices start"""
         assert plugin.shellies == {}
         assert plugin.triggers == {}
-        assert plugin.message_types == []
+        assert plugin.message_type_devices == {}
         assert plugin.message_queue.empty()
         assert plugin.broker_device_topics == {}
         assert len(plugin.blu_address_devices) == 0
@@ -693,7 +693,7 @@ class TestMessageHandler:
 
     def test_subscribed_message_type_queued(self, plugin):
         """Notifications for a device's message type are queued for processing"""
-        plugin.message_types = ["shellies"]
+        plugin.message_type_devices = {"shellies": {1}}
         notification = self.notification("shellies")
 
         plugin.message_handler(notification)
@@ -703,7 +703,7 @@ class TestMessageHandler:
 
     def test_other_message_type_ignored(self, plugin):
         """Messages for other plugins' message types are not fetched"""
-        plugin.message_types = ["shellies"]
+        plugin.message_type_devices = {"shellies": {1}}
 
         plugin.message_handler(self.notification("other"))
 
@@ -717,7 +717,7 @@ class TestMessageHandler:
 
     def test_messages_queued_in_order(self, plugin):
         """Messages are processed in the order the broker received them"""
-        plugin.message_types = ["shellies", "shellies-2"]
+        plugin.message_type_devices = {"shellies": {1}, "shellies-2": {2}}
         first = self.notification("shellies")
         second = self.notification("shellies-2")
         third = self.notification("shellies")
@@ -1061,3 +1061,33 @@ class TestMissingMessageTypeError:
         assert plugin_module.missing_message_type_error([("a", "a")]) == (
             "You must specify the message type for the device!"
         )
+
+
+class TestUnregisterMqttDevice:
+    def test_removes_device_everywhere(self, plugin):
+        """The device is found on every broker and message type, so stale props can't leave routes behind"""
+        plugin.broker_device_topics = {5: {"a/#": [1]}, 6: {"b/#": [1]}}
+        plugin.message_type_devices = {"old-type": {1}, "new-type": {1}}
+        plugin.unregister_mqtt_device(1)
+        assert plugin.broker_device_topics == {}
+        assert plugin.message_type_devices == {}
+
+    def test_shared_message_type_stays(self, plugin):
+        """A message type with two devices stays handled when only one of them stops"""
+        plugin.message_type_devices = {"shelly": {1, 2}}
+        plugin.unregister_mqtt_device(1)
+        assert plugin.message_type_devices == {"shelly": {2}}
+
+    def test_shared_topic_stays(self, plugin):
+        """A topic with two devices keeps routing to the other one when only one stops"""
+        plugin.broker_device_topics = {5: {"a/#": [1, 2], "b/#": [1]}}
+        plugin.unregister_mqtt_device(1)
+        assert plugin.broker_device_topics == {5: {"a/#": [2]}}
+
+    def test_unknown_device_removes_nothing(self, plugin):
+        """A device that stopped early in start never registered, so stopping it changes nothing"""
+        plugin.broker_device_topics = {5: {"a/#": [1]}}
+        plugin.message_type_devices = {"shelly": {1}}
+        plugin.unregister_mqtt_device(2)
+        assert plugin.broker_device_topics == {5: {"a/#": [1]}}
+        assert plugin.message_type_devices == {"shelly": {1}}
