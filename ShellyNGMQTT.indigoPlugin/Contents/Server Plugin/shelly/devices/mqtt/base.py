@@ -24,7 +24,6 @@ class ShellyMQTT(Shelly):
         self.functional_components = []
         self.system_components = {}
         self.rpc_callbacks = {}
-        self.notify_full_status = False  # whether the status being handled is full
         self._detected_profile = None  # the profile the Shelly last announced
 
     @property
@@ -261,9 +260,6 @@ class ShellyMQTT(Shelly):
             params = rpc.get("params", {})
 
             if method in ("NotifyStatus", "NotifyFullStatus"):
-                # A NotifyStatus only carries changed fields; components that
-                # can't treat a missing field as cleared check this
-                self.notify_full_status = method == "NotifyFullStatus"
                 for component in params:
                     # Ignore the timestamp since it is not a component
                     if component == "ts":
