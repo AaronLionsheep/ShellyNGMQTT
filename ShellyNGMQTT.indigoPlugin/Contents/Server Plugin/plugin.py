@@ -1299,11 +1299,22 @@ class Plugin(indigo.PluginBase):
         if device_id:
             try:
                 device_id = int(device_id)
-            except TypeError:
+            except (TypeError, ValueError):
                 device_id = None
         shelly = self.shellies.get(device_id, None)
         if not shelly:
-            raise ValueError(f"No shelly object found for device id {device_id}")
+            dev = indigo.devices.get(device_id, None) if device_id else None
+            if dev:
+                self.logger.error(
+                    f"Unable to run action: {action}. "
+                    f"Device '{dev.name}' is not running!"
+                )
+            else:
+                self.logger.error(
+                    f"Unable to run action: {action}. "
+                    f"No running Shelly device was selected!"
+                )
+            return
 
         # Handle individual actions
         if action == "Shelly.CheckForUpdate":
