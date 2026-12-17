@@ -67,6 +67,29 @@ class DevicePower(Component):
             "DevicePower.GetStatus", params, callback=self.process_status
         )
 
+    @staticmethod
+    def states_from_status(status) -> list:
+        """
+        Build the state updates for a DevicePower status.
+
+        :param status: The status of the component. A status notification only has
+            the values that changed, so a value that is missing or null is left alone.
+        :return: The states to update.
+        """
+        states = []
+        battery = status.get("battery") or {}
+        if (voltage := battery.get("V")) is not None:
+            states.append(
+                {"key": "battery-voltage", "value": voltage, "uiValue": f"{voltage} V"}
+            )
+        if (level := battery.get("percent")) is not None:
+            states.append(
+                {"key": "batteryLevel", "value": level, "uiValue": f"{level}%"}
+            )
+        if (present := (status.get("external") or {}).get("present")) is not None:
+            states.append({"key": "external-power", "value": present})
+        return states
+
     def process_status(self, status, error=None):
         """
         A method that processes the status of the input.
@@ -80,19 +103,5 @@ class DevicePower(Component):
             self.log_rpc_error("read status", error)
             return
 
-        voltage = status.get("battery", {}).get("V", None)
-        level = status.get("battery", {}).get("percent", None)
-        external = status.get("external", {}).get("present", False)
-
-        self.shelly.device.updateStatesOnServer(
-            [
-                {
-                    "key": "battery-voltage",
-                    "value": voltage,
-                    "uiValue": f"{voltage} V",
-                },
-                {"key": "batteryLevel", "value": level, "uiValue": f"{level}%"},
-                {"key": "external-power", "value": external},
-            ]
-        )
+        self.shelly.device.updateStatesOnServer(self.states_from_status(status))
         self.shelly.update_state_image()
