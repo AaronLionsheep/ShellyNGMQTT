@@ -225,7 +225,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -274,7 +274,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -323,7 +323,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -372,7 +372,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -421,7 +421,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -470,7 +470,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -519,7 +519,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -568,7 +568,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -617,7 +617,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -666,7 +666,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -715,7 +715,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -764,7 +764,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -813,7 +813,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -862,7 +862,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -911,7 +911,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -960,7 +960,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1009,7 +1009,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1058,7 +1058,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1107,7 +1107,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1156,7 +1156,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1205,7 +1205,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1254,7 +1254,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1302,7 +1302,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1350,7 +1350,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1398,7 +1398,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1447,7 +1447,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1496,7 +1496,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1546,7 +1546,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1596,7 +1596,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1646,7 +1646,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1698,7 +1698,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1749,7 +1749,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1803,7 +1803,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1857,7 +1857,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -1910,7 +1910,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -1963,7 +1963,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2016,7 +2016,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2069,7 +2069,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2121,7 +2121,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2170,7 +2170,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2220,7 +2220,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2273,7 +2273,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2326,7 +2326,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2378,7 +2378,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2429,7 +2429,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2483,7 +2483,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2537,7 +2537,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2589,7 +2589,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- BLE -->
 			<Template file="ConfigTemplates/ConfigureBLE.xml"/>
@@ -2639,7 +2639,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2692,7 +2692,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
@@ -2745,7 +2745,7 @@
 			<Template file="ConfigTemplates/ConfigureSystem.xml"/>
 
 			<!-- WiFi -->
-			<Template file="ConfigTemplates/ConfigureWifi.xml"/>
+			<Template file="ConfigTemplates/ConfigureWiFi.xml"/>
 
 			<!-- Ethernet -->
 			<Template file="ConfigTemplates/ConfigureEthernet.xml"/>
