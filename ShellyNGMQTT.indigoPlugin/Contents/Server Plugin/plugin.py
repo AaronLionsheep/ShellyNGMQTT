@@ -825,6 +825,8 @@ class Plugin(indigo.PluginBase):
                 | "double-push"
                 | "triple-push"
                 | "long-push"
+                | "long-double-push"
+                | "long-triple-push"
                 | "hold-push"
             ):
                 if not values_dict.get("device-id"):

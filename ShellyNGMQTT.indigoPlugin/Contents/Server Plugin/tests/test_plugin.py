@@ -1,4 +1,6 @@
 import logging
+import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import ClassVar
 
 import indigo  # pyright: ignore[reportMissingModuleSource]
@@ -9,6 +11,7 @@ from shelly.components.system.ble import BLE
 from shelly.components.system.wifi import WiFi
 from shelly.devices.mqtt.base import ShellyMQTT
 
+EVENTS_XML = Path(__file__).resolve().parents[1] / "Events.xml"
 ERROR = "Must be a positive number of seconds."
 DEVICE_ERROR = "You must select a device."
 BUTTON_ERROR = "You must select a button."
@@ -24,7 +27,15 @@ DEVICE_EVENTS = [
     "sleep",
     "scheduled-restart",
 ]
-BUTTON_EVENTS = ["single-push", "double-push", "triple-push", "long-push", "hold-push"]
+BUTTON_EVENTS = [
+    "single-push",
+    "double-push",
+    "triple-push",
+    "long-push",
+    "long-double-push",
+    "long-triple-push",
+    "hold-push",
+]
 
 LOG_LEVELS = [
     ("debug", logging.DEBUG),
@@ -313,6 +324,23 @@ class TestValidateEventConfigUi:
 
         assert not is_valid
         assert errors == {"device-id": DEVICE_ERROR, "button-id": BUTTON_ERROR}
+
+    def test_events_xml_required_fields_are_validated(self, plugin):
+        """Every event that asks for a device or button in Events.xml must require it, so a new event can't be missed"""
+        for event in ET.parse(EVENTS_XML).getroot().iter("Event"):
+            field_ids = {field.get("id") for field in event.iter("Field")}
+            expected = {}
+            if "device-id" in field_ids:
+                expected["device-id"] = DEVICE_ERROR
+            if "button-id" in field_ids:
+                expected["button-id"] = BUTTON_ERROR
+
+            is_valid, _, errors = plugin.validate_event_config_ui(
+                indigo.Dict(), event.get("id"), 0
+            )
+
+            assert dict(errors) == expected, event.get("id")
+            assert is_valid == (not expected), event.get("id")
 
     def test_unknown_event_is_valid(self, plugin):
         """Events without required fields are saved as entered"""
