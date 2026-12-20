@@ -2,6 +2,7 @@ import indigo  # pyright: ignore[reportMissingImports, reportMissingModuleSource
 
 from ...components.functional.humidity import Humidity
 from ...components.functional.temperature import Temperature
+from ...components.spec import ComponentSpec
 from ...components.system.ble import BLE
 from ...components.system.device_power import DevicePower
 from ...components.system.ht_ui import HT_UI
@@ -22,26 +23,20 @@ class _ShellyHTBase(ShellyMQTT):
         props.update(SupportsStatusRequest=False, SupportsBatteryLevel=True)
         return props
 
-    def __init__(self, device_id):
-        super().__init__(device_id)
-
-        self.system_components = {
-            "system": System(self),
-            "wifi": WiFi(self),
-            "ble": BLE(self),
-            "mqtt": MQTT(self),
-            "devicepower": DevicePower(self),
-            "ht-ui": HT_UI(self),
-        }
-
+    @classmethod
+    def component_specs(cls, props):
         # The H&T sleeps between readings, so status requests would never be answered
         sleeping_props = {"SupportsStatusRequest": False}
-        self.temperature = self.register_component(
-            Temperature, "Temperature", comp_id=0, props=sleeping_props
-        )
-        self.humidity = self.register_component(
-            Humidity, "Humidity", comp_id=0, props=sleeping_props
-        )
+        return [
+            ComponentSpec(System),
+            ComponentSpec(WiFi),
+            ComponentSpec(BLE),
+            ComponentSpec(MQTT),
+            ComponentSpec(DevicePower),
+            ComponentSpec(HT_UI),
+            ComponentSpec(Temperature, name="Temperature", props=sleeping_props),
+            ComponentSpec(Humidity, name="Humidity", props=sleeping_props),
+        ]
 
     def get_device_state_list(self):
         """
