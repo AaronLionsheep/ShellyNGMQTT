@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.7.0](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.6.2...v1.7.0) (2026-12-21)
+
+
+### Features
+
+* add LED color control for plugs ([#355](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/355)) ([b0f9ef8](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/b0f9ef836c00b57d874529bdcdd013cb0c939742))
+* add NTP server to system settings ([#358](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/358)) ([3017c75](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3017c75a8ce5787e599e9717f3369c1e638b846c))
+* add plug LED and button settings ([#351](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/351)) ([26722fd](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/26722fd149645a609321c31962141296949c02d5))
+* choose message type from a menu ([#356](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/356)) ([5299f61](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/5299f61417679a2015164550f18ed28c01920c85))
+* **component:** add illuminance component ([#350](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/350)) ([dc9c962](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/dc9c9621a05e1cc45d3ce820bebe3dfa8fac06df))
+* **device:** add Shelly Outdoor Plug S Gen3 ([3be841d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3be841dbbc82055d7fac09f40a69a79373ab9695))
+* **device:** add Shelly Plug CN Gen3 ([3be841d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3be841dbbc82055d7fac09f40a69a79373ab9695))
+* **device:** add Shelly Plug M Gen3 ([3be841d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3be841dbbc82055d7fac09f40a69a79373ab9695))
+* **device:** add Shelly Plug PM Gen3 ([1910697](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/191069719011b2004cfbfd5127c739290f3ee132))
+* **device:** add Shelly Plug S Gen3 ([3be841d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/3be841dbbc82055d7fac09f40a69a79373ab9695))
+* **device:** add Shelly Plug US Gen4 ([03c9c93](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/03c9c937059b7044221f86253c9866607af164e0))
+* support Indigo's energy reset action ([#359](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/359)) ([6f0f716](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/6f0f7168122b5288a96fe82f86af5999bb7ea9df))
+
+
+### Bug Fixes
+
+* keep cover errors on partial status updates ([#423](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/423)) ([8eb2266](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/8eb226645b2edb99e5195bdbc2527acfbdc33839))
+* let newly added Shelly H&T devices start and report temperature ([#374](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/374)) ([648bfbd](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/648bfbdf1f9bbcb102016749eab1cf417beead51))
+* load Wi-Fi settings template on case-sensitive disks ([#434](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/434)) ([a93cf10](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a93cf10d6c927579b2f7dd919496af2c408ea205))
+* log an error when a firmware update action has no started device ([#426](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/426)) ([6143860](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/614386038b2e54c4fb42f2411f08b3fae4bbdebe))
+* properly cleanup data structures when stopping device ([#417](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/417)) ([654818e](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/654818eba2c15cf35bc2f5f16b69bb03bca7f273))
+* read and write Ethernet settings on Pro devices ([#422](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/422)) ([a2e0d26](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a2e0d268075d896828f0c30f2999a4eee4772eb4))
+* record the Ethernet IP address of Pro devices ([#421](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/421)) ([87cbc8b](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/87cbc8b19b567597542526ff1e9e4509bec80bba))
+* remove Light power state that never updates ([#418](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/418)) ([a0d0e42](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a0d0e42cd310530c6984a54194a0ff54f1b58583))
+* require device and button for long double and triple push events ([#419](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/419)) ([0a2d460](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/0a2d460ff4721ee304729baabdff94a748dc90ff))
+* write only the fields a partial status carries ([#420](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/420)) ([cafd52d](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/cafd52d6f5c9c0e083a3438a9097e20d8f3add92))
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh pip-compile outputs ([#371](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/371)) ([ddf2549](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/ddf2549226905d5c041c2843aaba485927fd187f))
+* **deps:** refresh pip-compile outputs ([#442](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/442)) ([a6994c1](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/a6994c13551fb3d13f61e6b7e264d77204b8f420))
+* **deps:** update dependency habluetooth to v9 ([#429](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/429)) ([9d78ff7](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/9d78ff75dddc66a009dcae2ce1303fe3b3b66aa7))
+* **deps:** update googleapis/release-please-action digest to 27f1e90 ([#440](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/440)) ([d44544e](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/d44544e390c2b8b3991f9001eb5e4a105ce41d3e))
+* **deps:** update googleapis/release-please-action digest to 551209b ([#430](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/430)) ([f15dfcc](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/f15dfcc1d720d39a3400025542bae05f9357fc61))
+* **deps:** update marocchino/sticky-pull-request-comment action to v4.0.2 ([#431](https://github.com/AaronLionsheep/ShellyNGMQTT/issues/431)) ([898b49b](https://github.com/AaronLionsheep/ShellyNGMQTT/commit/898b49b02597dbdf9b8bddbeb6007fd8c4df80a4))
+
 ## [1.6.2](https://github.com/AaronLionsheep/ShellyNGMQTT/compare/v1.6.1...v1.6.2) (2026-12-13)
 
 
